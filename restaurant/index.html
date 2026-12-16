@@ -1142,7 +1142,7 @@
         go.onclick = () => {
           const name = input.value.trim();
           if (!name || !gender) return;
-          if (d.gender && d.gender !== gender) d.wearing = null;   // 換了男生/女生，衣服也換回制服
+          if (d.gender && d.gender !== gender) { d.wearing = null; d.bag = null; }   // 換了男生/女生，衣服也換回制服
           d.name = name;
           d.gender = gender;
           save();

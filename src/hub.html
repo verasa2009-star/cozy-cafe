@@ -22,6 +22,8 @@
     }
     h1 { margin: 6px 0 2px; font-size: 1.8rem; color: #6D4C3D; }
     .sub { margin: 0 0 18px; color: #8C7362; font-weight: 700; }
+    .me-box { position: relative; display: inline-block; }
+    .me-bag { position: absolute; left: 58%; bottom: 6%; max-height: 30%; max-width: 62%; width: auto; transform: rotate(-4deg); pointer-events: none; filter: drop-shadow(0 3px 3px rgba(0,0,0,0.15)); }
     .mascot { height: 170px; width: auto; animation: bob 2.6s ease-in-out infinite; cursor: pointer; }
     .me-row { display: flex; align-items: flex-end; gap: 10px; }
     .me-name { margin-bottom: 18px; background: #FFF; border: 3px solid #F4B400; border-radius: 16px; padding: 4px 12px;
@@ -74,7 +76,10 @@
   <div class="inapp-banner hidden" id="inappBanner"></div>
 
   <div class="me-row">
-    <img class="mascot" id="me" src="images/kids/girl.webp" alt="我的小店長" onclick="editMe()">
+    <div class="me-box">
+      <img class="mascot" id="me" src="images/kids/girl.webp" alt="我的小店長" onclick="editMe()">
+      <img class="me-bag hidden" id="meBag" alt="">
+    </div>
     <div class="me-name" id="meName" onclick="editMe()"></div>
   </div>
   <h1>英語小店長</h1>
@@ -128,6 +133,9 @@
     function showMe() {
       const d = Wallet.data();
       document.getElementById('me').src = KID(Wallet.avatar());
+      const bag = document.getElementById('meBag');
+      bag.classList.toggle('hidden', !d.bag);
+      if (d.bag) bag.src = KID(d.bag);
       document.getElementById('meName').innerHTML = d.name ? `<small>店長</small>${d.name.replace(/[&<>]/g, '')} ✏️` : '';
     }
     function editMe() { Wallet.askProfile({ girl: KID('girl'), boy: KID('boy') }, showMe); }

@@ -62,6 +62,15 @@
       border: 4px solid var(--plum); border-radius: 24px; overflow: hidden;
     }
     .mirror img { height: 94%; width: auto; max-width: 70%; object-fit: contain; position: relative; z-index: 1; }
+    .mirror img.bag-on {
+      position: absolute; z-index: 2; height: auto; width: auto; max-width: 30%; max-height: 27%;
+      left: 58%; bottom: 9%; filter: drop-shadow(0 4px 4px rgba(0,0,0,0.15)); transform: rotate(-4deg);
+    }
+    .mirror img.bag-on.pop { animation: bagPop 0.5s cubic-bezier(0.2, 0.9, 0.3, 1.3); }
+    @keyframes bagPop { from { transform: scale(0.2) rotate(-30deg); opacity: 0; } to { transform: rotate(-4deg); opacity: 1; } }
+    .item .pic.none { display: flex; align-items: center; justify-content: center; font-size: 2.6rem; color: var(--muted); }
+    .item.bag .pic { aspect-ratio: 1; padding: 12px; }
+    .item.bag.wearing::after { content: '背著'; }
     .mirror img.twirl { animation: twirl 0.6s ease; }
     @keyframes twirl { 30% { transform: scale(1.06) rotate(-3deg); } 60% { transform: scale(1.06) rotate(3deg); } }
     .name-tag {
@@ -167,6 +176,7 @@
         <button class="book-btn" onclick="Wallet.openBook()">📒 存摺</button>
         <div class="trying-tag hidden" id="tryingTag">👀 試穿中</div>
         <img id="me" alt="我的小店長">
+        <img id="meBag" class="bag-on hidden" alt="">
         <div class="name-tag" id="nameTag"></div>
         <button class="help-btn" onclick="playIntro()" aria-label="說明">🔊</button>
       </section>
@@ -181,6 +191,9 @@
 
     <h2 class="shelf-title">👗 衣服架</h2>
     <div class="grid" id="grid"></div>
+
+    <h2 class="shelf-title">👜 包包架</h2>
+    <div class="grid" id="bagGrid"></div>
 
     <section class="earn">
       <h3>🪙 怎麼賺金幣？</h3>
@@ -230,6 +243,23 @@
       ]
     };
 
+    // 包包：比衣服便宜一點，可以和任何一套衣服一起搭
+    const BAGS = {
+      girl: [
+        { id: null, en: 'No bag', zh: '不背包包', price: 0 },
+        { id: 'bag_pink', en: 'Sakura bag', zh: '粉紅櫻花圓圓包', price: 20 },
+        { id: 'bag_mint', en: 'Paw bag', zh: '薄荷貓掌包', price: 25 },
+        { id: 'bag_strawberry', en: 'Strawberry bag', zh: '草莓格子手提包', price: 30 }
+      ],
+      boy: [
+        { id: null, en: 'No bag', zh: '不背包包', price: 0 },
+        { id: 'bag_caramel', en: 'Messenger bag', zh: '焦糖皮革郵差包', price: 20 },
+        { id: 'bag_blueberry', en: 'Waist bag', zh: '藍莓牛仔腰包', price: 25 },
+        { id: 'bag_matcha', en: 'Backpack', zh: '抹茶後背包', price: 30 }
+      ]
+    };
+    Object.values(BAGS).forEach(l => l.forEach(b => { b.kind = 'bag'; }));
+
     /* ---------- 聲音 ---------- */
     let cur = null;
     function play(keys, i = 0) {
@@ -268,41 +298,55 @@
 
     const gender = () => W.gender || 'girl';
     const list = () => OUTFITS[gender()];
-    const picOf = o => o.id ? IMG[o.id] : IMG[gender()];
+    const isBag = o => o.kind === 'bag';
+    const picOf = o => o.id ? IMG[o.id] : (isBag(o) ? '' : IMG[gender()]);
     const isOwned = o => !o.id || W.owned.includes(o.id);
-    const isWearing = o => (W.wearing || null) === o.id;
+    const isWearing = o => isBag(o) ? (W.bag || null) === o.id : (W.wearing || null) === o.id;
+    const sayName = o => o.id ? 'i_' + o.id : (isBag(o) ? null : 'i_uniform');
+    const askWear = o => isBag(o) ? 'zh_bag' : 'zh_wear';
 
     function drawMe(twirl) {
-      const show = trying ? trying.id : W.wearing;
+      const show = trying && !isBag(trying) ? trying.id : W.wearing;
       const img = $('me');
       img.src = show ? IMG[`${gender()}_${show}`] : IMG[gender()];
+      const bag = trying && isBag(trying) ? trying.id : W.bag;
+      const bi = $('meBag');
+      bi.classList.toggle('hidden', !bag || !IMG[bag]);
+      if (bag && IMG[bag] && bi.dataset.id !== bag) {
+        bi.src = IMG[bag];
+        bi.classList.remove('pop'); void bi.offsetWidth; bi.classList.add('pop');
+      }
+      bi.dataset.id = bag || '';
       if (twirl) { img.classList.remove('twirl'); void img.offsetWidth; img.classList.add('twirl'); }
       $('tryingTag').classList.toggle('hidden', !trying);
       $('nameTag').textContent = '👑 ' + (W.name || '小店長');
     }
 
     function renderGrid() {
-      const g = $('grid');
-      g.innerHTML = '';
-      list().forEach(o => {
-        const b = document.createElement('button');
-        const owned = isOwned(o), wearing = isWearing(o);
-        b.className = 'item' + (owned ? ' owned' : '') + (wearing ? ' wearing' : '') + (trying === o ? ' trying' : '');
-        b.innerHTML = `<img class="pic" src="${picOf(o)}" alt="">` +
-          `<span class="en">${o.en}</span><span class="zh">${o.zh}</span>` +
-          `<span class="price">${owned ? (wearing ? '✔ 穿著' : '已擁有') : '🪙 ' + o.price}</span>`;
-        b.onclick = () => pick(o);
-        g.appendChild(b);
+      [['grid', list()], ['bagGrid', BAGS[gender()]]].forEach(([id, items]) => {
+        const g = $(id);
+        g.innerHTML = '';
+        items.forEach(o => {
+          const b = document.createElement('button');
+          const owned = isOwned(o), wearing = isWearing(o);
+          b.className = 'item' + (isBag(o) ? ' bag' : '') + (owned ? ' owned' : '') + (wearing ? ' wearing' : '') + (trying === o ? ' trying' : '');
+          const pic = picOf(o) ? `<img class="pic" src="${picOf(o)}" alt="">` : '<div class="pic none">🚫</div>';
+          b.innerHTML = pic + `<span class="en">${o.en}</span><span class="zh">${o.zh}</span>` +
+            `<span class="price">${owned ? (wearing ? (isBag(o) ? '✔ 背著' : '✔ 穿著') : '已擁有') : '🪙 ' + o.price}</span>`;
+          b.onclick = () => pick(o);
+          g.appendChild(b);
+        });
       });
     }
 
     // 點衣服：唸出英文名稱，小店長先試穿看看
     function pick(o) {
       tap();
-      if (isWearing(o)) { trying = null; play([o.audio || 'i_' + o.id]); }
+      const name = sayName(o);
+      if (isWearing(o)) { trying = null; play([name]); }
       else {
         trying = o;
-        play(isOwned(o) ? [o.audio || 'i_' + o.id, 'zh_wear'] : [o.audio || 'i_' + o.id]);
+        play(isOwned(o) ? [name, askWear(o)] : [name]);
       }
       drawMe(true);
       renderGrid();
@@ -314,14 +358,14 @@
       if (!trying) { bar.classList.add('hidden'); return; }
       const o = trying, owned = isOwned(o);
       bar.classList.remove('hidden');
-      $('barPic').src = picOf(o);
+      $('barPic').src = picOf(o) || IMG[gender()];
       $('barName').textContent = o.en;
       $('barZh').textContent = o.zh;
       const short = o.price - W.coins;
       $('barShort').textContent = !owned && short > 0 ? `還差 🪙 ${short}` : '';
       const btn = $('barBtn');
       btn.className = 'btn ' + (owned ? 'wear' : 'buy' + (short > 0 ? ' poor' : ''));
-      btn.textContent = owned ? '👕 換上' : `購買 🪙 ${o.price}`;
+      btn.textContent = owned ? (isBag(o) ? (o.id ? '👜 背上' : '👜 拿下來') : '👕 換上') : `購買 🪙 ${o.price}`;
     }
 
     function barAction() {
@@ -340,18 +384,18 @@
       Wallet.save();
       kaching();
       confetti();
-      play(['zh_shop_buy', 'zh_wear']);   // 買到了！好好看喔！要換上這件衣服嗎？
+      play(['zh_shop_buy', askWear(o)]);   // 買到了！好好看喔！要換上這件衣服／背上它嗎？
       renderGrid();
       renderBar();
     }
 
     function wear(o) {
-      W.wearing = o.id;
+      if (isBag(o)) W.bag = o.id; else W.wearing = o.id;
       Wallet.save();
       trying = null;
       kaching();
       confetti();
-      play([o.audio || 'i_' + o.id]);
+      play([sayName(o)]);
       drawMe(true);
       renderGrid();
       renderBar();

@@ -14,6 +14,7 @@ def data_url(path, mime):
 
 KIDS = ['kids/girl', 'kids/boy', 'kids/girl_pink', 'kids/girl_mint', 'kids/girl_strawberry',
         'kids/boy_caramel', 'kids/boy_blueberry', 'kids/boy_matcha']   # 玩家的小店長（原本的制服＋買來的衣服）
+BAGS = ['kids/bag_' + c for c in ['pink', 'mint', 'strawberry', 'caramel', 'blueberry', 'matcha']]   # 商店的包包
 GAMES = {
     'cafe': {
         'images': ['penguin', 'frog', 'chick', 'koala', 'pig', 'cupgirl',
@@ -31,7 +32,7 @@ GAMES = {
         'audio': [('station', None), ('cafe', ['zh_retry', 'zh_clear'])],
     },
     'shop': {
-        'images': KIDS + ['kids/pink', 'kids/mint', 'kids/strawberry', 'kids/caramel', 'kids/blueberry', 'kids/matcha'],
+        'images': KIDS + ['kids/pink', 'kids/mint', 'kids/strawberry', 'kids/caramel', 'kids/blueberry', 'kids/matcha'] + BAGS,
         'audio': [('shop', None)],
     },
 }
