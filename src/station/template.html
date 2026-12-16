@@ -388,13 +388,13 @@
     .browser-tip { font-size: 0.75rem; color: #8FA3BC; text-align: center; line-height: 1.4; }
 
     /* 第 2 關：地圖上亮起來的路線 */
-    .route-line {
-      fill: none; stroke: #FFB703; stroke-width: 7; stroke-linecap: round; stroke-linejoin: round;
-      stroke-dasharray: 2 14; animation: routeFlow 0.9s linear infinite;
-      filter: drop-shadow(0 0 3px rgba(255, 183, 3, 0.8));
-    }
-    @keyframes routeFlow { to { stroke-dashoffset: -16; } }
-    .route-end { fill: #FFB703; stroke: #FFF; stroke-width: 3; animation: bump 1s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+    /* 路線：實線＋每一段的箭頭，終點的月台會發亮 */
+    .route-overlay { position: absolute; left: 0; top: 0; width: 100%; height: 100%; z-index: 4; pointer-events: none; }
+    .route-under { fill: none; stroke: #FFFFFF; stroke-width: 12; stroke-linecap: round; stroke-linejoin: round; }
+    .route-seg { fill: none; stroke-width: 7; stroke-linecap: round; stroke-linejoin: round; }
+    .route-group { animation: routePulse 1.4s ease-in-out infinite; }
+    @keyframes routePulse { 50% { opacity: 0.55; } }
+    g.route-target rect:first-child { fill: #FFE8A3 !important; stroke: #F77F00; stroke-width: 4; }
     .say-frame {
       width: 100%; background: #FFF5E6; border: 3px solid var(--yellow); border-radius: 20px;
       padding: 8px 10px; text-align: center; font-size: 1.15rem; font-weight: 900; color: var(--text-main); line-height: 1.5;
@@ -556,6 +556,7 @@
         <div class="desk-staff" id="deskStaff2"><img data-char="penguin" alt="站務員"></div>
         <div class="token" id="token2"><img id="tokenImg2" alt="旅客"></div>
         <div class="train" id="train2">🚆</div>
+        <svg class="route-overlay" id="routeSvg2" viewBox="0 0 360 340" aria-hidden="true"></svg>
       </div>
 
       <div class="say-frame" id="sayFrame2"></div>
@@ -1095,8 +1096,8 @@
         if (dir === 'straight') return [P[1]];
         if (dir === 'left') return [P[2]];
         if (dir === 'right') return [P[3]];
-        if (dir === 'up') return [P.stairsUp, P.land2F];
-        if (dir === 'down') return [P.stairsDown, P.landB1];
+        if (dir === 'up') return [P.stairsUp, [100, 104], P.land2F];      // 沿著樓梯的虛線往上走
+        if (dir === 'down') return [P.stairsDown, [262, 262], P.landB1];  // 沿著樓梯的虛線往下走
       }
       if (floor === '2F') return dir === 'left' ? [P[4]] : [P[5]];
       return dir === 'left' ? [P[6]] : [P[7]];
@@ -1376,15 +1377,47 @@
       speakRound(true);
     }
 
+    // 在地圖上畫出路線：一個指令＝一支箭頭，箭頭顏色和路標一樣
+    // （上樓橘色、下樓紫色、左轉右轉藍色、直走綠色），最後一支指向要去的月台
+    const DIR_COLOR = { left: '#2B6CB0', right: '#2B6CB0', straight: '#2D9F6F', up: '#DD6B20', down: '#805AD5' };
+
+    function routeSteps(n) {
+      let floor = '1F';
+      let from = P.start;
+      return ROUTES[n].map(dir => {
+        const pts = [from].concat(targetsFor(dir, floor));
+        if (dir === 'up') floor = '2F';
+        if (dir === 'down') floor = 'B1';
+        from = pts[pts.length - 1];
+        return { dir, pts };
+      });
+    }
+
     function drawRoute(n) {
-      const svg = $('mapSvg2');
-      svg.querySelectorAll('.route-line, .route-end').forEach(el => el.remove());
+      const svg = $('routeSvg2');
+      svg.innerHTML = '';
+      $('mapSvg2').querySelectorAll('g.route-target').forEach(g => g.classList.remove('route-target'));
       if (!n) return;
-      const pts = routePoints(n);
-      const d = pts.map((pt, i) => (i ? 'L' : 'M') + pt[0] + ' ' + pt[1]).join(' ');
-      const end = pts[pts.length - 1];
-      svg.insertAdjacentHTML('beforeend',
-        `<path class="route-line" d="${d}"/><circle class="route-end" cx="${end[0]}" cy="${end[1] - 24}" r="8"/>`);
+      const defs = Object.entries(DIR_COLOR).map(([d, c]) =>
+        `<marker id="ah-${d}" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="3.4" markerHeight="3.4" orient="auto">
+           <path d="M0 0 L10 5 L0 10 Z" fill="${c}" stroke="#FFFFFF" stroke-width="1"/></marker>`).join('');
+      const steps = routeSteps(n);
+      let body = '';
+      steps.forEach((st, si) => {
+        const pts = st.pts.map(p => p.slice());
+        // 箭頭尖端停在終點前面一點，才不會蓋住月台的字或下一段的起點
+        const last = pts.length - 1;
+        const [ax, ay] = pts[last - 1], [bx, by] = pts[last];
+        const len = Math.hypot(bx - ax, by - ay);
+        const cut = si === steps.length - 1 ? 36 : 12;
+        if (len > cut + 8) pts[last] = [bx - (bx - ax) / len * cut, by - (by - ay) / len * cut];
+        const d = pts.map(p => p[0].toFixed(1) + ',' + p[1].toFixed(1)).join(' ');
+        body += `<polyline class="route-under" points="${d}"/>` +
+                `<polyline class="route-seg" points="${d}" stroke="${DIR_COLOR[st.dir]}" marker-end="url(#ah-${st.dir})"/>`;
+      });
+      svg.innerHTML = `<defs>${defs}</defs><g class="route-group">${body}</g>`;
+      const target = $('mapSvg2').querySelector(`g[data-p="${n}"]`);
+      if (target) target.classList.add('route-target');
     }
 
     // 說話框裡用路標圖示提示要說哪幾步（不寫出英文，讓小朋友自己說）
