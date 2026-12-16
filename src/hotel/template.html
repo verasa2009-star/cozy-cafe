@@ -374,7 +374,9 @@
       background: #FFF; box-shadow: 0 5px 0 rgba(0,0,0,0.3); font-family: inherit; transition: transform 0.15s;
     }
     .poster:active { transform: scale(0.96); }
-    .poster .scene { height: 96px; display: flex; align-items: center; justify-content: center; font-size: 3.6rem; }
+    .poster .scene { position: relative; height: 96px; }
+    .poster .scene svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+    .poster .scene .emo { position: absolute; right: 6px; bottom: 2px; font-size: 2.4rem; filter: drop-shadow(0 2px 2px rgba(0,0,0,0.2)); }
     .poster .en { display: block; font-weight: 900; font-size: 1.15rem; color: var(--text-main); margin-top: 4px; }
     .poster .zh { display: block; font-size: 0.78rem; font-weight: 700; color: var(--text-muted); }
     .poster.heard { box-shadow: 0 0 0 4px #52B788, 0 5px 0 rgba(0,0,0,0.3); }
@@ -401,15 +403,15 @@
     .doors { position: absolute; left: 3%; right: 3%; top: 4%; height: 48%; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 3%; }
     .door { position: relative; cursor: pointer; display: flex; flex-direction: column; align-items: center; }
     .door .sign {
-      width: 100%; background: #FFF; border-radius: 8px; border: 2px solid #7A4A30; text-align: center; padding: 2px 0;
-      font-size: 1.25rem; line-height: 1.1; box-shadow: 0 3px 0 rgba(0,0,0,0.15);
+      width: 100%; aspect-ratio: 100 / 70; background: #FFF; border-radius: 8px; border: 3px solid #C9A96E; overflow: hidden;
+      box-shadow: 0 3px 0 rgba(0,0,0,0.15), inset 0 0 0 2px #FFF;
     }
-    .door .sign small { display: flex; align-items: center; justify-content: center; height: 2.1em; font-size: 0.52rem; font-weight: 900; color: #7A4A30; line-height: 1.05; }
+    .door .sign svg, .door .outside svg { width: 100%; height: 100%; display: block; }
     .door .frame {
       position: relative; flex: 1; width: 86%; margin-top: 6%; border-radius: 40px 40px 0 0; overflow: hidden;
       border: 3px solid #7A4A30; border-bottom: none; perspective: 300px;
     }
-    .door .outside { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 1.8rem; }
+    .door .outside { position: absolute; inset: 0; }
     .door .panel {
       position: absolute; inset: 0; transform-origin: left center; transition: transform 0.6s ease;
       background: linear-gradient(90deg, #B5764A, #A0633A); border-radius: 36px 36px 0 0;
@@ -418,6 +420,7 @@
     .door.open .panel { transform: rotateY(-75deg); }
     .door.bad .frame { animation: shakeNo 0.4s ease-in-out; border-color: var(--red); }
     .door.ok .sign { border-color: #2D9F6F; box-shadow: 0 0 0 3px #52B788; }
+    .door.bad .sign { border-color: var(--red); }
     @keyframes shakeNo { 25% { transform: translateX(-5px); } 75% { transform: translateX(5px); } }
     .desk {
       position: absolute; right: 2%; bottom: 3%; width: 42%; height: 22%; z-index: 3;
@@ -607,6 +610,47 @@
       { id: 'snorkeling', en: 'Snorkeling', zh: '浮潛', emoji: '🤿', gear: '🤿', door: 'BEACH', out: '🏖️', sky: '#FFF0C9' }
     ];
     const getAct = id => ACTS.find(a => a.id === id);
+
+    // 四個活動的地點小圖（門上和門後面都用圖，不寫字，小朋友看圖就懂）
+    const SVG_ = inner => `<svg viewBox="0 0 100 70" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${inner}</svg>`;
+    const SCENE = {
+      skiing: SVG_(`<rect width="100" height="70" fill="#CFE9FF"/>
+        <circle cx="12" cy="10" r="1.6" fill="#FFF"/><circle cx="40" cy="7" r="1.3" fill="#FFF"/><circle cx="88" cy="12" r="1.6" fill="#FFF"/><circle cx="62" cy="9" r="1.1" fill="#FFF"/>
+        <path d="M-4 54 L30 13 L50 36 L68 19 L104 54 Z" fill="#FFFFFF" stroke="#8FB0D0" stroke-width="1.6" stroke-linejoin="round"/>
+        <path d="M30 13 L38 23 L33 22 L30 27 L26 21 L22 23 Z M68 19 L75 27 L71 26 L68 30 L65 26 L61 27 Z" fill="#DCEBF8"/>
+        <path d="M0 50 Q50 43 100 51 V70 H0 Z" fill="#FFFFFF" stroke="#C9DBEC" stroke-width="1"/>
+        <path d="M44 48 Q52 58 46 70 M49 48 Q57 58 51 70" fill="none" stroke="#9CC3E6" stroke-width="1.4" stroke-linecap="round"/>
+        <g fill="#2F7D5B"><path d="M14 60 L8 60 L14 46 L20 60 Z"/><path d="M84 62 L78 62 L84 48 L90 62 Z"/><path d="M92 58 L88 58 L92 49 L96 58 Z"/></g>
+        <g fill="#FFF"><path d="M14 46 L12 51 L16 51 Z"/><path d="M84 48 L82 53 L86 53 Z"/></g>`),
+      hiking: SVG_(`<rect width="100" height="70" fill="#CDEFFF"/>
+        <circle cx="84" cy="13" r="7" fill="#FFD166"/>
+        <path d="M-4 56 L26 20 L52 56 Z" fill="#8FC58A" stroke="#4E8A4B" stroke-width="1.4" stroke-linejoin="round"/>
+        <path d="M24 60 L60 12 L104 60 Z" fill="#6BAE64" stroke="#3F7A3B" stroke-width="1.6" stroke-linejoin="round"/>
+        <path d="M60 12 L60 4 M60 4 L67 6.5 L60 9" fill="#E63946" stroke="#7A4A30" stroke-width="1"/>
+        <path d="M40 70 Q60 60 50 50 Q42 42 56 34 Q64 28 58 20" fill="none" stroke="#E3B577" stroke-width="3" stroke-linecap="round" stroke-dasharray="4 3"/>
+        <path d="M0 58 Q50 52 100 58 V70 H0 Z" fill="#8CCB6E"/>
+        <g fill="#2F7D5B"><path d="M10 64 L5 64 L10 52 L15 64 Z"/><path d="M90 66 L85 66 L90 54 L95 66 Z"/></g>`),
+      fishing: SVG_(`<rect width="100" height="70" fill="#D6F1FF"/>
+        <path d="M-4 36 Q20 22 44 34 Q66 20 104 34 V40 H-4 Z" fill="#8CCB6E"/>
+        <g fill="#2F7D5B"><path d="M12 38 L7 38 L12 26 L17 38 Z"/><path d="M80 37 L75 37 L80 25 L85 37 Z"/><path d="M90 38 L86 38 L90 29 L94 38 Z"/></g>
+        <path d="M0 38 H100 V70 H0 Z" fill="#9BD48A"/>
+        <ellipse cx="50" cy="54" rx="44" ry="13" fill="#3FA7C9" stroke="#2B7FA0" stroke-width="1.4"/>
+        <path d="M24 52 Q28 50 32 52 M60 58 Q64 56 68 58 M42 48 Q46 46 50 48" fill="none" stroke="#CFEFFF" stroke-width="1.2" stroke-linecap="round"/>
+        <path d="M66 50 Q72 38 80 46" fill="none" stroke="#FFFFFF" stroke-width="1" stroke-dasharray="1.5 2"/>
+        <g transform="translate(73 40) rotate(-25)"><ellipse cx="0" cy="0" rx="5" ry="2.6" fill="#F48C42" stroke="#9C4A12" stroke-width="0.8"/><path d="M4.5 0 L8 -2.6 L8 2.6 Z" fill="#F48C42" stroke="#9C4A12" stroke-width="0.8"/><circle cx="-2.6" cy="-0.6" r="0.7" fill="#23395B"/></g>
+        <path d="M6 46 H22 M9 46 V54 M19 46 V54" stroke="#8C5A3C" stroke-width="2.2" stroke-linecap="round"/>`),
+      snorkeling: SVG_(`<rect width="100" height="70" fill="#8FD8F5"/>
+        <circle cx="16" cy="13" r="7" fill="#FFD166"/>
+        <path d="M0 30 H100 V52 H0 Z" fill="#2FA8D8"/>
+        <path d="M0 33 Q6 30 12 33 T24 33 T36 33 T48 33 T60 33 T72 33 T84 33 T96 33 T108 33" fill="none" stroke="#FFF" stroke-width="1.4"/>
+        <path d="M0 43 Q6 40 12 43 T24 43 T36 43 T48 43 T60 43 T72 43 T84 43 T96 43" fill="none" stroke="#CFEFFF" stroke-width="1"/>
+        <circle cx="40" cy="38" r="1.4" fill="none" stroke="#FFF" stroke-width="0.8"/><circle cx="43" cy="35" r="1" fill="none" stroke="#FFF" stroke-width="0.8"/>
+        <path d="M0 50 Q50 44 100 50 V70 H0 Z" fill="#F7DFA6"/>
+        <path d="M80 68 Q78 54 82 44" fill="none" stroke="#8C5A3C" stroke-width="3" stroke-linecap="round"/>
+        <g fill="#3E9D57"><path d="M82 44 Q72 40 66 46 Q74 42 82 45 Z"/><path d="M82 44 Q92 38 98 44 Q90 41 82 45 Z"/><path d="M82 44 Q80 34 72 33 Q80 37 81 45 Z"/><path d="M82 44 Q88 34 95 35 Q87 38 83 45 Z"/></g>
+        <path d="M30 60 Q34 56 38 60 Z" fill="#F28AA0"/>`)
+    };
+
     const CUSTOMERS = ['frog', 'chick', 'koala', 'pig'];
     const ROUNDS = 6;
 
@@ -841,7 +885,7 @@
         const b = document.createElement('button');
         b.className = 'poster';
         b.id = 'poster-' + a.id;
-        b.innerHTML = `<div class="scene sc-${a.id}">${a.emoji}</div><span class="en">${a.en}</span><span class="zh">${a.zh}</span>`;
+        b.innerHTML = `<div class="scene">${SCENE[a.id]}<span class="emo">${a.emoji}</span></div><span class="en">${a.en}</span><span class="zh">${a.zh}</span>`;
         b.onclick = () => tapPoster(a, b);
         box.appendChild(b);
       });
@@ -880,8 +924,8 @@
         const d = document.createElement('div');
         d.className = 'door';
         d.dataset.id = a.id;
-        d.innerHTML = `<div class="sign">${a.emoji}<small>${a.door}</small></div>
-          <div class="frame"><div class="outside" style="background:${a.sky}">${a.out}</div><div class="panel"></div></div>`;
+        d.innerHTML = `<div class="sign">${SCENE[a.id]}</div>
+          <div class="frame"><div class="outside">${SCENE[a.id]}</div><div class="panel"></div></div>`;
         d.onclick = () => tapDoor(a, d);
         box.appendChild(d);
       });
