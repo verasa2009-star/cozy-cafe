@@ -33,7 +33,8 @@ GAMES = {
         'audio': [('station', None), ('cafe', ['zh_retry', 'zh_clear'])],
     },
     'hotel': {
-        'images': ['penguin', 'frog', 'chick', 'koala', 'pig'] + KIDS,
+        'images': ['penguin', 'frog', 'chick', 'koala', 'pig'] + KIDS
+                  + ['hotel/lobby'] + ['hotel/act_' + a for a in ['skiing', 'hiking', 'fishing', 'snorkeling']],
         'audio': [('hotel', None), ('cafe', ['zh_retry', 'zh_clear'])],
     },
     'shop': {

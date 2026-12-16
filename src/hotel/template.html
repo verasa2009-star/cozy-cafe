@@ -374,65 +374,55 @@
       background: #FFF; box-shadow: 0 5px 0 rgba(0,0,0,0.3); font-family: inherit; transition: transform 0.15s;
     }
     .poster:active { transform: scale(0.96); }
-    .poster .scene { position: relative; height: 96px; }
-    .poster .scene svg { position: absolute; inset: 0; width: 100%; height: 100%; }
-    .poster .scene .emo { position: absolute; right: 6px; bottom: 2px; font-size: 2.4rem; filter: drop-shadow(0 2px 2px rgba(0,0,0,0.2)); }
+    .poster .scene { position: relative; height: 104px; display: flex; align-items: center; justify-content: center; }
+    .poster .scene img { max-height: 100%; max-width: 100%; display: block; }
     .poster .en { display: block; font-weight: 900; font-size: 1.15rem; color: var(--text-main); margin-top: 4px; }
     .poster .zh { display: block; font-size: 0.78rem; font-weight: 700; color: var(--text-muted); }
     .poster.heard { box-shadow: 0 0 0 4px #52B788, 0 5px 0 rgba(0,0,0,0.3); }
     .poster.heard::after { content: '✅'; position: absolute; top: 4px; right: 6px; }
     .poster.playing { animation: wiggle 0.5s ease; }
     @keyframes wiggle { 25% { transform: rotate(-3deg) scale(1.04); } 75% { transform: rotate(3deg) scale(1.04); } }
-    .sc-skiing { background: linear-gradient(180deg, #BFE3FF 0 55%, #FFFFFF 55%); }
-    .sc-hiking { background: linear-gradient(180deg, #CDEFFF 0 45%, #8CCB6E 45%); }
-    .sc-fishing { background: linear-gradient(180deg, #D6F1FF 0 50%, #3FA7C9 50%); }
-    .sc-snorkeling { background: linear-gradient(180deg, #7FD4F0 0 60%, #F7DFA6 60%); }
-
-    /* ---------- 飯店大廳：四扇門、櫃台、客人 ---------- */
+    /* ---------- 飯店大廳：用畫好的大廳圖，四扇門上面掛活動圖 ---------- */
     .lobby {
-      position: relative; width: 100%; max-width: 480px; aspect-ratio: 360 / 330; border-radius: 20px; overflow: hidden;
-      border: 4px solid #7A4A30;
-      background:
-        linear-gradient(180deg, #FFF1D6 0 52%, #C98E5B 52% 53.5%, #E9C79D 53.5%),
-        #FFF1D6;
+      position: relative; width: 100%; max-width: 560px; aspect-ratio: 1100 / 598; border-radius: 16px; overflow: hidden;
+      border: 4px solid #C98E5B; background: #FBEBD8 var(--bg) center / 100% 100% no-repeat;
     }
-    .lobby::before {   /* 地板的格子 */
-      content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 46.5%;
-      background: repeating-linear-gradient(90deg, rgba(255,255,255,0.18) 0 2px, transparent 2px 45px);
+    /* 門上的活動小招牌 */
+    .act-sign {
+      position: absolute; top: 3%; width: 16%; aspect-ratio: 1; transform: translateX(-50%); z-index: 2; cursor: pointer;
+      background: #FFFDF7; border: 3px solid #C9A96E; border-radius: 12px; box-shadow: 0 3px 0 rgba(122,74,48,0.35);
+      display: flex; align-items: center; justify-content: center; padding: 3px; transition: transform 0.2s;
     }
-    .doors { position: absolute; left: 3%; right: 3%; top: 4%; height: 48%; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 3%; }
-    .door { position: relative; cursor: pointer; display: flex; flex-direction: column; align-items: center; }
-    .door .sign {
-      width: 100%; aspect-ratio: 100 / 70; background: #FFF; border-radius: 8px; border: 3px solid #C9A96E; overflow: hidden;
-      box-shadow: 0 3px 0 rgba(0,0,0,0.15), inset 0 0 0 2px #FFF;
+    .act-sign img { max-width: 100%; max-height: 100%; display: block; }
+    .act-sign.ok { border-color: #2D9F6F; box-shadow: 0 0 0 3px #52B788; }
+    .act-sign.bad { border-color: var(--red); animation: shakeNo 0.4s ease-in-out; }
+    /* 門：門板是大廳圖的同一塊，打開後看到門後面的活動圖 */
+    .door-hit { position: absolute; z-index: 1; cursor: pointer; perspective: 260px; }
+    .door-hit .behind {
+      position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; padding: 6%;
+      border-radius: 4px; box-shadow: inset 0 0 0 2px rgba(122,74,48,0.4);
     }
-    .door .sign svg, .door .outside svg { width: 100%; height: 100%; display: block; }
-    .door .frame {
-      position: relative; flex: 1; width: 86%; margin-top: 6%; border-radius: 40px 40px 0 0; overflow: hidden;
-      border: 3px solid #7A4A30; border-bottom: none; perspective: 300px;
+    .door-hit .behind img { max-width: 100%; max-height: 100%; }
+    .door-hit .leaf {
+      position: absolute; inset: 0; background-image: var(--bg); background-repeat: no-repeat;
+      transition: transform 0.6s ease; transform-origin: left center; box-shadow: 0 0 0 1px rgba(122,74,48,0.25);
     }
-    .door .outside { position: absolute; inset: 0; }
-    .door .panel {
-      position: absolute; inset: 0; transform-origin: left center; transition: transform 0.6s ease;
-      background: linear-gradient(90deg, #B5764A, #A0633A); border-radius: 36px 36px 0 0;
-    }
-    .door .panel::after { content: ''; position: absolute; right: 14%; top: 55%; width: 7px; height: 7px; border-radius: 50%; background: #FFD166; }
-    .door.open .panel { transform: rotateY(-75deg); }
-    .door.bad .frame { animation: shakeNo 0.4s ease-in-out; border-color: var(--red); }
-    .door.ok .sign { border-color: #2D9F6F; box-shadow: 0 0 0 3px #52B788; }
-    .door.bad .sign { border-color: var(--red); }
+    .door-hit.hinge-r .leaf { transform-origin: right center; }
+    .door-hit.open .leaf { transform: rotateY(-80deg); }
+    .door-hit.hinge-r.open .leaf { transform: rotateY(80deg); }
+    .door-hit.bad .leaf { box-shadow: 0 0 0 3px var(--red); }
+    .door-hit.ok .leaf { box-shadow: 0 0 0 3px #52B788; }
     @keyframes shakeNo { 25% { transform: translateX(-5px); } 75% { transform: translateX(5px); } }
-    .desk {
-      position: absolute; right: 2%; bottom: 3%; width: 42%; height: 22%; z-index: 3;
-      background: linear-gradient(180deg, #8C5A3C 0 18%, #A86F48 18%); border-radius: 10px 10px 4px 4px;
-      border: 3px solid #5A3420; display: flex; align-items: center; justify-content: center;
-    }
-    .desk span { color: #FFE08A; font-weight: 900; font-size: 0.7rem; letter-spacing: 2px; margin-top: 10%; }
-    .desk-bell { position: absolute; top: -18px; left: 12%; font-size: 1.2rem; }
-    .clerk { position: absolute; right: 10%; bottom: 14%; height: 38%; z-index: 2; }
-    .clerk img { height: 100%; width: auto; }
+    .sc-skiing { background: linear-gradient(180deg, #DFF1FF 0 60%, #FFFFFF 60%); }
+    .sc-hiking { background: linear-gradient(180deg, #DDF3FF 0 55%, #BFE6A8 55%); }
+    .sc-fishing { background: linear-gradient(180deg, #E3F5FF 0 50%, #9FD8EC 50%); }
+    .sc-snorkeling { background: linear-gradient(180deg, #A9E3F5 0 60%, #FBE7B5 60%); }
+    /* 小店長站在櫃台後面；櫃台（同一張圖切出來的）擋住下半身 */
+    .clerk { position: absolute; left: 50.5%; bottom: 22%; height: 52%; transform: translateX(-50%); z-index: 3; }
+    .clerk img { height: 100%; width: auto; display: block; }
+    .desk-front { position: absolute; z-index: 4; background-image: var(--bg); background-repeat: no-repeat; }
     .guest {
-      position: absolute; z-index: 4; width: 22%; transform: translate(-50%, -100%);
+      position: absolute; z-index: 5; width: 17%; transform: translate(-50%, -100%);
       transition: left 0.9s ease-in-out, top 0.9s ease-in-out, opacity 0.4s, width 0.9s;
     }
     .guest img { width: 100%; height: auto; display: block; filter: drop-shadow(0 4px 3px rgba(0,0,0,0.2)); }
@@ -449,6 +439,11 @@
     .say-bub.talking { animation: wiggle 0.6s ease-in-out infinite; }
     .tap-hint { font-size: 0.85rem; font-weight: 800; color: var(--text-muted); }
 
+    .sound-gate {
+      position: fixed; left: 0; right: 0; margin: 0 auto; width: max-content; bottom: 18%; z-index: 99;
+      background: #FF8FAB; color: #FFF; border: 4px solid #FFF; border-radius: 999px; padding: 14px 26px;
+      font: 900 1.3rem inherit; font-family: inherit; box-shadow: 0 6px 0 rgba(0,0,0,0.25); animation: wiggle 0.8s ease-in-out infinite;
+    }
     .hidden { display: none !important; }
   </style>
 </head>
@@ -519,9 +514,9 @@
         </div>
         <div class="progress-dots" id="progress-1"></div>
         <div class="lobby" id="lobby1">
-          <div class="doors" id="doors1"></div>
+          <div id="doors1"></div>
           <div class="clerk"><img data-char="penguin" alt="服務員"></div>
-          <div class="desk"><span class="desk-bell">🛎️</span><span>FRONT DESK</span></div>
+          <div class="desk-front" id="deskFront1"></div>
           <div class="guest" id="guest1">
             <div class="say-bub" id="sayBub1" onclick="replayRequest()">💬 🔊</div>
             <img id="guestImg1" alt="客人">
@@ -611,45 +606,6 @@
     ];
     const getAct = id => ACTS.find(a => a.id === id);
 
-    // 四個活動的地點小圖（門上和門後面都用圖，不寫字，小朋友看圖就懂）
-    const SVG_ = inner => `<svg viewBox="0 0 100 70" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${inner}</svg>`;
-    const SCENE = {
-      skiing: SVG_(`<rect width="100" height="70" fill="#CFE9FF"/>
-        <circle cx="12" cy="10" r="1.6" fill="#FFF"/><circle cx="40" cy="7" r="1.3" fill="#FFF"/><circle cx="88" cy="12" r="1.6" fill="#FFF"/><circle cx="62" cy="9" r="1.1" fill="#FFF"/>
-        <path d="M-4 54 L30 13 L50 36 L68 19 L104 54 Z" fill="#FFFFFF" stroke="#8FB0D0" stroke-width="1.6" stroke-linejoin="round"/>
-        <path d="M30 13 L38 23 L33 22 L30 27 L26 21 L22 23 Z M68 19 L75 27 L71 26 L68 30 L65 26 L61 27 Z" fill="#DCEBF8"/>
-        <path d="M0 50 Q50 43 100 51 V70 H0 Z" fill="#FFFFFF" stroke="#C9DBEC" stroke-width="1"/>
-        <path d="M44 48 Q52 58 46 70 M49 48 Q57 58 51 70" fill="none" stroke="#9CC3E6" stroke-width="1.4" stroke-linecap="round"/>
-        <g fill="#2F7D5B"><path d="M14 60 L8 60 L14 46 L20 60 Z"/><path d="M84 62 L78 62 L84 48 L90 62 Z"/><path d="M92 58 L88 58 L92 49 L96 58 Z"/></g>
-        <g fill="#FFF"><path d="M14 46 L12 51 L16 51 Z"/><path d="M84 48 L82 53 L86 53 Z"/></g>`),
-      hiking: SVG_(`<rect width="100" height="70" fill="#CDEFFF"/>
-        <circle cx="84" cy="13" r="7" fill="#FFD166"/>
-        <path d="M-4 56 L26 20 L52 56 Z" fill="#8FC58A" stroke="#4E8A4B" stroke-width="1.4" stroke-linejoin="round"/>
-        <path d="M24 60 L60 12 L104 60 Z" fill="#6BAE64" stroke="#3F7A3B" stroke-width="1.6" stroke-linejoin="round"/>
-        <path d="M60 12 L60 4 M60 4 L67 6.5 L60 9" fill="#E63946" stroke="#7A4A30" stroke-width="1"/>
-        <path d="M40 70 Q60 60 50 50 Q42 42 56 34 Q64 28 58 20" fill="none" stroke="#E3B577" stroke-width="3" stroke-linecap="round" stroke-dasharray="4 3"/>
-        <path d="M0 58 Q50 52 100 58 V70 H0 Z" fill="#8CCB6E"/>
-        <g fill="#2F7D5B"><path d="M10 64 L5 64 L10 52 L15 64 Z"/><path d="M90 66 L85 66 L90 54 L95 66 Z"/></g>`),
-      fishing: SVG_(`<rect width="100" height="70" fill="#D6F1FF"/>
-        <path d="M-4 36 Q20 22 44 34 Q66 20 104 34 V40 H-4 Z" fill="#8CCB6E"/>
-        <g fill="#2F7D5B"><path d="M12 38 L7 38 L12 26 L17 38 Z"/><path d="M80 37 L75 37 L80 25 L85 37 Z"/><path d="M90 38 L86 38 L90 29 L94 38 Z"/></g>
-        <path d="M0 38 H100 V70 H0 Z" fill="#9BD48A"/>
-        <ellipse cx="50" cy="54" rx="44" ry="13" fill="#3FA7C9" stroke="#2B7FA0" stroke-width="1.4"/>
-        <path d="M24 52 Q28 50 32 52 M60 58 Q64 56 68 58 M42 48 Q46 46 50 48" fill="none" stroke="#CFEFFF" stroke-width="1.2" stroke-linecap="round"/>
-        <path d="M66 50 Q72 38 80 46" fill="none" stroke="#FFFFFF" stroke-width="1" stroke-dasharray="1.5 2"/>
-        <g transform="translate(73 40) rotate(-25)"><ellipse cx="0" cy="0" rx="5" ry="2.6" fill="#F48C42" stroke="#9C4A12" stroke-width="0.8"/><path d="M4.5 0 L8 -2.6 L8 2.6 Z" fill="#F48C42" stroke="#9C4A12" stroke-width="0.8"/><circle cx="-2.6" cy="-0.6" r="0.7" fill="#23395B"/></g>
-        <path d="M6 46 H22 M9 46 V54 M19 46 V54" stroke="#8C5A3C" stroke-width="2.2" stroke-linecap="round"/>`),
-      snorkeling: SVG_(`<rect width="100" height="70" fill="#8FD8F5"/>
-        <circle cx="16" cy="13" r="7" fill="#FFD166"/>
-        <path d="M0 30 H100 V52 H0 Z" fill="#2FA8D8"/>
-        <path d="M0 33 Q6 30 12 33 T24 33 T36 33 T48 33 T60 33 T72 33 T84 33 T96 33 T108 33" fill="none" stroke="#FFF" stroke-width="1.4"/>
-        <path d="M0 43 Q6 40 12 43 T24 43 T36 43 T48 43 T60 43 T72 43 T84 43 T96 43" fill="none" stroke="#CFEFFF" stroke-width="1"/>
-        <circle cx="40" cy="38" r="1.4" fill="none" stroke="#FFF" stroke-width="0.8"/><circle cx="43" cy="35" r="1" fill="none" stroke="#FFF" stroke-width="0.8"/>
-        <path d="M0 50 Q50 44 100 50 V70 H0 Z" fill="#F7DFA6"/>
-        <path d="M80 68 Q78 54 82 44" fill="none" stroke="#8C5A3C" stroke-width="3" stroke-linecap="round"/>
-        <g fill="#3E9D57"><path d="M82 44 Q72 40 66 46 Q74 42 82 45 Z"/><path d="M82 44 Q92 38 98 44 Q90 41 82 45 Z"/><path d="M82 44 Q80 34 72 33 Q80 37 81 45 Z"/><path d="M82 44 Q88 34 95 35 Q87 38 83 45 Z"/></g>
-        <path d="M30 60 Q34 56 38 60 Z" fill="#F28AA0"/>`)
-    };
 
     const CUSTOMERS = ['frog', 'chick', 'koala', 'pig'];
     const ROUNDS = 6;
@@ -789,6 +745,8 @@
           player.onended = done;
           const fallback = err => {
             if (token !== sayToken || (err && err.name === 'AbortError')) { done(); return; }
+            // 手機擋住聲音（還沒點過畫面、或 App 內建瀏覽器）：跳出「點我開聲音」
+            if (err && err.name === 'NotAllowedError') { showSoundGate(); done(); return; }
             ttsOne(item, done);
           };
           player.onerror = () => fallback();
@@ -800,7 +758,17 @@
       });
     }
 
+    let lastSay = [];
+    function showSoundGate() { $('soundGate').classList.remove('hidden'); }
+    function openSound() {
+      $('soundGate').classList.add('hidden');
+      try { if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume(); } catch (e) {}
+      beep([523, 784], 0.1);
+      say(lastSay);
+    }
+
     async function say(items) {
+      lastSay = items;
       stopVoice();
       const token = sayToken;
       for (const it of items) {
@@ -885,7 +853,7 @@
         const b = document.createElement('button');
         b.className = 'poster';
         b.id = 'poster-' + a.id;
-        b.innerHTML = `<div class="scene">${SCENE[a.id]}<span class="emo">${a.emoji}</span></div><span class="en">${a.en}</span><span class="zh">${a.zh}</span>`;
+        b.innerHTML = `<div class="scene"><img src="${IMG['act_' + a.id]}" alt=""></div><span class="en">${a.en}</span><span class="zh">${a.zh}</span>`;
         b.onclick = () => tapPoster(a, b);
         box.appendChild(b);
       });
@@ -914,19 +882,53 @@
        點對了：門打開，客人拿著裝備走進去；點錯了：客人搖頭，再說一次
        ========================================================= */
     const GU = { queue: [], idx: 0, act: null, busy: true, bound: false };
-    const AT_DESK = [36, 92];      // 客人站在櫃台前（% 位置）
-    const ENTER = [-15, 92];       // 從左邊走進來
+    const AT_DESK = [41, 100];     // 客人站在櫃台前（% 位置，腳的位置）
+    const ENTER = [-12, 100];      // 從左邊走進來
+
+    // 大廳圖上四扇門的位置（%）：門板 x、寬，門把在哪邊（門軸在另一邊）
+    const DOOR_SLOTS = [
+      { x: 2.93, w: 10.4, cx: 8.13, hinge: 'l' },
+      { x: 22.07, w: 10.3, cx: 27.22, hinge: 'l' },
+      { x: 67.58, w: 10.3, cx: 72.73, hinge: 'r' },
+      { x: 86.58, w: 10.4, cx: 91.78, hinge: 'r' }
+    ];
+    const DOOR_Y = 34.96, DOOR_H = 46.08;
+    const DESK = { x: 31.9, y: 61.57, w: 36.34, h: 30.17 };
+
+    // 讓一個元素只顯示大廳圖的那一塊（門板、櫃台）
+    function sliceBg(el, x, y, w, h) {
+      Object.assign(el.style, {
+        left: x + '%', top: y + '%', width: w + '%', height: h + '%',
+        backgroundSize: `${10000 / w}% ${10000 / h}%`,
+        backgroundPosition: `${x / (100 - w) * 100}% ${y / (100 - h) * 100}%`
+      });
+    }
+
+    function setupLobby() {
+      $('lobby1').style.setProperty('--bg', `url(${IMG.lobby})`);
+      sliceBg($('deskFront1'), DESK.x, DESK.y, DESK.w, DESK.h);
+    }
 
     function buildDoors() {
       const box = $('doors1');
       box.innerHTML = '';
-      ACTS.forEach(a => {
+      shuffle(ACTS).forEach((a, i) => {
+        const slot = DOOR_SLOTS[i];
+        const sign = document.createElement('div');
+        sign.className = 'act-sign';
+        sign.style.left = slot.cx + '%';
+        sign.innerHTML = `<img src="${IMG['act_' + a.id]}" alt="">`;
         const d = document.createElement('div');
-        d.className = 'door';
+        d.className = 'door-hit' + (slot.hinge === 'r' ? ' hinge-r' : '');
         d.dataset.id = a.id;
-        d.innerHTML = `<div class="sign">${SCENE[a.id]}</div>
-          <div class="frame"><div class="outside">${SCENE[a.id]}</div><div class="panel"></div></div>`;
-        d.onclick = () => tapDoor(a, d);
+        d.innerHTML = `<div class="behind sc-${a.id}"><img src="${IMG['act_' + a.id]}" alt=""></div><div class="leaf"></div>`;
+        Object.assign(d.style, { left: slot.x + '%', top: DOOR_Y + '%', width: slot.w + '%', height: DOOR_H + '%' });
+        sliceBg(d.querySelector('.leaf'), slot.x, DOOR_Y, slot.w, DOOR_H);
+        // 門板只看自己那一塊，所以 left/top 要歸零
+        Object.assign(d.querySelector('.leaf').style, { left: 0, top: 0, width: '100%', height: '100%' });
+        d.sign = sign;
+        d.onclick = sign.onclick = () => tapDoor(a, d);
+        box.appendChild(sign);
         box.appendChild(d);
       });
     }
@@ -950,7 +952,7 @@
 
     function nextGuest(withIntro) {
       renderProgress('progress-1', ROUNDS, GU.idx);
-      document.querySelectorAll('#doors1 .door').forEach(d => d.classList.remove('open', 'ok', 'bad'));
+      document.querySelectorAll('#doors1 .door-hit, #doors1 .act-sign').forEach(d => d.classList.remove('open', 'ok', 'bad'));
       if (GU.idx >= ROUNDS) {
         GU.act = null;
         $('guest1').style.opacity = '0';
@@ -996,7 +998,10 @@
         d.classList.remove('bad');
         void d.offsetWidth;
         d.classList.add('bad');
-        setTimeout(() => d.classList.remove('bad'), 900);
+        d.sign.classList.remove('bad');
+        void d.sign.offsetWidth;
+        d.sign.classList.add('bad');
+        setTimeout(() => { d.classList.remove('bad'); d.sign.classList.remove('bad'); }, 900);
         g.classList.remove('no');
         void g.offsetWidth;
         g.classList.add('no');
@@ -1010,6 +1015,7 @@
       GU.busy = true;
       sfx.good();
       d.classList.add('ok', 'open');
+      d.sign.classList.add('ok');
       g.classList.add('geared');
       $('sayBub1').classList.add('hidden');
       addStars(1);
@@ -1018,13 +1024,13 @@
       $('feedback-1b').textContent = `🎉 ${a.emoji} ${a.en}！⭐+1`;
       say([wordClip(a), { pause: 200 }, en('h_thanks', 'Yay! Thank you!', 1)]);
       const lob = $('lobby1').getBoundingClientRect();
-      const r = d.querySelector('.frame').getBoundingClientRect();
+      const r = d.getBoundingClientRect();
       const tx = (r.left + r.width / 2 - lob.left) / lob.width * 100;
       const ty = (r.bottom - lob.top) / lob.height * 100;
       setTimeout(() => {
         g.classList.add('hop');
         placeGuest([tx, ty]);
-        g.style.width = '13%';
+        g.style.width = '9%';
       }, 600);
       setTimeout(() => { g.classList.remove('hop'); g.style.opacity = '0'; }, 1600);
       setTimeout(() => {
@@ -1037,6 +1043,7 @@
        啟動
        ========================================================= */
     document.querySelectorAll('img[data-char]').forEach(img => { img.src = IMG[img.dataset.char]; });
+    setupLobby();
     // 服務員換成玩家自己的小店長（女生或男生，穿著在商店買的衣服）；動物們當客人
     (function meAsShopkeeper() {
       const me = IMG[Wallet.avatar()] || IMG[Wallet.data().gender || 'girl'];
@@ -1048,5 +1055,6 @@
     document.querySelectorAll('.next-arrow').forEach(b => { b.innerHTML = ICONS.arrow; });
     refreshPills();
   </script>
+  <button class="sound-gate hidden" id="soundGate" onclick="openSound()">🔊 點我開聲音</button>
 </body>
 </html>
