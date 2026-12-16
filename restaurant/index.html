@@ -520,6 +520,8 @@
     .diner-customer.walkin { animation: walkIn 0.7s ease-out; }
     @keyframes walkIn { from { transform: translateX(260px); opacity: 0; } to { transform: none; opacity: 1; } }
     .table-spot.wide { width: 150px; margin-left: -75px; gap: 2px; }
+    /* 第 3 關右上角有點餐單，客人往左坐一點，才不會被擋住 */
+    #customer3 { left: 34%; }
     .table-spot.wide svg { width: 66px; height: 66px; }
     .table-spot .drop { animation: dropIn 0.5s cubic-bezier(0.2, 0.9, 0.3, 1.3); }
     @keyframes dropIn { from { transform: translateY(-120px) scale(0.6); opacity: 0; } to { transform: none; opacity: 1; } }
