@@ -512,7 +512,7 @@
         </div>
 
         <div class="map-wrap" id="map1">
-          <svg class="map" id="mapSvg1" viewBox="0 0 360 340"></svg>
+          <svg class="map" id="mapSvg1" viewBox="0 0 360 400"></svg>
           <div class="desk-staff" id="deskStaff1"><img data-char="penguin" alt="站務員"></div>
           <div class="token" id="token1"><img id="tokenImg1" alt="旅客"></div>
           <div class="train" id="train1">🚆</div>
@@ -552,11 +552,11 @@
       </div>
 
       <div class="map-wrap" id="map2">
-        <svg class="map" id="mapSvg2" viewBox="0 0 360 340"></svg>
+        <svg class="map" id="mapSvg2" viewBox="0 0 360 400"></svg>
         <div class="desk-staff" id="deskStaff2"><img data-char="penguin" alt="站務員"></div>
         <div class="token" id="token2"><img id="tokenImg2" alt="旅客"></div>
         <div class="train" id="train2">🚆</div>
-        <svg class="route-overlay" id="routeSvg2" viewBox="0 0 360 340" aria-hidden="true"></svg>
+        <svg class="route-overlay" id="routeSvg2" viewBox="0 0 360 400" aria-hidden="true"></svg>
       </div>
 
       <div class="say-frame" id="sayFrame2"></div>
@@ -589,7 +589,7 @@
       </div>
 
       <div class="map-wrap" id="map3">
-        <svg class="map" id="mapSvg3" viewBox="0 0 360 340"></svg>
+        <svg class="map" id="mapSvg3" viewBox="0 0 360 400"></svg>
         <div class="desk-staff" id="deskStaff3"><img data-char="penguin" alt="站務員"></div>
         <div class="token" id="token3"><img id="tokenImg3" alt="旅客"></div>
         <div class="train" id="train3">🚆</div>
@@ -722,14 +722,19 @@
       6: 'Go downstairs and turn left.', 7: 'Go downstairs and turn right.'
     };
 
-    // 地圖座標（viewBox 360 × 340）
+    // 地圖座標（viewBox 360 × 400）
+    // 旅客從一樓最下面的入口（服務台旁）出發，臉朝地圖上方：
+    // 往上＝直走（月台 1 在最前面）、往左＝左轉、往右＝右轉；樓梯在入口前方兩側
+    const MAP_H = 400;
     const P = {
-      start: [158, 214],
-      stairsUp: [100, 222], stairsDown: [262, 222],
-      land2F: [180, 58], landB1: [180, 298],
-      1: [180, 146], 2: [52, 186], 3: [308, 186],
-      4: [52, 58], 5: [308, 58], 6: [52, 298], 7: [308, 298]
+      start: [180, 250],
+      stairsUp: [110, 190], stairsDown: [250, 190],
+      land2F: [180, 52], landB1: [180, 354],
+      1: [180, 140], 2: [52, 250], 3: [308, 250],
+      4: [52, 52], 5: [308, 52], 6: [52, 354], 7: [308, 354]
     };
+    // 服務台和企鵝站務員在一樓右下角，不會擋到任何一條路線
+    const DESK = [311, 296];
 
     const CUSTOMERS = ['frog', 'chick', 'koala', 'pig'];
 
@@ -1017,25 +1022,27 @@
           <path d="${up ? 'M5 27 H11 V21 H17 V15 H23 V9 H28' : 'M5 9 H11 V15 H17 V21 H23 V27 H28'}" fill="none" stroke="#FFF" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
         </g>`;
       $(svgId).innerHTML = `
-        ${floor(4, 104, '2F', '#EEF4FB')}
-        ${floor(116, 130, '1F', '#FFF9EC')}
-        ${floor(254, 82, 'B1', '#F1EEF9')}
-        <path d="M100 206 V112 Q100 96 120 86 L170 62" fill="none" stroke="#DD6B20" stroke-width="3" stroke-dasharray="5 5" opacity="0.55"/>
-        <path d="M262 238 V258 Q262 272 240 282 L190 296" fill="none" stroke="#805AD5" stroke-width="3" stroke-dasharray="5 5" opacity="0.55"/>
-        ${platformBox(1, 180, 146)}${platformBox(2, 52, 186)}${platformBox(3, 308, 186)}
-        ${platformBox(4, 52, 58)}${platformBox(5, 308, 58)}
-        ${platformBox(6, 52, 298)}${platformBox(7, 308, 298)}
-        ${stairs(100, 222, true)}${stairs(262, 222, false)}
-        <circle cx="180" cy="58" r="9" fill="#FFF" stroke="#DD6B20" stroke-width="3"/>
-        <circle cx="180" cy="298" r="9" fill="#FFF" stroke="#805AD5" stroke-width="3"/>
-        <rect x="176" y="222" width="56" height="18" rx="6" fill="#9C6B53" stroke="#6D4C3D" stroke-width="2"/>
-        <text x="204" y="235" text-anchor="middle" font-size="9" font-weight="900" fill="#FFF">INFO</text>`;
+        ${floor(4, 96, '2F', '#EEF4FB')}
+        ${floor(108, 196, '1F', '#FFF9EC')}
+        ${floor(312, 84, 'B1', '#F1EEF9')}
+        <path d="M110 174 V96 L168 58" fill="none" stroke="#DD6B20" stroke-width="3" stroke-dasharray="5 5" opacity="0.55"/>
+        <path d="M250 206 V318 L192 350" fill="none" stroke="#805AD5" stroke-width="3" stroke-dasharray="5 5" opacity="0.55"/>
+        <rect x="150" y="286" width="60" height="12" rx="3" fill="#C9D6E3"/>
+        <text x="180" y="295" text-anchor="middle" font-size="7" font-weight="900" fill="#6B7C93">ENTRANCE</text>
+        ${platformBox(1, 180, 140)}${platformBox(2, 52, 250)}${platformBox(3, 308, 250)}
+        ${platformBox(4, 52, 52)}${platformBox(5, 308, 52)}
+        ${platformBox(6, 52, 354)}${platformBox(7, 308, 354)}
+        ${stairs(110, 190, true)}${stairs(250, 190, false)}
+        <circle cx="180" cy="52" r="9" fill="#FFF" stroke="#DD6B20" stroke-width="3"/>
+        <circle cx="180" cy="354" r="9" fill="#FFF" stroke="#805AD5" stroke-width="3"/>
+        <rect x="290" y="290" width="44" height="12" rx="5" fill="#9C6B53" stroke="#6D4C3D" stroke-width="2"/>
+        <text x="312" y="299" text-anchor="middle" font-size="7" font-weight="900" fill="#FFF">INFO</text>`;
     }
 
     // 把地圖座標換成畫面上的百分比位置
     function placeAt(el, pt) {
       el.style.left = (pt[0] / 360 * 100) + '%';
-      el.style.top = (pt[1] / 340 * 100) + '%';
+      el.style.top = (pt[1] / MAP_H * 100) + '%';
     }
 
     /* =========================================================
@@ -1126,8 +1133,8 @@
         if (dir === 'straight') return [P[1]];
         if (dir === 'left') return [P[2]];
         if (dir === 'right') return [P[3]];
-        if (dir === 'up') return [P.stairsUp, [100, 104], P.land2F];      // 沿著樓梯的虛線往上走
-        if (dir === 'down') return [P.stairsDown, [262, 262], P.landB1];  // 沿著樓梯的虛線往下走
+        if (dir === 'up') return [P.stairsUp, [110, 96], P.land2F];      // 沿著樓梯的虛線往上走
+        if (dir === 'down') return [P.stairsDown, [250, 318], P.landB1];  // 沿著樓梯的虛線往下走
       }
       if (floor === '2F') return dir === 'left' ? [P[4]] : [P[5]];
       return dir === 'left' ? [P[6]] : [P[7]];
@@ -1196,7 +1203,7 @@
       const train = $('train1');
       const [x, y] = P[n];
       train.style.transition = 'none';
-      train.style.top = (y / 340 * 100) + '%';
+      train.style.top = (y / MAP_H * 100) + '%';
       train.style.left = '-10%';
       train.style.opacity = '1';
       void train.offsetWidth;
@@ -1403,7 +1410,7 @@
       if (SR) $('skip-2').classList.add('hidden');
       $('nextBtn2').classList.add('hidden');
       drawMap('mapSvg2');
-      placeAt($('deskStaff2'), [204, 226]);
+      placeAt($('deskStaff2'), DESK);
       speakRound(true);
     }
 
@@ -1435,6 +1442,13 @@
       let body = '';
       steps.forEach((st, si) => {
         const pts = st.pts.map(p => p.slice());
+        if (si === 0) {
+          // 第一支箭頭從旅客身旁開始，不要畫在旅客身上
+          const [sx, sy] = pts[0], [nx, ny] = pts[1];
+          const l = Math.hypot(nx - sx, ny - sy);
+          const off = Math.abs(ny - sy) > Math.abs(nx - sx) ? 50 : 26;
+          if (l > off + 20) pts[0] = [sx + (nx - sx) / l * off, sy + (ny - sy) / l * off];
+        }
         // 箭頭尖端停在終點前面一點，才不會蓋住月台的字或下一段的起點
         const last = pts.length - 1;
         const [ax, ay] = pts[last - 1], [bx, by] = pts[last];
@@ -1568,7 +1582,7 @@
     function trainArrives(train, n) {
       const [x, y] = P[n];
       train.style.transition = 'none';
-      train.style.top = (y / 340 * 100) + '%';
+      train.style.top = (y / MAP_H * 100) + '%';
       train.style.left = '-10%';
       train.style.opacity = '1';
       void train.offsetWidth;
@@ -1589,7 +1603,7 @@
       RD.idx = 0;
       $('nextBtn3').classList.add('hidden');
       drawMap('mapSvg3');
-      placeAt($('deskStaff3'), [204, 226]);
+      placeAt($('deskStaff3'), DESK);
       if (!RD.bound) {
         RD.bound = true;
         $('mapSvg3').addEventListener('click', e => {
@@ -1688,7 +1702,7 @@
     document.querySelectorAll('.inline-mouth').forEach(el => { el.innerHTML = ICONS.mouth; el.style.cssText = 'display:inline-block;width:1.6em;height:1.6em;vertical-align:middle'; });
     document.querySelectorAll('.next-arrow').forEach(b => { b.innerHTML = ICONS.arrow; });
     drawMap('mapSvg1');
-    placeAt($('deskStaff1'), [204, 226]);
+    placeAt($('deskStaff1'), DESK);
     refreshPills();
   </script>
 </body>
