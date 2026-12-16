@@ -30,7 +30,7 @@
 - `src/<遊戲>/template.html`：遊戲的原始程式碼，要修改遊戲請改這裡
 - `src/build.py`：產生上面所有的 html 檔
 - `images/`：角色圖片
-- `audio/cafe/`、`audio/restaurant/`、`audio/station/`：配音（中文：ElevenLabs Kate；英文：ElevenLabs Serena）
+- `audio/cafe/`、`audio/restaurant/`、`audio/station/`、`audio/shop/`、`audio/hotel/`：配音（中文：ElevenLabs Kate；英文：ElevenLabs Clara）
 - `audio/split.py`：把一段錄音依停頓切成多個配音檔的小工具
 
 ## 修改後重新產生網頁
