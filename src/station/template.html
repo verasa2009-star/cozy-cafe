@@ -406,6 +406,72 @@
     }
     .play-btn svg { width: 56px; height: 56px; margin-left: 8px; }
 
+
+    /* ---------- 第 4 關：字母卡、紀念章 ---------- */
+    .note .blank { display: inline-flex; gap: 3px; vertical-align: bottom; }
+    .note .slot {
+      display: inline-block; min-width: 0.95em; text-align: center;
+      border-bottom: 3px solid #F77F00; color: #E85D04; line-height: 26px;
+    }
+    .note .slot.filled { border-bottom-color: #2D9F6F; color: #2D9F6F; animation: slotPop 0.3s; }
+    .note .slot.next { background: #FFF3C4; border-radius: 4px 4px 0 0; }
+    @keyframes slotPop { 50% { transform: scale(1.4); } }
+    .tiles { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; width: 100%; }
+    .tile {
+      width: 50px; height: 56px; border-radius: 12px; border: 3px solid #2B6CB0;
+      background: linear-gradient(#FFFFFF, #E6F0FB); box-shadow: 0 5px 0 #1E3A5F;
+      font-size: 1.7rem; font-weight: 900; color: #1E3A5F; cursor: pointer;
+      font-family: 'Comic Sans MS', 'Segoe Print', 'Bradley Hand', cursive;
+      display: flex; align-items: center; justify-content: center; padding: 0;
+      transition: transform 0.15s, opacity 0.25s;
+    }
+    .tile:active { transform: translateY(3px); box-shadow: 0 2px 0 #1E3A5F; }
+    .tile.used { opacity: 0; pointer-events: none; transform: scale(0.4); }
+    .tile.bad { border-color: #E63946; background: #FFE3E3; animation: shake 0.4s; }
+    .tile.glow { animation: tileGlow 0.9s ease-in-out infinite; border-color: #F77F00; }
+    @keyframes tileGlow { 50% { box-shadow: 0 5px 0 #1E3A5F, 0 0 0 7px rgba(247, 127, 0, 0.35); } }
+    @keyframes shake { 20%, 60% { transform: translateX(-6px); } 40%, 80% { transform: translateX(6px); } }
+    .stamp-card {
+      width: 100%; background: #FFFDF6; border: 3px dashed #C9A96E; border-radius: 18px; padding: 8px 10px 10px;
+    }
+    .sc-title { font-weight: 900; color: #8C5A2B; text-align: center; margin-bottom: 6px; }
+    .sc-slots { display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; }
+    .sc-slot {
+      aspect-ratio: 1; border-radius: 50%; border: 2px dashed #D9C6A5; background: #FFF;
+      display: flex; align-items: center; justify-content: center; position: relative;
+    }
+    .stamp {
+      width: 100%; height: 100%; border-radius: 50%; border: 3px solid currentColor; position: relative;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      background: rgba(255, 255, 255, 0.85); transform: rotate(-12deg); font-weight: 900; line-height: 1;
+    }
+    .stamp img { width: 62%; height: auto; }
+    .stamp b { position: absolute; bottom: -4px; right: -4px; font-size: 0.7rem; background: currentColor; border-radius: 99px; padding: 2px 5px; }
+    .stamp b span { color: #FFF; }
+    .stamp.thump { animation: thump 0.55s cubic-bezier(0.2, 0.9, 0.3, 1.3); }
+    @keyframes thump { 0% { transform: scale(3) rotate(-30deg); opacity: 0; } 60% { transform: scale(0.9) rotate(-10deg); opacity: 1; } 100% { transform: rotate(-12deg); } }
+    #map4 { max-width: 330px; }
+    #ask4 { margin-top: -4px; }
+    .big-stamp {
+      position: fixed; left: 50%; top: 45%; width: 150px; height: 150px; margin: -75px 0 0 -75px; z-index: 30;
+      pointer-events: none; font-size: 1.1rem;
+    }
+    .big-stamp .stamp { animation: thump 0.6s cubic-bezier(0.2, 0.9, 0.3, 1.3); box-shadow: 0 8px 20px rgba(0,0,0,0.2); }
+    .big-stamp .stamp small { font-size: 0.75rem; margin-top: 2px; }
+    .finish {
+      width: 100%; text-align: center; background: linear-gradient(#FFF7D6, #FFFFFF); border: 4px solid var(--yellow);
+      border-radius: 22px; padding: 14px 10px; display: flex; flex-direction: column; gap: 8px; animation: noteIn 0.6s;
+    }
+    .fin-title { font-size: 1.6rem; font-weight: 900; color: var(--navy); }
+    .fin-sub { font-weight: 800; color: var(--text-main); }
+    .fin-stars { font-size: 1.3rem; font-weight: 900; color: #B7791F; }
+    .fin-btns { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
+    .fin-btn {
+      border: none; border-radius: 99px; padding: 10px 16px; font-size: 1rem; font-weight: 900; cursor: pointer;
+      text-decoration: none; color: #FFF; box-shadow: 0 4px 0 rgba(0,0,0,0.18); font-family: inherit;
+    }
+    .fin-btn.again { background: #4EA8DE; } .fin-btn.home { background: #52B788; } .fin-btn.shop { background: #9B5DE5; }
+
     /* ---------- 製作中 ---------- */
     .soon { justify-content: center; text-align: center; gap: 14px; }
     .soon img { width: 120px; height: auto; animation: bob 2.6s ease-in-out infinite; }
@@ -578,7 +644,6 @@
       </div>
     </section>
 
-    <!-- ========== 第 2～4 關：製作中 ========== -->
     <!-- ========== 第 2 關：說（看路線，開口指路） ========== -->
     <section class="card hidden" id="stage-2">
       <div class="guide">
@@ -647,10 +712,55 @@
       <div class="feedback-box" id="feedback-3">📝 ➜ 👆</div>
       <button class="next-arrow hidden" id="nextBtn3" onclick="goStage(4)" aria-label="下一關"></button>
     </section>
-    <section class="card soon hidden" id="stage-4">
-      <img data-char="penguin" alt="">
-      <div class="big">✏️ 🚧</div>
-      <p>「寫」的關卡正在製作中<br>敬請期待！</p>
+    <!-- ========== 第 4 關：寫（看路線，用字母卡拼出紙條上缺的字） ========== -->
+    <section class="card hidden" id="stage-4">
+      <div class="guide">
+        <img data-char="penguin" class="guide-img" alt="小站務員" onclick="replayIntro()">
+        <div class="bubble" onclick="replayIntro()">
+          🗺️ 看路線<br>✏️ 拼出紙條上缺的字
+          <span class="replay">🔊</span>
+        </div>
+      </div>
+
+      <div class="progress-dots" id="progress-4"></div>
+
+      <div class="map-wrap" id="map4">
+        <svg class="map" id="mapSvg4" viewBox="0 0 360 400"></svg>
+        <div class="desk-staff" id="deskStaff4"><img data-char="penguin" alt="站務員"></div>
+        <div class="token" id="token4"><img id="tokenImg4" alt="旅客"></div>
+        <div class="train" id="train4">🚆</div>
+        <svg class="route-overlay" id="routeSvg4" viewBox="0 0 360 400" aria-hidden="true"></svg>
+      </div>
+
+      <div class="ask-row" id="ask4">
+        <img class="traveler-big" id="travelerBig4" alt="旅客">
+        <div class="note" id="note4"><div class="note-text" id="noteText4"></div></div>
+      </div>
+
+      <div class="tiles" id="tiles4"></div>
+
+      <div class="action-row" id="act4">
+        <button class="icon-btn" id="earBtn4" onclick="playDirections4(1)" aria-label="聽一次"></button>
+        <button class="icon-btn" onclick="playDirections4(0.75)" aria-label="慢速再聽"><span class="badge">🐢</span></button>
+      </div>
+
+      <div class="feedback-box" id="feedback-4">🗺️ ➜ 🔤</div>
+
+      <div class="stamp-card" id="stampCard">
+        <div class="sc-title">🎫 車站紀念章</div>
+        <div class="sc-slots" id="stampSlots"></div>
+      </div>
+
+      <div class="finish hidden" id="finish4">
+        <div class="fin-title">🏆 全部完成！</div>
+        <div class="fin-sub">你是最棒的小站務員 <b id="finName"></b>！</div>
+        <div class="fin-stars">⭐ × <b id="finStars">0</b></div>
+        <div class="fin-btns">
+          <button class="fin-btn again" onclick="goStage(1)">🔄 再玩一次</button>
+          <a class="fin-btn home" href="../">🏠 回選單</a>
+          <a class="fin-btn shop" href="../shop/">🛍️ 去商店</a>
+        </div>
+      </div>
     </section>
   </main>
 
@@ -761,6 +871,7 @@
       '1a': { k: 'zh_s_intro1a', t: '歡迎來到快樂火車站！今天你是小站務員。先點點看五個路標，聽聽指路的英文怎麼說吧！' },
       '1b': { k: 'zh_s_intro1b', t: '有旅客迷路了！仔細聽企鵝站務員怎麼指路，再按方向按鈕，一步一步帶旅客走到正確的月台喔！' },
       3: { k: 'zh_s_intro3', t: '第三關，看紙條！旅客拿著一張英文紙條，讀讀看上面寫著怎麼走，再在地圖上點出旅客會走到哪一個月台。點錯了，旅客會走錯路喔！' },
+      4: { k: 'zh_s_intro4', t: '第四關，拼拼看！看看地圖上亮起來的路線，旅客的紙條少了一個英文字。按字母卡，把缺的字拼出來。拼對了，就送你一個車站紀念章喔！' },
       2: { k: 'zh_s_intro2', t: '第二關，換你開口說！旅客拿著車票來問路，看看地圖上亮起來的路線，按下嘴巴按鈕，用英文告訴旅客怎麼走。說對了，旅客就會照著走到月台喔！' }
     };
 
@@ -957,6 +1068,7 @@
       if (n === 1) startSigns();
       if (n === 2) startSpeak();
       if (n === 3) startRead();
+      if (n === 4) startWrite();
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
@@ -1494,10 +1606,10 @@
       });
     }
 
-    function drawRoute(n) {
-      const svg = $('routeSvg2');
+    function drawRoute(n, svgId = 'routeSvg2', mapId = 'mapSvg2') {
+      const svg = $(svgId);
       svg.innerHTML = '';
-      $('mapSvg2').querySelectorAll('g.route-target').forEach(g => g.classList.remove('route-target'));
+      $(mapId).querySelectorAll('g.route-target').forEach(g => g.classList.remove('route-target'));
       if (!n) return;
       const defs = Object.entries(DIR_COLOR).map(([d, c]) =>
         `<marker id="ah-${d}" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="3.4" markerHeight="3.4" orient="auto">
@@ -1524,7 +1636,7 @@
                 `<polyline class="route-seg" points="${d}" stroke="${DIR_COLOR[st.dir]}" marker-end="url(#ah-${st.dir})"/>`;
       });
       svg.innerHTML = `<defs>${defs}</defs><g class="route-group">${body}</g>`;
-      const target = $('mapSvg2').querySelector(`g[data-p="${n}"]`);
+      const target = $(mapId).querySelector(`g[data-p="${n}"]`);
       if (target) target.classList.add('route-target');
     }
 
@@ -1760,6 +1872,196 @@
           });
         });
       });
+    }
+
+
+    /* =========================================================
+       第 4 關：寫
+       地圖上亮出路線，旅客的紙條少了一個英文字（例如 Go upstairs and turn _ _ _ _ _）。
+       小朋友照順序按字母卡拼出這個字。按錯只會搖一搖（不扣錢），連錯兩次，下一個字母會發亮提示。
+       拼對了，旅客照路線走到月台，小朋友得到一個車站紀念章，集滿 6 個就完成。
+       ========================================================= */
+    const STAMP_COLOR = { 1: '#2D9F6F', 2: '#2B6CB0', 3: '#2B6CB0', 4: '#DD6B20', 5: '#DD6B20', 6: '#805AD5', 7: '#805AD5' };
+    const WR = { queue: [], idx: 0, platform: null, word: '', pos: 0, miss: 0, busy: true, stamps: [] };
+
+    // 每一題缺哪一個字：一個指令的題目缺方向字；兩個指令的題目輪流缺「upstairs/downstairs」或「left/right」
+    function blankFor(n, k) {
+      const words = sentenceText(n).replace('.', '').split(' ');
+      const keys = ['left', 'right', 'straight', 'upstairs', 'downstairs'];
+      const cand = words.map((w, i) => [w.toLowerCase(), i]).filter(([w]) => keys.includes(w));
+      const pick = cand.length > 1 ? cand[k % 2] : cand[0];
+      return { words, at: pick[1], word: pick[0] };
+    }
+
+    function startWrite() {
+      WR.queue = shuffle([1, 2, 3]).concat(shuffle([4, 5, 6, 7]).slice(0, 3));
+      WR.idx = 0;
+      WR.stamps = [];
+      $('finish4').classList.add('hidden');
+      ['tiles4', 'progress-4', 'act4'].forEach(id => $(id).classList.remove('hidden'));
+      drawMap('mapSvg4');
+      placeAt($('deskStaff4'), DESK);
+      renderStamps();
+      writeRound(true);
+    }
+
+    function stampHTML(n, who, cls) {
+      return `<div class="stamp ${cls || ''}" style="color:${STAMP_COLOR[n]}"><img src="${IMG[who]}" alt=""><b><span>P${n}</span></b></div>`;
+    }
+
+    function renderStamps(thumpLast) {
+      const box = $('stampSlots');
+      box.innerHTML = '';
+      for (let i = 0; i < ROUNDS; i++) {
+        const st = WR.stamps[i];
+        const slot = document.createElement('div');
+        slot.className = 'sc-slot';
+        if (st) slot.innerHTML = stampHTML(st.n, st.who, thumpLast && i === WR.stamps.length - 1 ? 'thump' : '');
+        box.appendChild(slot);
+      }
+    }
+
+    function writeRound(withIntro) {
+      renderProgress('progress-4', ROUNDS, WR.idx);
+      if (WR.idx >= ROUNDS) { writeFinished(); return; }
+      const n = WR.platform = WR.queue[WR.idx];
+      const who = WR.who = CUSTOMERS[WR.idx % CUSTOMERS.length];
+      const b = blankFor(n, WR.idx);
+      WR.blank = b;
+      WR.word = b.word;
+      WR.pos = 0;
+      WR.miss = 0;
+      const big = $('travelerBig4');
+      big.src = IMG[who];
+      big.classList.remove('walkin');
+      void big.offsetWidth;
+      big.classList.add('walkin');
+      $('tokenImg4').src = IMG[who];
+      const token = $('token4');
+      token.style.transition = 'none';
+      token.classList.remove('happy', 'no');
+      token.style.opacity = '1';
+      placeAt(token, P.start);
+      void token.offsetWidth;
+      token.style.transition = '';
+      $('train4').style.opacity = '0';
+      drawRoute(n, 'routeSvg4', 'mapSvg4');
+      renderNote();
+      const note = $('note4');
+      note.classList.remove('pop');
+      void note.offsetWidth;
+      note.classList.add('pop');
+      // 字母卡：這個字的字母（打亂）＋ 2 個不在字裡的干擾字母
+      const pool = 'abcdefghijklmnoprstuwy'.split('').filter(c => !WR.word.includes(c));
+      const letters = shuffle(WR.word.split('').concat(shuffle(pool).slice(0, 2)));
+      const box = $('tiles4');
+      box.innerHTML = '';
+      letters.forEach(c => {
+        const t = document.createElement('button');
+        t.className = 'tile';
+        t.textContent = c;
+        t.onclick = () => pressTile(t);
+        box.appendChild(t);
+      });
+      $('feedback-4').textContent = `🗺️ ➜ ✏️ ${WR.word.length} 個字母`;
+      WR.busy = false;
+      say(withIntro ? [intro(4), { pause: 300 }, questionClip(n, 'note4')] : [questionClip(n, 'note4')]);
+    }
+
+    function renderNote() {
+      const { words, at } = WR.blank;
+      const slots = WR.word.split('').map((c, i) =>
+        `<span class="slot${i < WR.pos ? ' filled' : ''}${i === WR.pos ? ' next' : ''}">${i < WR.pos ? (at === 0 && i === 0 ? c.toUpperCase() : c) : '&nbsp;'}</span>`).join('');
+      $('noteText4').innerHTML = words.map((w, i) => i === at ? `<span class="blank">${slots}</span>` : w).join(' ') + '.';
+    }
+
+    function playDirections4(rate) {
+      if (!WR.platform) return;
+      say([directionsClip(WR.platform, rate, 'deskStaff4')]);
+    }
+
+    function pressTile(t) {
+      if (currentStage !== 4 || WR.busy) return;
+      const need = WR.word[WR.pos];
+      if (t.textContent === need) {
+        sfx.step();
+        t.classList.add('used');
+        t.classList.remove('glow', 'bad');
+        WR.pos++;
+        WR.miss = 0;
+        document.querySelectorAll('#tiles4 .tile.glow').forEach(x => x.classList.remove('glow'));
+        renderNote();
+        if (WR.pos >= WR.word.length) wordDone();
+        return;
+      }
+      sfx.bad();
+      t.classList.remove('bad');
+      void t.offsetWidth;
+      t.classList.add('bad');
+      setTimeout(() => t.classList.remove('bad'), 600);
+      WR.miss++;
+      $('feedback-4').textContent = `🙅 不是 ${t.textContent} 喔！看看路線，再想一想 🗺️`;
+      if (WR.miss >= 2) {
+        // 連錯兩次：下一個字母的卡片發亮，並念一次指路
+        const hint = [...document.querySelectorAll('#tiles4 .tile:not(.used)')].find(x => x.textContent === need);
+        if (hint) hint.classList.add('glow');
+        $('feedback-4').textContent = '💡 發亮的字母卡！';
+        playDirections4(0.85);
+      }
+    }
+
+    function wordDone() {
+      WR.busy = true;
+      const n = WR.platform;
+      const token = $('token4');
+      sfx.good();
+      $('feedback-4').textContent = '🎉 ' + sentenceText(n);
+      say([directionsClip(n, 1, 'deskStaff4')]);
+      walk(token, routePoints(n).slice(1), () => {
+        drawRoute(null, 'routeSvg4', 'mapSvg4');
+        trainArrives($('train4'), n);
+        addStars(1);
+        token.classList.add('happy');
+        // 蓋紀念章
+        const big = document.createElement('div');
+        big.className = 'big-stamp';
+        big.innerHTML = stampHTML(n, WR.who).replace('</div>', `<small>Platform ${n}</small></div>`);
+        document.body.appendChild(big);
+        sfx.chime();
+        WR.stamps.push({ n, who: WR.who });
+        WR.idx++;
+        renderProgress('progress-4', ROUNDS, WR.idx);
+        $('feedback-4').textContent = `🎫 紀念章 +1 ⭐+1`;
+        say([{ pause: 300 }, en('s_stamp', "Great spelling! Here's a stamp for you!", 1, ['note4'])]);
+        setTimeout(() => {
+          big.style.transition = 'opacity 0.3s, transform 0.4s';
+          big.style.opacity = '0';
+          big.style.transform = 'translateY(120px) scale(0.3)';
+          renderStamps(true);
+        }, 1900);
+        setTimeout(() => {
+          big.remove();
+          if (currentStage !== 4) return;
+          token.style.opacity = '0';
+          setTimeout(() => writeRound(false), 400);
+        }, 2900);
+      });
+    }
+
+    function writeFinished() {
+      WR.platform = null;
+      sfx.win();
+      stageDone.add(4);
+      refreshPills();
+      $('tiles4').classList.add('hidden');
+      $('act4').classList.add('hidden');
+      $('noteText4').textContent = '🎉 Thank you!';
+      $('feedback-4').textContent = '🏆 🎫 × 6';
+      $('finName').textContent = Wallet.data().name || '';
+      $('finStars').textContent = stars;
+      $('finish4').classList.remove('hidden');
+      setTimeout(() => $('finish4').scrollIntoView({ behavior: 'smooth', block: 'center' }), 300);
+      say([{ pause: 500 }, zh('zh_s_done', '哇！六個紀念章都集滿了！你是最棒的小站務員！')]);
     }
 
     /* =========================================================
