@@ -448,6 +448,17 @@
     .think::after { content: ''; position: absolute; right: -10%; bottom: 2%; width: 14%; aspect-ratio: 1; border-radius: 50%; background: #FFF; border: 3px solid #B9C7E8; }
     @keyframes thinkBob { 50% { transform: translateX(-122%) translateY(-4px); } }
     .say-frame .act-mini { height: 1.9em; vertical-align: middle; }
+    /* 第 3 關：客人遞過來的英文卡片（不唸出來，要自己讀） */
+    .read-card { display: flex; align-items: center; gap: 10px; width: 100%; }
+    .read-card .rc-guest { width: 64px; height: auto; flex: none; }
+    .read-card.pop .rc-paper { animation: cardPop 0.45s cubic-bezier(0.2, 0.9, 0.3, 1.4); }
+    @keyframes cardPop { 0% { transform: scale(0.3) rotate(-8deg); opacity: 0; } 100% { transform: none; opacity: 1; } }
+    .rc-paper {
+      position: relative; flex: 1; background: #FFFDF3; border: 3px solid #E8C98A; border-radius: 14px;
+      padding: 12px 14px 12px 44px; font-size: 1.35rem; font-weight: 900; color: var(--text-main); line-height: 1.35;
+      box-shadow: 0 4px 0 rgba(122,74,48,0.18); background-image: repeating-linear-gradient(180deg, transparent 0 30px, #F3E3C0 30px 32px);
+    }
+    .rc-tag { position: absolute; left: 10px; top: 10px; font-size: 1.4rem; }
     .tap-hint { font-size: 0.85rem; font-weight: 800; color: var(--text-muted); }
 
     .sound-gate {
@@ -574,7 +585,29 @@
       <div class="browser-tip" id="micSupportTip"></div>
       <button class="next-arrow hidden" id="nextBtn2" onclick="goStage(3)" aria-label="下一關"></button>
     </section>
-    <section class="card soon hidden" id="stage-3"><img data-char="penguin" alt=""><div class="big">📖 🚧</div><p>「讀」的關卡正在製作中<br>敬請期待！</p></section>
+    <!-- ========== 第 3 關：讀（讀客人的英文卡片，點對的門） ========== -->
+    <section class="card hidden" id="stage-3">
+      <div class="guide">
+        <img data-char="penguin" class="guide-img" alt="大廳服務員">
+        <div class="bubble">
+          📖 讀客人的卡片<br>👆 點對的門
+        </div>
+      </div>
+      <div class="progress-dots" id="progress-3"></div>
+      <div class="read-card" id="readCard3">
+        <img class="rc-guest" id="rcGuest3" alt="客人">
+        <div class="rc-paper"><span class="rc-tag" id="rcTag3">📝</span><span id="rcText3"></span></div>
+      </div>
+      <div class="lobby" id="lobby3">
+        <div id="doors3"></div>
+        <div class="clerk"><img data-char="penguin" alt="服務員"></div>
+        <div class="desk-front" id="deskFront3"></div>
+        <div class="guest" id="guest3"><img id="guestImg3" alt="客人"></div>
+      </div>
+      <div class="tap-hint">👆 點一扇門</div>
+      <div class="feedback-box" id="feedback-3">📖 ➜ 🚪</div>
+      <button class="next-arrow hidden" id="nextBtn3" onclick="goStage(4)" aria-label="下一關"></button>
+    </section>
     <section class="card soon hidden" id="stage-4"><img data-char="penguin" alt=""><div class="big">🏹 🚧</div><p>「寫」的關卡正在製作中<br>敬請期待！</p></section>
   </main>
 
@@ -1197,6 +1230,7 @@
       refreshPills();
       if (n === 1) startPosters();
       if (n === 2) startAsk();
+      if (n === 3) startRead();
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
@@ -1299,7 +1333,7 @@
     }
 
     function setupLobby() {
-      ['1', '2'].forEach(n => {
+      ['1', '2', '3'].forEach(n => {
         $('lobby' + n).style.setProperty('--bg', `url(${IMG.lobby})`);
         sliceBg($('deskFront' + n), DESK.x, DESK.y, DESK.w, DESK.h);
       });
@@ -1724,6 +1758,107 @@
         setTimeout(() => { g.classList.remove('hop'); g.style.opacity = '0'; }, 1400);
         setTimeout(() => { if (currentStage === 2 && AK.act === a) askRound(false); }, 2200);
       });
+    }
+
+
+    /* =========================================================
+       第 3 關：讀
+       客人遞來一張英文卡片（不唸出來），小朋友讀懂後點對的門。
+       前 3 題卡片直接寫活動名稱，後 3 題只給線索（例如 I like snow.）
+       ========================================================= */
+    const NOTE_DIRECT = a => `I want to go ${a.id}.`;
+    const NOTE_CLUE = {
+      skiing: ['I like snow.', 'I want to go down the snowy mountain.', 'I have skis.'],
+      hiking: ['I want to walk up the mountain.', 'I like to walk in the forest.', 'I have a backpack and walking shoes.'],
+      fishing: ['I want to catch a fish.', 'I have a fishing rod.', 'I want to sit by the lake.'],
+      snorkeling: ['I want to swim in the sea.', 'I want to swim with my mask on.', 'I have a mask and flippers.']
+    };
+    const RD = { queue: [], idx: 0, act: null, busy: true, who: null, tries: 0 };
+
+    function startRead() {
+      const direct = shuffle(ACTS).slice(0, 3).map(a => ({ a, text: NOTE_DIRECT(a), clue: false }));
+      const clues = shuffle(ACTS).slice(0, 3).map(a => ({ a, text: shuffle(NOTE_CLUE[a.id])[0], clue: true }));
+      RD.queue = direct.concat(clues);
+      RD.idx = 0;
+      $('nextBtn3').classList.add('hidden');
+      buildDoors('3', tapDoor3);
+      readRound();
+    }
+
+    function readRound() {
+      renderProgress('progress-3', ROUNDS, RD.idx);
+      document.querySelectorAll('#doors3 .door-hit, #doors3 .act-sign').forEach(d => d.classList.remove('open', 'ok', 'bad'));
+      if (RD.idx >= ROUNDS) {
+        RD.act = null;
+        $('guest3').style.opacity = '0';
+        $('rcText3').textContent = '🎉 Thank you!';
+        $('feedback-3').textContent = '🏆 ⭐ × 6';
+        stageClear(3);
+        return;
+      }
+      const q = RD.queue[RD.idx];
+      RD.busy = true;
+      RD.act = q.a;
+      RD.tries = 0;
+      RD.who = CUSTOMERS[(RD.idx + 2) % CUSTOMERS.length];
+      const g = $('guest3');
+      $('guestImg3').src = IMG[RD.who];
+      $('rcGuest3').src = IMG[RD.who];
+      $('rcText3').textContent = q.text;
+      $('rcTag3').textContent = q.clue ? '🔎' : '📝';
+      const card = $('readCard3');
+      card.classList.remove('pop');
+      void card.offsetWidth;
+      card.classList.add('pop');
+      g.classList.remove('no');
+      g.style.width = '';
+      g.style.opacity = '1';
+      $('feedback-3').textContent = q.clue ? '🔎 讀線索，猜猜客人想玩什麼？' : '📖 ➜ 🚪';
+      placeGuest(ENTER, true, '3');
+      g.classList.add('hop');
+      setTimeout(() => placeGuest(AT_DESK, false, '3'), 50);
+      setTimeout(() => {
+        g.classList.remove('hop');
+        sfx.chime();
+        RD.busy = false;
+      }, 1000);
+    }
+
+    function tapDoor3(a, d) {
+      if (currentStage !== 3 || RD.busy || !RD.act) return;
+      const g = $('guest3');
+      if (a.id !== RD.act.id) {
+        sfx.bad();
+        RD.tries++;
+        [d, d.sign].forEach(el => { el.classList.remove('bad'); void el.offsetWidth; el.classList.add('bad'); });
+        setTimeout(() => { d.classList.remove('bad'); d.sign.classList.remove('bad'); }, 900);
+        g.classList.remove('no');
+        void g.offsetWidth;
+        g.classList.add('no');
+        $('feedback-3').textContent = RD.tries >= 2
+          ? `🙅 再讀一次卡片 📝 提示：找找看哪個字和門上的圖有關！`
+          : `🙅 不是 ${a.en} 喔！再讀一次卡片 📝`;
+        say([en('h_no', 'Hmm, no, no.', 1)]);
+        return;
+      }
+      RD.busy = true;
+      sfx.good();
+      d.classList.add('ok', 'open');
+      d.sign.classList.add('ok');
+      addStars(1);
+      RD.idx++;
+      renderProgress('progress-3', ROUNDS, RD.idx);
+      $('feedback-3').textContent = `🎉 ${a.emoji} ${a.en}！⭐+1`;
+      say([wordClip(a), { pause: 200 }, en('h_thanks', 'Yay! Thank you!', 1)]);
+      const lob = $('lobby3').getBoundingClientRect();
+      const r = d.getBoundingClientRect();
+      setTimeout(() => {
+        g.classList.add('hop');
+        placeGuest([(r.left + r.width / 2 - lob.left) / lob.width * 100, (r.bottom - lob.top) / lob.height * 100], false, '3');
+        g.style.width = '9%';
+      }, 600);
+      setTimeout(() => { g.classList.remove('hop'); g.style.opacity = '0'; }, 1600);
+      setTimeout(() => { if (currentStage === 3) readRound(); }, 2400);
     }
 
     /* =========================================================
