@@ -71,7 +71,7 @@
       box-shadow: 0 4px 10px rgba(109, 76, 61, 0.2);
     }
 
-    .brand { font-weight: 800; font-size: 1.05rem; flex: 1; }
+    .brand { font-weight: 800; font-size: 1.05rem; flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .home-btn {
       width: 36px;
       height: 36px;
@@ -919,6 +919,7 @@
       <a class="home-btn" href="../" aria-label="回到選單">🏠</a>
       <div class="brand">☕ Cozy Café</div>
       <div class="coins-badge" id="starBadge">⭐ <span id="starCount">0</span></div>
+      <a class="coins-badge wallet-badge" href="../shop/" aria-label="我的金幣（去商店）">🪙 <span data-coins>0</span></a>
     </div>
     <div class="stepper">
       <div class="step-pill" id="pill-1" onclick="goStage(1)">🥤<small>1</small></div>
@@ -1145,6 +1146,7 @@
     /* =========================================================
        角色圖片（已內嵌在檔案裡，不需要另外上傳圖片）
        ========================================================= */
+/*WALLET*/
     const IMG = /*IMAGES*/;
 
     /* =========================================================
@@ -1279,6 +1281,7 @@
     function addStars(n) {
       stars += n;
       $('starCount').textContent = stars;
+      Wallet.add(n);   // 每顆星 = 1 枚金幣薪水
       const badge = $('starBadge');
       badge.classList.remove('bump');
       void badge.offsetWidth;
@@ -2682,6 +2685,14 @@
        啟動
        ========================================================= */
     document.querySelectorAll('img[data-char]').forEach(img => { img.src = IMG[img.dataset.char]; });
+    // 店員換成玩家自己的小店長（女生或男生，穿著在商店買的衣服）；動物們當客人
+    (function meAsShopkeeper() {
+      const me = IMG[Wallet.avatar()] || IMG[Wallet.data().gender || 'girl'];
+      if (!me) return;
+      document.querySelectorAll('img[data-char="penguin"]').forEach(img => { img.src = me; img.classList.add('me'); img.alt = '小店長'; });
+    })();
+    // 還沒寫名字、選男生女生的話，先問一下
+    Wallet.ensureProfile({ girl: IMG.girl, boy: IMG.boy }, () => location.reload());
     document.querySelectorAll('img[data-img]').forEach(img => { img.src = IMG[img.dataset.img]; });
     $('storeBoard').innerHTML = DRINKS.map(d => d.svg.replace('width="64" height="64"', 'width="60%" height="22%"')).join('');
     document.querySelectorAll('.icon-btn.ear').forEach(b => b.insertAdjacentHTML('afterbegin', ICONS.ear));

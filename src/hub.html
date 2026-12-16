@@ -22,7 +22,14 @@
     }
     h1 { margin: 6px 0 2px; font-size: 1.8rem; color: #6D4C3D; }
     .sub { margin: 0 0 18px; color: #8C7362; font-weight: 700; }
-    .mascot { width: 110px; height: auto; animation: bob 2.6s ease-in-out infinite; }
+    .mascot { height: 170px; width: auto; animation: bob 2.6s ease-in-out infinite; cursor: pointer; }
+    .me-row { display: flex; align-items: flex-end; gap: 10px; }
+    .me-name { margin-bottom: 18px; background: #FFF; border: 3px solid #F4B400; border-radius: 16px; padding: 4px 12px;
+      font-weight: 900; font-size: 1.1rem; cursor: pointer; max-width: 160px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .me-name small { display: block; font-size: 0.7rem; color: #8C7362; }
+    .money-row { display: flex; gap: 10px; margin: -4px 0 16px; }
+    .book { border: none; cursor: pointer; background: #2D8A6F; color: #FFF; border-radius: 99px; padding: 6px 16px;
+      font-weight: 900; font-size: 1.05rem; box-shadow: 0 4px 0 #1F6E5A; font-family: inherit; }
     @keyframes bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
     .games { width: 100%; max-width: 520px; display: flex; flex-direction: column; gap: 16px; }
     .game {
@@ -42,6 +49,12 @@
     .game.cafe { border-color: #F48C42; }
     .game.restaurant { border-color: #E63946; }
     .game.station { border-color: #2B6CB0; }
+    .game.shop { border-color: #7B4FC9; background: linear-gradient(90deg, #FFF 60%, #F6EFFD); }
+    .wallet {
+      display: inline-flex; align-items: center; gap: 6px;
+      background: #FFF; border: 3px solid #F4B400; border-radius: 99px; padding: 4px 16px;
+      font-weight: 900; font-size: 1.2rem; text-decoration: none; color: inherit;
+    }
     .game .icon { font-size: 3rem; line-height: 1; }
     .game .name { font-size: 1.35rem; font-weight: 900; }
     .game .desc { font-size: 0.9rem; color: #8C7362; font-weight: 700; margin-top: 2px; }
@@ -60,9 +73,16 @@
 <body>
   <div class="inapp-banner hidden" id="inappBanner"></div>
 
-  <img class="mascot" src="images/penguin.webp" alt="企鵝店長">
+  <div class="me-row">
+    <img class="mascot" id="me" src="images/kids/girl.webp" alt="我的小店長" onclick="editMe()">
+    <div class="me-name" id="meName" onclick="editMe()"></div>
+  </div>
   <h1>英語小店長</h1>
-  <p class="sub">選一間店，開始學英文吧！</p>
+  <p class="sub">選一間店，開始打工學英文吧！</p>
+  <div class="money-row">
+    <div class="wallet wallet-badge"></div>
+    <button class="book" onclick="Wallet.openBook()">📒 存摺</button>
+  </div>
 
   <div class="games">
     <a class="game cafe" href="cafe/">
@@ -84,8 +104,16 @@
     <a class="game station" href="station/">
       <span class="icon">🚉</span>
       <span>
-        <div class="name">快樂火車站 <span class="new">NEW</span></div>
+        <div class="name">快樂火車站</div>
         <div class="desc">火車站：幫迷路的旅客指路</div>
+      </span>
+      <span class="go">▶️</span>
+    </a>
+    <a class="game shop" href="shop/">
+      <span class="icon">🛍️</span>
+      <span>
+        <div class="name">快樂小商店 <span class="new">NEW</span></div>
+        <div class="desc">用打工賺的金幣買衣服、鞋子、包包</div>
       </span>
       <span class="go">▶️</span>
     </a>
@@ -94,6 +122,18 @@
   <footer>配音：ElevenLabs</footer>
 
   <script>
+/*WALLET*/
+    // 首頁顯示玩家自己的小店長；第一次來要先寫名字、選男生或女生
+    const KID = n => `images/kids/${n}.webp`;
+    function showMe() {
+      const d = Wallet.data();
+      document.getElementById('me').src = KID(Wallet.avatar());
+      document.getElementById('meName').innerHTML = d.name ? `<small>店長</small>${d.name.replace(/[&<>]/g, '')} ✏️` : '';
+    }
+    function editMe() { Wallet.askProfile({ girl: KID('girl'), boy: KID('boy') }, showMe); }
+    showMe();
+    Wallet.ensureProfile({ girl: KID('girl'), boy: KID('boy') }, showMe);
+
     // 在 LINE 裡打開時，改用手機的瀏覽器（LINE 內建的瀏覽器不能使用麥克風）
     (function openInRealBrowser() {
       const ua = navigator.userAgent || '';

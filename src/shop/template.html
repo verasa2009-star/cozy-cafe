@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>快樂小商店</title>
+  <style>
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    :root {
+      --plum: #7B4FC9;
+      --plum-dark: #5B35A0;
+      --pink: #FF8FB1;
+      --cream: #FFF8F0;
+      --text: #4A3525;
+      --muted: #8C7362;
+      --green: #2D9F6F;
+      --red: #E63946;
+      --gold: #F4B400;
+    }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: 'Segoe UI', 'PingFang TC', 'Microsoft JhengHei', sans-serif;
+      background: linear-gradient(180deg, #F6EAFE 0%, var(--cream) 100%);
+      color: var(--text);
+    }
+    header { position: sticky; top: 0; z-index: 20; padding: 8px 12px 0; background: #F6EAFE; }
+    .awning {
+      height: 18px; border-radius: 12px 12px 0 0;
+      background: repeating-linear-gradient(90deg, var(--pink) 0 22px, #FFF 22px 44px);
+      box-shadow: inset 0 -4px 0 rgba(0, 0, 0, 0.08);
+    }
+    .top-bar {
+      display: flex; align-items: center; gap: 8px;
+      background: var(--plum); color: #FFF;
+      padding: 8px 12px; border-radius: 0 0 18px 18px;
+      box-shadow: 0 4px 10px rgba(91, 53, 160, 0.3);
+    }
+    .home-btn {
+      width: 36px; height: 36px; border-radius: 12px; flex-shrink: 0;
+      background: rgba(255, 255, 255, 0.2);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.2rem; text-decoration: none;
+    }
+    .brand { font-weight: 900; font-size: 1.1rem; flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .coins-badge {
+      background: rgba(255, 255, 255, 0.22);
+      padding: 4px 14px; border-radius: 99px;
+      font-weight: 900; font-size: 1.15rem; white-space: nowrap;
+    }
+
+    main { max-width: 560px; margin: 0 auto; padding: 0 12px 40px; display: flex; flex-direction: column; gap: 12px; }
+
+    /* ---------- 試衣間（固定在上面，往下挑衣服時也看得到小店長） ---------- */
+    .stick { position: sticky; top: 76px; z-index: 10; display: flex; flex-direction: column; gap: 8px; padding: 10px 0 8px; background: #F6EAFE; }
+    .mirror {
+      position: relative; display: flex; align-items: flex-end; justify-content: center;
+      height: min(36vh, 330px);
+      background:
+        radial-gradient(ellipse at 50% 96%, rgba(123, 79, 201, 0.22) 0 22%, transparent 23%),
+        repeating-linear-gradient(90deg, #FFF4FA 0 26px, #FBE6F2 26px 52px);
+      border: 4px solid var(--plum); border-radius: 24px; overflow: hidden;
+    }
+    .mirror img { height: 94%; width: auto; max-width: 70%; object-fit: contain; position: relative; z-index: 1; }
+    .mirror img.twirl { animation: twirl 0.6s ease; }
+    @keyframes twirl { 30% { transform: scale(1.06) rotate(-3deg); } 60% { transform: scale(1.06) rotate(3deg); } }
+    .name-tag {
+      position: absolute; left: 10px; bottom: 10px; z-index: 2;
+      background: #FFF; border: 3px solid var(--gold); border-radius: 14px; padding: 3px 10px;
+      font-weight: 900; font-size: 0.95rem; max-width: 40%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+    }
+    .trying-tag {
+      position: absolute; right: 10px; top: 10px; z-index: 2;
+      background: var(--gold); color: #FFF; border-radius: 99px; padding: 3px 12px; font-weight: 900; font-size: 0.85rem;
+    }
+    .book-btn {
+      position: absolute; left: 10px; top: 10px; z-index: 2; border: none; cursor: pointer;
+      background: #2D8A6F; color: #FFF; border-radius: 14px; padding: 6px 10px; font-weight: 900; font-size: 0.9rem;
+      box-shadow: 0 3px 0 #1F6E5A; font-family: inherit;
+    }
+    .help-btn {
+      position: absolute; right: 10px; bottom: 10px; z-index: 2; border: none; cursor: pointer;
+      background: #FFF; border-radius: 50%; width: 38px; height: 38px; font-size: 1.1rem; box-shadow: 0 3px 0 rgba(91, 53, 160, 0.2);
+    }
+
+    .action-bar {
+      display: flex; align-items: center; gap: 8px;
+      background: #FFF; border: 4px solid var(--gold); border-radius: 20px; padding: 6px 8px;
+      animation: popIn 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    }
+    @keyframes popIn { from { transform: scale(0.6); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+    .action-bar img { width: 46px; height: 46px; object-fit: contain; flex-shrink: 0; }
+    .action-bar .info { flex: 1; min-width: 0; }
+    .action-bar .info b { font-size: 1.05rem; display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .action-bar .info span { display: block; font-size: 0.8rem; color: var(--muted); font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .action-bar .info span.short { color: var(--red); }
+    .btn { border: none; cursor: pointer; font-weight: 900; border-radius: 16px; padding: 9px 12px; font-size: 1rem; white-space: nowrap; font-family: inherit; }
+    .btn.buy { background: var(--green); color: #FFF; box-shadow: 0 4px 0 #1E7350; }
+    .btn.buy.poor { background: #B8B0A8; box-shadow: 0 4px 0 #8C8580; }
+    .btn.wear { background: var(--plum); color: #FFF; box-shadow: 0 4px 0 var(--plum-dark); }
+    .btn.cancel { background: #F1E9FA; color: var(--plum-dark); }
+    .btn:active { transform: translateY(3px); box-shadow: none; }
+    .shake { animation: shake 0.45s ease; }
+    @keyframes shake { 20%, 60% { transform: translateX(-6px); } 40%, 80% { transform: translateX(6px); } }
+
+    /* ---------- 衣服 ---------- */
+    .shelf-title { margin: 4px 0 0; font-size: 1.05rem; font-weight: 900; color: var(--plum-dark); }
+    .grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+    .item {
+      position: relative; border: 3px solid #EADCF8; background: #FFF; border-radius: 20px;
+      padding: 8px 6px 10px; cursor: pointer; text-align: center; color: var(--text);
+      box-shadow: 0 4px 0 rgba(91, 53, 160, 0.12); font-family: inherit;
+    }
+    .item:active { transform: translateY(2px); }
+    .item .pic { width: 100%; aspect-ratio: 4 / 5; object-fit: contain; display: block; background: #FBF6FF; border-radius: 14px; padding: 6px; }
+    .item .en { display: block; font-weight: 900; font-size: 1rem; margin-top: 6px; }
+    .item .zh { display: block; font-size: 0.75rem; color: var(--muted); font-weight: 700; }
+    .item .price { display: inline-block; margin-top: 5px; padding: 2px 12px; border-radius: 99px; background: #FFF3CD; font-weight: 900; }
+    .item.owned .price { background: #E3F6EC; color: var(--green); }
+    .item.trying { border-color: var(--gold); }
+    .item.wearing { border-color: var(--green); }
+    .item.wearing::after {
+      content: '穿著中'; position: absolute; top: -9px; right: -4px;
+      background: var(--green); color: #FFF; font-size: 0.72rem; font-weight: 900; padding: 2px 8px; border-radius: 99px;
+    }
+
+    .earn {
+      background: #FFF; border: 3px dashed #D9C9EE; border-radius: 20px; padding: 10px 14px;
+      font-size: 0.9rem; font-weight: 700; line-height: 1.7; color: var(--muted);
+    }
+    .earn h3 { margin: 0 0 4px; font-size: 1rem; color: var(--plum-dark); }
+    .earn .row { display: flex; justify-content: space-between; gap: 8px; }
+    .earn .row b { color: var(--text); white-space: nowrap; }
+    .earn .minus { color: var(--red); }
+    .earn .go { display: flex; gap: 6px; margin-top: 8px; }
+    .earn .go a {
+      flex: 1; text-align: center; text-decoration: none; font-size: 1.6rem; padding: 4px 0; border-radius: 14px;
+      background: #F6EFFD; box-shadow: 0 3px 0 rgba(91, 53, 160, 0.15);
+    }
+
+    .gift { position: fixed; inset: 0; z-index: 50; display: flex; align-items: center; justify-content: center; background: rgba(60, 30, 100, 0.45); }
+    .gift-card {
+      background: #FFF; border-radius: 26px; padding: 22px 26px; text-align: center; max-width: 300px;
+      border: 5px solid var(--gold); animation: popIn 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    }
+    .gift-card .big { font-size: 3.4rem; }
+    .gift-card p { margin: 6px 0 14px; font-weight: 800; font-size: 1.1rem; line-height: 1.5; }
+    .confetti { position: fixed; z-index: 60; pointer-events: none; font-size: 1.6rem; animation: confetti 1.3s ease-out forwards; }
+    @keyframes confetti { to { transform: translate(var(--dx), var(--dy)) rotate(var(--r)); opacity: 0; } }
+    footer { text-align: center; font-size: 0.7rem; color: #B09A8A; padding: 10px 0 20px; }
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="awning"></div>
+    <div class="top-bar">
+      <a class="home-btn" href="../" aria-label="回到選單">🏠</a>
+      <div class="brand">🛍️ 快樂小商店</div>
+      <div class="coins-badge wallet-badge"></div>
+    </div>
+  </header>
+
+  <main>
+    <div class="stick">
+      <section class="mirror">
+        <button class="book-btn" onclick="Wallet.openBook()">📒 存摺</button>
+        <div class="trying-tag hidden" id="tryingTag">👀 試穿中</div>
+        <img id="me" alt="我的小店長">
+        <div class="name-tag" id="nameTag"></div>
+        <button class="help-btn" onclick="playIntro()" aria-label="說明">🔊</button>
+      </section>
+
+      <div class="action-bar hidden" id="actionBar">
+        <img id="barPic" alt="">
+        <div class="info"><b id="barName"></b><span id="barZh"></span><span class="short" id="barShort"></span></div>
+        <button class="btn buy" id="barBtn" onclick="barAction()"></button>
+        <button class="btn cancel" onclick="cancelTry()" aria-label="不要了">✖</button>
+      </div>
+    </div>
+
+    <h2 class="shelf-title">👗 衣服架</h2>
+    <div class="grid" id="grid"></div>
+
+    <section class="earn">
+      <h3>🪙 怎麼賺金幣？</h3>
+      <div class="row"><span>每拿到 1 顆 ⭐（薪水）</span><b>+1 🪙</b></div>
+      <div class="row"><span>🍝 餐廳客人給的小費</span><b>+1～3 🪙</b></div>
+      <div class="row"><span class="minus">🚉 指錯路，旅客大哭</span><b class="minus">−1 🪙</b></div>
+      <div class="go">
+        <a href="../cafe/" aria-label="去咖啡廳">☕</a>
+        <a href="../restaurant/" aria-label="去餐廳">🍝</a>
+        <a href="../station/" aria-label="去火車站">🚉</a>
+      </div>
+    </section>
+    <footer>插圖：Meta AI · 配音：ElevenLabs · 金幣存在這台手機的瀏覽器裡</footer>
+  </main>
+
+  <div class="gift hidden" id="gift">
+    <div class="gift-card">
+      <div class="big">🎁</div>
+      <p>商店開幕禮物！<br>送你 🪙 10 枚金幣</p>
+      <button class="btn buy" onclick="openGift()">打開 🎉</button>
+    </div>
+  </div>
+
+  <script>
+/*WALLET*/
+    const IMG = /*IMAGES*/;
+    const AUDIO = /*AUDIO*/;
+    const $ = id => document.getElementById(id);
+
+    /* =========================================================
+       衣服：價錢依照打工的收入設計
+       一輪咖啡廳大約賺 16 枚、一輪火車站 18 枚、一輪餐廳 22 枚＋小費（最多 12 枚）
+       → 第一套玩一兩輪就買得起，三套全買大約要玩 5～6 輪
+       ========================================================= */
+    const OUTFITS = {
+      girl: [
+        { id: null, en: 'Uniform', zh: '原本的制服', price: 0, audio: 'i_uniform' },
+        { id: 'pink', en: 'Pink dress', zh: '粉紅櫻花洋裝＋小包包', price: 30 },
+        { id: 'mint', en: 'Mint dress', zh: '薄荷巧克力洋裝', price: 40 },
+        { id: 'strawberry', en: 'Strawberry dress', zh: '草莓格子洋裝', price: 50 }
+      ],
+      boy: [
+        { id: null, en: 'Uniform', zh: '原本的制服', price: 0, audio: 'i_uniform' },
+        { id: 'caramel', en: 'Caramel apron', zh: '焦糖咖啡圍裙＋長褲', price: 30 },
+        { id: 'blueberry', en: 'Blueberry apron', zh: '藍莓圍裙＋牛仔褲', price: 40 },
+        { id: 'matcha', en: 'Matcha apron', zh: '抹茶圍裙＋短褲', price: 50 }
+      ]
+    };
+
+    /* ---------- 聲音 ---------- */
+    let cur = null;
+    function play(keys, i = 0) {
+      if (i === 0 && cur) { cur.pause(); cur = null; }
+      if (i >= keys.length) return;
+      const src = AUDIO[keys[i]];
+      if (!src) return play(keys, i + 1);
+      const a = new Audio(src);
+      cur = a;
+      a.onended = () => { if (cur === a) play(keys, i + 1); };
+      a.play().catch(() => {});
+    }
+    let audioCtx = null;
+    function beep(freqs, dur = 0.12, type = 'sine', vol = 0.16) {
+      try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        let t = audioCtx.currentTime;
+        freqs.forEach(f => {
+          const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+          o.type = type; o.frequency.value = f;
+          g.gain.setValueAtTime(vol, t);
+          g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+          o.connect(g).connect(audioCtx.destination);
+          o.start(t); o.stop(t + dur);
+          t += dur * 0.8;
+        });
+      } catch (e) {}
+    }
+    const kaching = () => beep([1046, 1318, 1568, 2093], 0.1, 'square', 0.07);
+    const tap = () => beep([880], 0.05);
+    const nope = () => beep([300, 220], 0.15, 'triangle');
+
+    /* ---------- 畫面 ---------- */
+    const W = Wallet.data();
+    let trying = null;      // 正在試穿的衣服
+
+    const gender = () => W.gender || 'girl';
+    const list = () => OUTFITS[gender()];
+    const picOf = o => o.id ? IMG[o.id] : IMG[gender()];
+    const isOwned = o => !o.id || W.owned.includes(o.id);
+    const isWearing = o => (W.wearing || null) === o.id;
+
+    function drawMe(twirl) {
+      const show = trying ? trying.id : W.wearing;
+      const img = $('me');
+      img.src = show ? IMG[`${gender()}_${show}`] : IMG[gender()];
+      if (twirl) { img.classList.remove('twirl'); void img.offsetWidth; img.classList.add('twirl'); }
+      $('tryingTag').classList.toggle('hidden', !trying);
+      $('nameTag').textContent = '👑 ' + (W.name || '小店長');
+    }
+
+    function renderGrid() {
+      const g = $('grid');
+      g.innerHTML = '';
+      list().forEach(o => {
+        const b = document.createElement('button');
+        const owned = isOwned(o), wearing = isWearing(o);
+        b.className = 'item' + (owned ? ' owned' : '') + (wearing ? ' wearing' : '') + (trying === o ? ' trying' : '');
+        b.innerHTML = `<img class="pic" src="${picOf(o)}" alt="">` +
+          `<span class="en">${o.en}</span><span class="zh">${o.zh}</span>` +
+          `<span class="price">${owned ? (wearing ? '✔ 穿著' : '已擁有') : '🪙 ' + o.price}</span>`;
+        b.onclick = () => pick(o);
+        g.appendChild(b);
+      });
+    }
+
+    // 點衣服：唸出英文名稱，小店長先試穿看看
+    function pick(o) {
+      tap();
+      if (isWearing(o)) { trying = null; play([o.audio || 'i_' + o.id]); }
+      else {
+        trying = o;
+        play(isOwned(o) ? [o.audio || 'i_' + o.id, 'zh_wear'] : [o.audio || 'i_' + o.id]);
+      }
+      drawMe(true);
+      renderGrid();
+      renderBar();
+    }
+
+    function renderBar() {
+      const bar = $('actionBar');
+      if (!trying) { bar.classList.add('hidden'); return; }
+      const o = trying, owned = isOwned(o);
+      bar.classList.remove('hidden');
+      $('barPic').src = picOf(o);
+      $('barName').textContent = o.en;
+      $('barZh').textContent = o.zh;
+      const short = o.price - W.coins;
+      $('barShort').textContent = !owned && short > 0 ? `還差 🪙 ${short}` : '';
+      const btn = $('barBtn');
+      btn.className = 'btn ' + (owned ? 'wear' : 'buy' + (short > 0 ? ' poor' : ''));
+      btn.textContent = owned ? '👕 換上' : `購買 🪙 ${o.price}`;
+    }
+
+    function barAction() {
+      if (!trying) return;
+      const o = trying;
+      if (isOwned(o)) { wear(o); return; }
+      if (W.coins < o.price) {
+        nope();
+        const bar = $('actionBar');
+        bar.classList.remove('shake'); void bar.offsetWidth; bar.classList.add('shake');
+        play(['zh_shop_poor']);
+        return;
+      }
+      Wallet.add(-o.price, '買 ' + o.zh);
+      W.owned.push(o.id);
+      Wallet.save();
+      kaching();
+      confetti();
+      play(['zh_shop_buy', 'zh_wear']);   // 買到了！好好看喔！要換上這件衣服嗎？
+      renderGrid();
+      renderBar();
+    }
+
+    function wear(o) {
+      W.wearing = o.id;
+      Wallet.save();
+      trying = null;
+      kaching();
+      confetti();
+      play([o.audio || 'i_' + o.id]);
+      drawMe(true);
+      renderGrid();
+      renderBar();
+    }
+
+    function cancelTry() {
+      trying = null;
+      tap();
+      drawMe(true);
+      renderGrid();
+      renderBar();
+    }
+
+    function confetti() {
+      const r = $('me').getBoundingClientRect();
+      const bits = ['✨', '🎉', '💖', '⭐', '🪙'];
+      for (let i = 0; i < 14; i++) {
+        const c = document.createElement('div');
+        c.className = 'confetti';
+        c.textContent = bits[i % bits.length];
+        c.style.left = (r.left + r.width / 2) + 'px';
+        c.style.top = (r.top + r.height / 3) + 'px';
+        c.style.setProperty('--dx', (Math.random() * 260 - 130) + 'px');
+        c.style.setProperty('--dy', (Math.random() * 220 - 160) + 'px');
+        c.style.setProperty('--r', (Math.random() * 360 - 180) + 'deg');
+        document.body.appendChild(c);
+        setTimeout(() => c.remove(), 1400);
+      }
+    }
+
+    function playIntro() { play(['zh_shop_intro']); }
+
+    // 第一次來商店：送開幕禮物 10 枚金幣
+    function openGift() {
+      $('gift').classList.add('hidden');
+      W.gift = true;
+      Wallet.add(10, '開幕禮物');
+      kaching();
+      confetti();
+      playIntro();
+    }
+
+    function start() {
+      drawMe(false);
+      renderGrid();
+      if (!W.gift) $('gift').classList.remove('hidden');
+    }
+    if (!Wallet.ensureProfile({ girl: IMG.girl, boy: IMG.boy }, start)) start();
+    else { drawMe(false); renderGrid(); }
+  </script>
+</body>
+</html>

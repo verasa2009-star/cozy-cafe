@@ -75,7 +75,7 @@
       display: flex; align-items: center; justify-content: center;
       font-size: 1.2rem; text-decoration: none; flex-shrink: 0;
     }
-    .brand { font-weight: 800; font-size: 1.05rem; flex: 1; }
+    .brand { font-weight: 800; font-size: 1.05rem; flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .coins-badge {
       background: rgba(255, 255, 255, 0.2);
       padding: 4px 12px; border-radius: 99px;
@@ -266,6 +266,53 @@
     .token.happy img { animation: hop 0.45s ease-in-out 3; }
     @keyframes shakeNo { 25% { transform: translateX(-6px) rotate(-5deg); } 75% { transform: translateX(6px) rotate(5deg); } }
     @keyframes hop { 50% { transform: translateY(-10px); } }
+
+    /* ---------- 旅客被指錯路：爆哭、愛心裂開、扣金幣 ---------- */
+    .cry-pop {
+      position: absolute; inset: 0; z-index: 8; pointer-events: none;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      background: rgba(30, 58, 95, 0.28);
+      animation: cryIn 0.25s ease-out;
+    }
+    @keyframes cryIn { from { opacity: 0; } to { opacity: 1; } }
+    .cry-char { position: relative; width: 44%; margin-top: 12%; animation: sob 0.32s ease-in-out infinite; }
+    .cry-char > img { width: 100%; display: block; filter: drop-shadow(0 5px 4px rgba(0, 0, 0, 0.35)); }
+    @keyframes sob { 50% { transform: translateY(5px) scale(1.02, 0.96); } }
+    .tear {
+      position: absolute; width: 13px; height: 17px; margin: -8px 0 0 -6px;
+      background: #6FD0FF; border: 2px solid #1E88E5;
+      border-radius: 50% 50% 50% 50% / 62% 62% 38% 38%;
+      opacity: 0;
+    }
+    .tear.l { animation: squirtL 0.72s ease-in infinite; }
+    .tear.r { animation: squirtR 0.72s ease-in infinite; }
+    @keyframes squirtL {
+      0% { opacity: 1; transform: translate(0, 0) scale(0.5); }
+      35% { opacity: 1; transform: translate(-34px, -16px) scale(0.9); }
+      100% { opacity: 0.85; transform: translate(-74px, 70px) scale(1.1); }
+    }
+    @keyframes squirtR {
+      0% { opacity: 1; transform: translate(0, 0) scale(0.5); }
+      35% { opacity: 1; transform: translate(34px, -16px) scale(0.9); }
+      100% { opacity: 0.85; transform: translate(74px, 70px) scale(1.1); }
+    }
+    .gloom { position: absolute; left: 30%; top: 6%; width: 40%; height: 18%; opacity: 0.8;
+      background: repeating-linear-gradient(90deg, #3F6FB5 0 4px, transparent 4px 11px);
+      -webkit-mask-image: linear-gradient(180deg, #000, transparent); mask-image: linear-gradient(180deg, #000, transparent); }
+    .cry-heart { position: absolute; left: 50%; top: -34%; width: 42%; transform: translateX(-50%); overflow: visible;
+      animation: heartPop 0.35s cubic-bezier(0.175, 0.885, 0.32, 1.275) both; }
+    @keyframes heartPop { from { transform: translateX(-50%) scale(0); } to { transform: translateX(-50%) scale(1); } }
+    .cry-heart g { transform-box: view-box; transform-origin: 30px 52px; }
+    .cry-heart .hl { animation: breakL 1.6s ease-in 0.55s both; }
+    .cry-heart .hr { animation: breakR 1.6s ease-in 0.55s both; }
+    @keyframes breakL { 0% { transform: none; } 25% { transform: translateX(-4px) rotate(-22deg); } 100% { transform: translate(-10px, 26px) rotate(-30deg); opacity: 0.2; } }
+    @keyframes breakR { 0% { transform: none; } 25% { transform: translateX(4px) rotate(22deg); } 100% { transform: translate(10px, 26px) rotate(30deg); opacity: 0.2; } }
+    .cry-minus {
+      margin-top: 8px; padding: 4px 16px; border-radius: 99px;
+      background: #E63946; color: #FFF; font-weight: 900; font-size: 1.3rem;
+      box-shadow: 0 3px 0 #A4161A; animation: heartPop2 0.4s ease-out 0.5s both;
+    }
+    @keyframes heartPop2 { from { transform: scale(0); } to { transform: scale(1); } }
     .desk-staff {
       position: absolute;
       width: 10%;
@@ -442,6 +489,7 @@
       <a class="home-btn" href="../" aria-label="回到選單">🏠</a>
       <div class="brand">🚉 快樂火車站</div>
       <div class="coins-badge" id="starBadge">⭐ <span id="starCount">0</span></div>
+      <a class="coins-badge wallet-badge" href="../shop/" aria-label="我的金幣（去商店）">🪙 <span data-coins>0</span></a>
     </div>
     <div class="stepper">
       <div class="step-pill" id="pill-1" onclick="goStage(1)">👂<small>聽</small></div>
@@ -637,6 +685,7 @@
     /* =========================================================
        角色圖片與配音（已內嵌在檔案裡）
        ========================================================= */
+/*WALLET*/
     const IMG = /*IMAGES*/;
     const AUDIO = /*AUDIO*/;
 
@@ -735,6 +784,7 @@
     function addStars(n) {
       stars += n;
       $('starCount').textContent = stars;
+      Wallet.add(n);   // 每顆星 = 1 枚金幣薪水
       const b = $('starBadge');
       b.classList.remove('bump');
       void b.offsetWidth;
@@ -775,6 +825,7 @@
     const sfx = {
       good: () => beep([660, 880, 1320], 0.12),
       bad: () => beep([300, 220], 0.15, 'triangle'),
+      cry: () => beep([494, 466, 440, 330], 0.26, 'triangle', 0.14),   // 哇～哇～的難過音效
       step: () => beep([700], 0.06),
       chime: () => beep([784, 659, 523], 0.22, 'sine', 0.16),        // 車站廣播的叮咚聲
       train: () => beep([392, 392, 523], 0.14, 'square', 0.06),
@@ -1053,6 +1104,7 @@
       G.step = 0;
       G.floor = '1F';
       const who = CUSTOMERS[G.idx % CUSTOMERS.length];
+      G.who = who;
       // 旅客從右邊走過來，站到服務台前
       const big = $('travelerBig');
       big.src = IMG[who];
@@ -1135,14 +1187,24 @@
       const expected = route[G.step];
       const token = $('token1');
       if (dir !== expected) {
-        // 走錯方向：旅客搖頭停在原地，再聽一次
+        // 指錯方向：旅客照著錯的方向走過去，發現走錯就爆哭，扣 1 枚金幣，再走回來重聽一次
+        G.busy = true;
         sfx.bad();
         flashBtn(btn, 'wrong');
-        token.classList.remove('no');
-        void token.offsetWidth;
-        token.classList.add('no');
-        $('feedback-1b').textContent = `🙅 不是 ${getDir(dir).en} 喔！👂 再聽一次`;
-        say([zh('zh_retry', '再聽一次喔！'), { pause: 200 }, directionsClip(G.platform, 0.9)]);
+        $('feedback-1b').textContent = `😭 ${getDir(dir).en}…？走錯了！`;
+        const here = G.floor === '2F' ? P.land2F : G.floor === 'B1' ? P.landB1 : P.start;
+        const canWalk = G.floor === '1F' || dir === 'left' || dir === 'right';
+        const pts = canWalk ? moveTarget(dir) : [];
+        walk(token, pts, () => {
+          travelerCries('map1', G.who, () => {
+            walk(token, pts.slice(0, -1).reverse().concat([here]).slice(pts.length ? 0 : 1), () => {
+              if (currentStage !== 1) return;
+              G.busy = false;
+              $('feedback-1b').textContent = `🙅 不是 ${getDir(dir).en} 喔！👂 再聽一次`;
+              say([zh('zh_retry', '再聽一次喔！'), { pause: 200 }, directionsClip(G.platform, 0.9)]);
+            });
+          });
+        });
         return;
       }
       // 走對了：旅客往那個方向走一步，並念出這個指令
@@ -1159,6 +1221,38 @@
         if (G.step < route.length) { G.busy = false; return; }
         arrive();
       });
+    }
+
+    // 旅客被指錯路：在地圖上放大爆哭（噴眼淚、愛心裂開），站務員扣 1 枚金幣
+    const EYES = {
+      frog: [[0.24, 0.36], [0.74, 0.36]], chick: [[0.27, 0.42], [0.63, 0.42]],
+      koala: [[0.32, 0.39], [0.64, 0.39]], pig: [[0.29, 0.43], [0.67, 0.43]], penguin: [[0.3, 0.42], [0.68, 0.42]]
+    };
+    const BROKEN_HEART = `<svg class="cry-heart" viewBox="0 0 60 56" aria-hidden="true">
+      <g class="hl"><path d="M31 12 L25 21 L33 30 L26 40 L30 52 C20 42 4 32 4 18 C4 2 26 2 31 12 Z" fill="#FF4D6D" stroke="#7A1F2B" stroke-width="3" stroke-linejoin="round"/>
+        <path d="M11 14 Q14 9 19 9" fill="none" stroke="#FFF" stroke-width="3" stroke-linecap="round" opacity="0.8"/></g>
+      <g class="hr"><path d="M31 12 L25 21 L33 30 L26 40 L30 52 C40 42 56 32 56 18 C56 2 36 2 31 12 Z" fill="#FF4D6D" stroke="#7A1F2B" stroke-width="3" stroke-linejoin="round"/></g>
+    </svg>`;
+    function travelerCries(mapId, who, done) {
+      const [l, r] = EYES[who] || [[0.3, 0.4], [0.7, 0.4]];
+      let tears = '';
+      for (let i = 0; i < 4; i++) {
+        tears += `<i class="tear l" style="left:${l[0] * 100}%;top:${l[1] * 100}%;animation-delay:${(i * 0.18).toFixed(2)}s"></i>` +
+                 `<i class="tear r" style="left:${r[0] * 100}%;top:${r[1] * 100}%;animation-delay:${(i * 0.18 + 0.09).toFixed(2)}s"></i>`;
+      }
+      const pop = document.createElement('div');
+      pop.className = 'cry-pop';
+      pop.innerHTML = `<div class="cry-char"><img src="${IMG[who]}" alt="">${tears}<div class="gloom"></div>${BROKEN_HEART}</div>` +
+                      `<div class="cry-minus">−1 🪙</div>`;
+      $(mapId).appendChild(pop);
+      sfx.cry();
+      Wallet.add(-1, '指錯路，賠旅客');
+      say([en('s_cry', 'Waaah! This is the wrong platform!')]);
+      setTimeout(() => {
+        pop.style.transition = 'opacity 0.3s';
+        pop.style.opacity = '0';
+        setTimeout(() => { pop.remove(); if (done) done(); }, 300);
+      }, 2700);
     }
 
     function walk(token, pts, done) {
@@ -1453,6 +1547,7 @@
       SP.busy = true;
       SP.platform = SP.queue[SP.idx];
       const who = CUSTOMERS[SP.idx % CUSTOMERS.length];
+      SP.who = who;
       const big = $('travelerBig2');
       big.src = IMG[who];
       big.classList.remove('walkin');
@@ -1506,6 +1601,11 @@
         token.classList.remove('no');
         void token.offsetWidth;
         token.classList.add('no');
+        // 方向說錯了，旅客會走錯路：爆哭、扣 1 枚金幣（只是沒聽清楚就不扣）
+        if (result === 'wrong') {
+          SP.busy = true;
+          travelerCries('map2', SP.who, () => { SP.busy = false; });
+        }
         const msg = {
           partial: `👍 第一步說對了！還要說下一步喔：… and …`,
           wrong: `❌ 我聽到「${texts[0]}」，路線不是這樣喔！看看地圖上亮起來的路 🗺️`,
@@ -1594,6 +1694,7 @@
       }
       RD.platform = RD.queue[RD.idx];
       const who = CUSTOMERS[RD.idx % CUSTOMERS.length];
+      RD.who = who;
       const big = $('travelerBig3');
       big.src = IMG[who];
       big.classList.remove('walkin');
@@ -1651,16 +1752,13 @@
       sfx.bad();
       $('feedback-3').textContent = `🚶 Platform ${p}…？`;
       walk(token, routePoints(p).slice(1), () => {
-        token.classList.remove('no');
-        void token.offsetWidth;
-        token.classList.add('no');
         $('feedback-3').textContent = `❌ 紙條上寫的不是去 Platform ${p} 喔！再讀一次 📝`;
-        setTimeout(() => {
+        travelerCries('map3', RD.who, () => {
           walk(token, routePoints(p).reverse().slice(1), () => {
             g.classList.remove('flash-bad');
             RD.busy = false;
           });
-        }, 900);
+        });
       });
     }
 
@@ -1668,6 +1766,14 @@
        啟動
        ========================================================= */
     document.querySelectorAll('img[data-char]').forEach(img => { img.src = IMG[img.dataset.char]; });
+    // 店員換成玩家自己的小店長（女生或男生，穿著在商店買的衣服）；動物們當客人
+    (function meAsShopkeeper() {
+      const me = IMG[Wallet.avatar()] || IMG[Wallet.data().gender || 'girl'];
+      if (!me) return;
+      document.querySelectorAll('img[data-char="penguin"]').forEach(img => { img.src = me; img.classList.add('me'); img.alt = '小店長'; });
+    })();
+    // 還沒寫名字、選男生女生的話，先問一下
+    Wallet.ensureProfile({ girl: IMG.girl, boy: IMG.boy }, () => location.reload());
     document.querySelectorAll('.icon-btn').forEach(b => b.insertAdjacentHTML('afterbegin', b.classList.contains('mouth') ? ICONS.mouth : ICONS.ear));
     document.querySelectorAll('.inline-mouth').forEach(el => { el.innerHTML = ICONS.mouth; el.style.cssText = 'display:inline-block;width:1.6em;height:1.6em;vertical-align:middle'; });
     document.querySelectorAll('.next-arrow').forEach(b => { b.innerHTML = ICONS.arrow; });
