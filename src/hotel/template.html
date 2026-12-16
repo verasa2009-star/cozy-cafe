@@ -433,7 +433,7 @@
     .guest .gear { position: absolute; right: -10%; top: 30%; font-size: 1.8rem; opacity: 0; transform: scale(0.2); transition: all 0.4s cubic-bezier(0.2, 0.9, 0.3, 1.4); }
     .guest.geared .gear { opacity: 1; transform: none; }
     .say-bub {
-      position: absolute; left: 50%; bottom: 100%; transform: translateX(-30%); margin-bottom: 2px;
+      position: absolute; left: 50%; bottom: 100%; transform: translateX(-95%); margin-bottom: -8px;
       background: #FFF; border: 3px solid var(--sky); border-radius: 14px; padding: 2px 8px; font-size: 1.1rem; white-space: nowrap; cursor: pointer;
     }
     .say-bub.talking { animation: wiggle 0.6s ease-in-out infinite; }
@@ -874,6 +874,12 @@
       if (heard.size === ACTS.length) {
         $('goGuestBtn').classList.remove('hidden');
         $('feedback-1a').textContent = '🎉 ✅✅✅✅ ➜ 🛎️';
+        $('goGuestBtn').scrollIntoView({ behavior: 'smooth', block: 'center' });
+        // 四張都聽過了：等這個字唸完，自動帶小朋友到大廳櫃台
+        clearTimeout(window.lobbyTimer);
+        window.lobbyTimer = setTimeout(() => {
+          if (currentStage === 1 && stage1Part === 'a') startGuests(true);
+        }, 2500);
       }
     }
 
@@ -942,7 +948,9 @@
     }
 
     function startGuests(withIntro) {
+      clearTimeout(window.lobbyTimer);
       showPart('b');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
       $('nextBtn1').classList.add('hidden');
       buildDoors();
       GU.queue = shuffle(ACTS).concat(shuffle(ACTS).slice(0, 2));
