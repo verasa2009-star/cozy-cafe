@@ -11,7 +11,8 @@ def data_url(path, mime):
 
 GAMES = {
     'cafe': {
-        'images': ['penguin', 'frog', 'chick', 'koala', 'pig', 'cupgirl'],
+        'images': ['penguin', 'frog', 'chick', 'koala', 'pig', 'cupgirl',
+                   'cafe3d/wall', 'cafe3d/counter', 'cafe3d/table', 'cafe3d/storefront'],
         'audio': [('cafe', None)],
     },
     'restaurant': {
@@ -22,7 +23,7 @@ GAMES = {
 }
 
 for game, cfg in GAMES.items():
-    imgs = {n: data_url(root / 'images' / f'{n}.webp', 'image/webp') for n in cfg['images']}
+    imgs = {pathlib.Path(n).name: data_url(root / 'images' / f'{n}.webp', 'image/webp') for n in cfg['images']}
     audio = {}
     for folder, only in cfg['audio']:
         for f in sorted((root / 'audio' / folder).glob('*.mp3')):

@@ -795,6 +795,118 @@
       font-size: 1rem;
     }
 
+    /* =========================================================
+       立體咖啡廳場景（2.5D）：牆壁、櫃檯、桌子分成前後不同的層，
+       鏡頭移動時遠的層移得慢、近的層移得快，看起來就像在 3D 空間裡
+       ========================================================= */
+    .scene3d {
+      position: relative;
+      width: 100%;
+      height: clamp(190px, 50vw, 320px);
+      border-radius: 22px;
+      overflow: hidden;
+      border: 4px solid var(--wood-dark);
+      box-shadow: 0 6px 16px rgba(109, 76, 61, 0.18);
+      background: linear-gradient(180deg, #FCEFDF 0%, #FCEFDF 86%, #F0B572 86%, #E0A060 100%);
+      margin-bottom: 4px;
+      touch-action: pan-y;
+    }
+    .s3-amb, .s3-cam {
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 0;
+      height: 0;
+      transform-origin: 0 0;
+    }
+    .s3-amb { transition: transform 0.35s ease-out; }
+    .s3-cam { transition: transform 1.2s cubic-bezier(0.45, 0, 0.25, 1); }
+    .s3-obj { position: absolute; display: block; }
+    .s3-obj img, img.s3-obj { width: 100%; height: auto; display: block; }
+    .s3-penguin { animation: bob 2.6s ease-in-out infinite; transition: opacity 0.8s; }
+    .s3-penguin.away { opacity: 0; }
+    .s3-penguin.talking { animation: talk 0.5s ease-in-out infinite; }
+    /* 客人「坐」在桌子後面：下半身剛好藏在桌面後方，不會從桌腳旁邊露出來 */
+    .s3-customer-wrap { position: absolute; overflow: hidden; }
+    .s3-customer-wrap img { width: 100%; height: auto; display: block; }
+    .s3-customer-wrap img.happy { animation: jump 0.5s ease-in-out 3; }
+    .s3-customer-wrap.walk-in { animation: walkIn 0.7s ease-out; }
+    @keyframes walkIn { from { transform: translateX(280px); opacity: 0; } to { transform: none; opacity: 1; } }
+    .s3-cloud {
+      position: absolute;
+      background: #FFF;
+      border: 6px solid #BFD9EE;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 6px 14px rgba(78, 168, 222, 0.18);
+      animation: cloudFloat 2.4s ease-in-out infinite;
+    }
+    .s3-cloud::before, .s3-cloud::after {
+      content: '';
+      position: absolute;
+      background: #FFF;
+      border: 6px solid #BFD9EE;
+      border-radius: 50%;
+    }
+    .s3-cloud::before { width: 44px; height: 44px; right: -30px; bottom: -22px; }
+    .s3-cloud::after { width: 24px; height: 24px; right: -58px; bottom: -58px; }
+    .s3-cloud svg { width: 66%; height: 66%; }
+    .s3-cloud .think-emoji { font-size: 110px; line-height: 1; }
+    .s3-cloud.pop { animation: popCheck 0.45s cubic-bezier(0.175, 0.885, 0.32, 1.275); }
+    .s3-served { position: absolute; }
+    .s3-served svg { width: 100%; height: 100%; }
+    .s3-served.drop { animation: dropIn 0.5s cubic-bezier(0.2, 0.9, 0.3, 1.3); }
+    @keyframes dropIn { from { transform: translateY(-160px) scale(0.6); opacity: 0; } to { transform: none; opacity: 1; } }
+
+    /* 有了場景裡的企鵝店長，卡片裡就不用再放一隻 */
+    .card .guide-img { display: none; }
+    .card .bubble::before { display: none; }
+
+    /* 開始畫面：咖啡廳門口，按下去鏡頭會推進門裡 */
+    .storefront {
+      position: relative;
+      width: 100%;
+      max-width: 520px;
+      transition: transform 1s cubic-bezier(0.6, 0, 0.4, 1), opacity 1s ease;
+      transform-origin: 51.3% 69%;
+    }
+    .storefront img { width: 100%; height: auto; display: block; }
+    .storefront .sign {
+      position: absolute;
+      left: 30%;
+      width: 42%;
+      top: 7%;
+      height: 14%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'Comic Sans MS', 'Segoe Print', cursive;
+      font-weight: 900;
+      color: #8B4F3A;
+      font-size: clamp(1rem, 6vw, 2rem);
+      letter-spacing: 1px;
+      white-space: nowrap;
+    }
+    .storefront .board {
+      position: absolute;
+      left: 58.6%;
+      width: 8.4%;
+      top: 72.2%;
+      height: 16%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      font-size: clamp(0.55rem, 2.6vw, 1rem);
+      line-height: 1.25;
+    }
+    .storefront.enter { transform: scale(4.5); opacity: 0; }
+    .splash .people { display: flex; justify-content: center; align-items: flex-end; gap: 2px; margin-top: -6px; }
+    .splash .people img { height: 54px; width: auto; animation: bob 2.6s ease-in-out infinite; }
+    .splash .people img:nth-child(2n) { animation-delay: 0.4s; }
+
     .hidden { display: none !important; }
   </style>
 </head>
@@ -816,17 +928,40 @@
     </div>
   </header>
 
+  <!-- 立體咖啡廳場景（第 1～3 關顯示） -->
+  <div style="width: 100%; max-width: 720px; padding: 0 16px;">
+    <div class="scene3d hidden" id="scene3d" aria-hidden="true">
+      <div class="s3-amb" data-depth="0.94"><div class="s3-cam">
+        <img class="s3-obj" data-img="wall" data-box="-70,-40,1890,1080" alt="">
+      </div></div>
+      <div class="s3-amb" data-depth="1"><div class="s3-cam">
+        <img class="s3-obj s3-penguin guide-img" data-char="penguin" data-box="433,452,246,330" alt="企鵝店長">
+        <img class="s3-obj" data-img="counter" data-box="40,597,860,388" alt="">
+      </div></div>
+      <div class="s3-amb" data-depth="1.06"><div class="s3-cam">
+        <div class="s3-customer-wrap" id="sceneCustomerWrap" data-box="1190,470,300,0"><img id="sceneCustomer" alt="客人"></div>
+        <img class="s3-obj" data-img="table" data-box="1000,626,680,364" alt="">
+        <div class="s3-served" id="sceneServed" data-box="1285,662,110,110"></div>
+        <div class="s3-cloud hidden" id="thinkCloud" data-box="880,420,250,210"></div>
+      </div></div>
+    </div>
+  </div>
+
   <main>
     <!-- ========== 開始畫面 ========== -->
     <section class="card splash" id="stage-0">
-      <div class="splash-crew">
+      <div class="storefront" id="storefront">
+        <img data-img="storefront" alt="Cozy Café 店門口">
+        <div class="sign">Cozy Café</div>
+        <div class="board" id="storeBoard"></div>
+      </div>
+      <div class="people">
         <img data-char="frog" alt="">
         <img data-char="chick" alt="">
-        <img data-char="penguin" class="boss" alt="企鵝店長">
+        <img data-char="penguin" alt="企鵝店長">
         <img data-char="koala" alt="">
         <img data-char="pig" alt="">
       </div>
-      <h1>英語小店長</h1>
       <button class="play-btn" onclick="startGame()" aria-label="開始">
         <svg viewBox="0 0 64 64"><path d="M14 8 L56 32 L14 56 Z" fill="#FFF" stroke="#FFF" stroke-width="6" stroke-linejoin="round"/></svg>
       </button>
@@ -907,11 +1042,6 @@
 
       <div class="progress-stars" id="progress-3"></div>
 
-      <div class="think-scene">
-        <div class="think-cloud" id="thinkCloud"></div>
-        <img class="think-customer" id="stage3Customer" alt="客人">
-      </div>
-
       <div class="say-frame">
         Would you like some <span style="white-space: nowrap;"><span class="blank" id="stage3Blank"></span>?</span>
       </div>
@@ -978,7 +1108,7 @@
     </section>
   </main>
 
-  <footer style="font-size: 0.7rem; color: #B09A8A; padding: 0 0 14px; text-align: center;">配音：ElevenLabs</footer>
+  <footer style="font-size: 0.7rem; color: #B09A8A; padding: 0 0 14px; text-align: center;">插圖：Meta AI · 配音：ElevenLabs</footer>
 
   <script>
     /* =========================================================
@@ -1539,7 +1669,14 @@
     function startGame() {
       // 這一下點擊讓瀏覽器允許播放聲音
       beep([523, 784], 0.1);
-      goStage(1);
+      // 鏡頭推進咖啡廳的門，再進到店裡
+      const sf = $('storefront');
+      sf.classList.add('enter');
+      setTimeout(() => {
+        // 動畫進行中如果已經點了別的關卡，就不要再跳回第 1 關
+        if (currentStage === 0) goStage(1);
+        sf.classList.remove('enter');
+      }, 900);
     }
 
     function goStage(n) {
@@ -1568,6 +1705,7 @@
       currentStage = n;
       for (let i = 0; i <= 5; i++) $('stage-' + i).classList.toggle('hidden', i !== n);
       refreshPills();
+      showScene(n);
 
       if (n === 1) renderStage1();
       if (n === 2) startConveyor();
@@ -1703,6 +1841,8 @@
       CB.target = CB.order[CB.round];
       CB.count = 0;
       $('convCustomer').src = IMG[CUSTOMERS[CB.round]];
+      setSceneCustomer(CUSTOMERS[CB.round]);
+      $('sceneServed').innerHTML = '';
       $('feedback-2').textContent = '👂 ➜ ⬅️❌ ／ ➡️✅';
       const d = getDrink(CB.target);
       const ask = [askClip(d, 0.85), { pause: 700 }, askClip(d, 0.85)];   // 慢慢說兩次
@@ -1821,6 +1961,7 @@
         void $('binOk').offsetWidth;
         $('binOk').classList.add('glow');
         $('feedback-2').textContent = `🎉 ${getDrink(CB.current).en} ⭐+1`;
+        serveInScene(getDrink(CB.current));
         say([en('great', 'Great, thank you!')]);
         setTimeout(() => {
           if (currentStage !== 2) return;
@@ -1851,9 +1992,8 @@
       if (stage3Order.length === 0) stage3Order = shuffle(DRINKS.map(d => d.id));
       const finished = stage3Index >= DRINKS.length;
       const d = stage3Drink();
-      const cust = $('stage3Customer');
-      cust.src = IMG[CUSTOMERS[Math.min(stage3Index, CUSTOMERS.length - 1)]];
-      cust.classList.remove('happy');
+      setSceneCustomer(CUSTOMERS[Math.min(stage3Index, CUSTOMERS.length - 1)]);
+      $('sceneServed').innerHTML = '';
       const cloud = $('thinkCloud');
       cloud.innerHTML = finished ? '<span class="think-emoji">😋</span>' : d.svg;
       cloud.classList.remove('pop');
@@ -1915,7 +2055,8 @@
       const blank = $('stage3Blank');
       blank.textContent = d.en.toLowerCase();
       blank.classList.add('filled');
-      $('stage3Customer').classList.add('happy');
+      $('sceneCustomer').classList.add('happy');
+      serveInScene(d);
       $('thinkCloud').innerHTML = '<span class="think-emoji">😋</span>';
       $('feedback-3').textContent = '🎉 ⭐+1';
       say([en('yes_please', 'Yes, please! Thank you!')]);
@@ -2405,9 +2546,128 @@
     }
 
     /* =========================================================
+       立體咖啡廳場景
+       世界座標：寬 1750、高 1000（牆壁圖片的比例），地板在 y≈990。
+       每一層有自己的深度（depth）：鏡頭移動或手機晃動時，
+       遠的牆壁移得慢、近的桌子移得快，產生立體感。
+       ========================================================= */
+    const SCENE_W = 1750, SCENE_H = 1000;
+    // 每一關鏡頭要看哪裡：x = 鏡頭中心，w = 畫面要看到的寬度
+    const CAMERA = {
+      1: { x: 500, w: 1060 },    // 櫃檯：企鵝店長教單字
+      2: { x: 875, w: 1750 },    // 全景：櫃檯和客人都看得到
+      3: { x: 1230, w: 1150 }    // 客人的桌子：看客人在想什麼
+    };
+    const S3 = { cam: CAMERA[1], ambX: 0, ambY: 0, pointer: false, raf: 0, customer: null };
+
+    function placeSceneObjects() {
+      document.querySelectorAll('#scene3d [data-box]').forEach(el => {
+        const [x, y, w, h] = el.dataset.box.split(',').map(Number);
+        el.style.left = x + 'px';
+        el.style.top = y + 'px';
+        el.style.width = w + 'px';
+        if (h) el.style.height = h + 'px';
+      });
+    }
+
+    function layoutScene() {
+      const sc = $('scene3d');
+      if (sc.classList.contains('hidden')) return;
+      const vw = sc.clientWidth, vh = sc.clientHeight;
+      const zoom = vw / S3.cam.w;
+      // 讓畫面底部對齊地板；畫面比牆壁還高時就置中
+      let camY = SCENE_H - vh / 2 / zoom;
+      if (vh / zoom >= SCENE_H) camY = SCENE_H / 2;
+      const half = S3.cam.w / 2;
+      const camX = Math.min(Math.max(S3.cam.x, half), SCENE_W - half);
+      sc.querySelectorAll('.s3-amb').forEach(layer => {
+        const f = Number(layer.dataset.depth);
+        const s = zoom * f;
+        const tx = vw / 2 - camX * s;
+        const ty = vh / 2 - camY * s;
+        layer.firstElementChild.style.transform = `translate(${tx}px, ${ty}px) scale(${s})`;
+        // 手機傾斜、滑鼠移動或待機時的輕微晃動
+        const k = (f - 1) * 260;
+        layer.style.transform = `translate(${S3.ambX * k}px, ${S3.ambY * k * 0.4}px)`;
+      });
+    }
+
+    function showScene(stage) {
+      const sc = $('scene3d');
+      const on = !!CAMERA[stage];
+      sc.classList.toggle('hidden', !on);
+      $('thinkCloud').classList.toggle('hidden', stage !== 3);
+      if (!on) { cancelAnimationFrame(S3.raf); S3.raf = 0; return; }
+      S3.cam = CAMERA[stage];
+      // 鏡頭轉到客人桌子時，企鵝店長只會露出半邊，所以先讓牠淡出
+      document.querySelector('.s3-penguin').classList.toggle('away', stage === 3);
+      if (stage === 1) { setSceneCustomer('frog'); $('sceneServed').innerHTML = ''; }
+      layoutScene();
+      if (!S3.raf) S3.raf = requestAnimationFrame(idleSway);
+    }
+
+    // 沒有人碰的時候，鏡頭輕輕左右晃，讓畫面有「活著」的感覺
+    function idleSway(t) {
+      if (!S3.pointer) {
+        S3.ambX = Math.sin(t / 2600) * 0.35;
+        S3.ambY = Math.sin(t / 3700) * 0.2;
+        $('scene3d').querySelectorAll('.s3-amb').forEach(layer => {
+          const k = (Number(layer.dataset.depth) - 1) * 260;
+          layer.style.transform = `translate(${S3.ambX * k}px, ${S3.ambY * k * 0.4}px)`;
+        });
+      }
+      S3.raf = requestAnimationFrame(idleSway);
+    }
+
+    function setSceneCustomer(name) {
+      const img = $('sceneCustomer');
+      img.classList.remove('happy');
+      if (S3.customer === name) return;
+      S3.customer = name;
+      img.src = IMG[name];
+      // 依照每隻動物的身形調整大小，讓牠們都剛好「坐」在桌子後面
+      const wrap = $('sceneCustomerWrap');
+      const TABLE_TOP = 765;                                   // 桌面中間的高度，客人在這裡以下都被桌子擋住
+      const fit = { frog: [270, 480], chick: [255, 470], koala: [320, 455], pig: [265, 470], penguin: [250, 470] };
+      const [w, top] = fit[name] || [270, 470];
+      wrap.style.width = w + 'px';
+      wrap.style.left = (1340 - w / 2) + 'px';
+      wrap.style.top = top + 'px';
+      wrap.style.height = (TABLE_TOP - top) + 'px';
+      wrap.classList.remove('walk-in');
+      void wrap.offsetWidth;
+      wrap.classList.add('walk-in');
+    }
+
+    // 把飲料「放」到客人的桌上
+    function serveInScene(d) {
+      const el = $('sceneServed');
+      el.innerHTML = d.svg;
+      el.classList.remove('drop');
+      void el.offsetWidth;
+      el.classList.add('drop');
+    }
+
+    (function initScene() {
+      placeSceneObjects();
+      const sc = $('scene3d');
+      sc.addEventListener('pointermove', e => {
+        const r = sc.getBoundingClientRect();
+        S3.pointer = true;
+        S3.ambX = ((e.clientX - r.left) / r.width - 0.5) * 2;
+        S3.ambY = ((e.clientY - r.top) / r.height - 0.5) * 2;
+        layoutScene();
+      });
+      sc.addEventListener('pointerleave', () => { S3.pointer = false; });
+      window.addEventListener('resize', layoutScene);
+    })();
+
+    /* =========================================================
        啟動
        ========================================================= */
     document.querySelectorAll('img[data-char]').forEach(img => { img.src = IMG[img.dataset.char]; });
+    document.querySelectorAll('img[data-img]').forEach(img => { img.src = IMG[img.dataset.img]; });
+    $('storeBoard').innerHTML = DRINKS.map(d => d.svg.replace('width="64" height="64"', 'width="60%" height="22%"')).join('');
     document.querySelectorAll('.icon-btn.ear').forEach(b => b.insertAdjacentHTML('afterbegin', ICONS.ear));
     document.querySelectorAll('.icon-btn.mouth').forEach(b => b.insertAdjacentHTML('afterbegin', ICONS.mouth));
     document.querySelectorAll('[data-icon]').forEach(s => { s.innerHTML = ICONS[s.dataset.icon]; });
