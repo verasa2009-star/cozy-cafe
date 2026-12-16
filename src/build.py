@@ -4,6 +4,7 @@
 #   restaurant/index.html ← 餐廳遊戲（src/restaurant/template.html）
 #   station/index.html    ← 火車站遊戲（src/station/template.html）
 #   hotel/index.html      ← 飯店遊戲（src/hotel/template.html）
+#   cinema/index.html     ← 電影院遊戲（src/cinema/template.html）
 #   shop/index.html       ← 商店（src/shop/template.html），用遊戲賺的金幣買衣服
 # 所有頁面共用 src/wallet.js（金幣錢包）。
 # 每個遊戲會把用到的角色圖片和配音直接包進檔案裡，所以單獨一個 html 檔也能玩。
@@ -37,6 +38,12 @@ GAMES = {
                   + ['hotel/lobby'] + ['hotel/act_' + a for a in ['skiing', 'hiking', 'fishing', 'snorkeling']]
                   + ['hotel/bow_flat', 'hotel/arrow_up', 'hotel/target_clean'],
         'audio': [('hotel', None), ('cafe', ['zh_retry', 'zh_clear', 'yes_please'])],
+    },
+    'cinema': {
+        # 電影海報：images/cinema/ 裡有的圖（mv_action.webp …）會自動包進來，沒有的先用表情符號
+        'images': ['penguin', 'frog', 'chick', 'koala', 'pig'] + KIDS
+                  + ['cinema/' + p.stem for p in sorted((root / 'images' / 'cinema').glob('*.webp'))],
+        'audio': [('cinema', None), ('hotel', ['h_no', 'h_thanks']), ('cafe', ['zh_retry', 'zh_clear', 'yes_please'])],
     },
     'shop': {
         'images': KIDS + ['kids/pink', 'kids/mint', 'kids/strawberry', 'kids/caramel', 'kids/blueberry', 'kids/matcha'] + BAGS,
