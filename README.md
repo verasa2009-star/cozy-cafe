@@ -10,20 +10,27 @@
 3. 👄 開口說：看客人在想什麼，說出 "Would you like some ...?"
 4. 🔤 喜從天降：移動大咖啡杯，接住正確的字母拼出單字
 
-### 🍝 快樂小餐廳（`restaurant/`）— 製作中
+### 🍝 快樂小餐廳（`restaurant/`）
 菜色：steak、pasta、pizza、salad；句型：Would you like ...?
 1. 👂 聽：點黑板菜單聽英文，再聽客人點餐，把對的菜拖到桌上 ✅
+2. 👄 說：客人說 I'm hungry!，看托盤上的菜問 Would you like some ___?，客人想吃才說 Yes, please!
+3. 📖 讀：看英文點餐單，把對的菜送上桌
+4. ✏️ 寫：把畫著字母的餅乾依序送給客人，拼對了客人給小費
+
+### 🚉 快樂火車站（`station/`）— 製作中
+幫迷路的旅客指路：turn left、turn right、go straight、go upstairs、go downstairs；目的地是月台 1～7
+1. 👂 聽：點路標聽五個用語，再聽站務員指路，按方向按鈕帶旅客走到月台 ✅
 2. 👄 說：製作中
 3. 📖 讀：製作中
 4. ✏️ 寫：製作中
 
 ## 檔案說明
 - `index.html`：首頁選單（由 `src/hub.html` 複製過來）
-- `cafe/index.html`、`restaurant/index.html`：遊戲本體（圖片和配音都包在裡面）
+- `cafe/index.html`、`restaurant/index.html`、`station/index.html`：遊戲本體（圖片和配音都包在裡面）
 - `src/<遊戲>/template.html`：遊戲的原始程式碼，要修改遊戲請改這裡
 - `src/build.py`：產生上面所有的 html 檔
 - `images/`：角色圖片
-- `audio/cafe/`、`audio/restaurant/`：配音（中文：ElevenLabs Kate；英文：ElevenLabs Serena）
+- `audio/cafe/`、`audio/restaurant/`、`audio/station/`：配音（中文：ElevenLabs Kate；英文：ElevenLabs Serena）
 - `audio/split.py`：把一段錄音依停頓切成多個配音檔的小工具
 
 ## 修改後重新產生網頁

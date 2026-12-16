@@ -21,6 +21,10 @@ GAMES = {
         'audio': [('restaurant', None), ('cafe', ['zh_retry', 'zh_clear', 'yes_please',
                                                    'l_A', 'l_E', 'l_I', 'l_K', 'l_L', 'l_T'])],
     },
+    'station': {
+        'images': ['penguin', 'frog', 'chick', 'koala', 'pig'],
+        'audio': [('station', None), ('cafe', ['zh_retry', 'zh_clear'])],
+    },
 }
 
 for game, cfg in GAMES.items():
