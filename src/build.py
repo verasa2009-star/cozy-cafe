@@ -18,7 +18,8 @@ GAMES = {
     'restaurant': {
         'images': ['penguin', 'frog', 'chick', 'koala', 'pig'],
         # 餐廳自己的配音，加上和咖啡廳共用的兩句中文
-        'audio': [('restaurant', None), ('cafe', ['zh_retry', 'zh_clear'])],
+        'audio': [('restaurant', None), ('cafe', ['zh_retry', 'zh_clear', 'yes_please',
+                                                   'l_A', 'l_E', 'l_I', 'l_K', 'l_L', 'l_T'])],
     },
 }
 

@@ -1713,7 +1713,7 @@
       if (n === 4) startCatchGame();
       if (n === 5) { $('finalStars').textContent = stars; sfx.win(); }
 
-      window.scrollTo({ top: 0, behavior: 'smooth' });
+      if (n !== 4) window.scrollTo({ top: 0, behavior: 'smooth' });   // 第 4 關自己會捲到遊戲畫面
       if (n !== 2 && INTRO[n]) say([zh(INTRO[n].k, INTRO[n].t)]);
     }
 
@@ -2097,14 +2097,30 @@
       const rect = canvas.getBoundingClientRect();
       const dpr = window.devicePixelRatio || 1;
       G.W = Math.max(240, rect.width || 480);
-      G.H = 400;
+      G.H = Math.round(rect.height) || 400;
       canvas.width = Math.round(G.W * dpr);
       canvas.height = Math.round(G.H * dpr);
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       CUP.drawW = Math.max(100, Math.min(130, G.W * 0.32));
       clampCup();
     }
-    window.addEventListener('resize', () => { if (currentStage === 4) resizeCanvas(); });
+    // 手機螢幕比較矮時，把接字母的畫面縮短，讓上面的字母格和下面的小店員都能同時看到
+    function fitCatchArea() {
+      const hdr = document.querySelector('#stage-4 .catch-header');
+      const r = hdr.getBoundingClientRect();
+      const avail = window.innerHeight - r.height - 12 - 16;   // 扣掉字母格區塊、間距和邊框
+      const h = Math.max(240, Math.min(400, Math.floor(avail)));
+      canvas.style.height = h + 'px';
+      return r.top + window.scrollY;
+    }
+
+    function fitAndScrollCatch() {
+      const top = fitCatchArea();
+      resizeCanvas();
+      window.scrollTo({ top: Math.max(0, top - 6), behavior: 'smooth' });
+    }
+
+    window.addEventListener('resize', () => { if (currentStage === 4) { fitCatchArea(); resizeCanvas(); } });
 
     function cupSize() {
       const w = CUP.drawW;
@@ -2187,8 +2203,8 @@
     }
 
     function startCatchGame() {
-      resizeCanvas();
       setupWord();
+      fitAndScrollCatch();
       if (!G.running) {
         G.running = true;
         G.last = performance.now();

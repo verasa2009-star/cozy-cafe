@@ -502,6 +502,175 @@
       text-decoration: none;
     }
 
+    /* ---------- 嘴巴按鈕、聆聽中、提示 ---------- */
+    .icon-btn.mouth { border-color: #F25C78; background: #FFF0F3; width: 88px; height: 88px; }
+    .icon-btn.nudge { animation: nudgeGo 1.1s ease-in-out infinite; }
+    .icon-btn.listening { background: #FFD6DE; animation: listenPulse 0.9s ease-in-out infinite; }
+    @keyframes listenPulse {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(242, 92, 120, 0.7); transform: scale(1); }
+      50% { box-shadow: 0 0 0 16px rgba(242, 92, 120, 0); transform: scale(1.1); }
+    }
+    .skip-btn {
+      width: 56px; height: 56px; border-radius: 50%;
+      border: 4px solid var(--green); background: #EAF8F0;
+      font-size: 1.6rem; cursor: pointer; box-shadow: 0 4px 0 rgba(0, 0, 0, 0.1);
+    }
+    .browser-tip { font-size: 0.75rem; color: #A08A7A; text-align: center; line-height: 1.4; }
+
+    .diner-customer.walkin { animation: walkIn 0.7s ease-out; }
+    @keyframes walkIn { from { transform: translateX(260px); opacity: 0; } to { transform: none; opacity: 1; } }
+    .table-spot.wide { width: 150px; margin-left: -75px; gap: 2px; }
+    .table-spot.wide svg { width: 66px; height: 66px; }
+    .table-spot .drop { animation: dropIn 0.5s cubic-bezier(0.2, 0.9, 0.3, 1.3); }
+    @keyframes dropIn { from { transform: translateY(-120px) scale(0.6); opacity: 0; } to { transform: none; opacity: 1; } }
+
+    /* ---------- 第 2 關：服務生端著托盤 ---------- */
+    .waiter-row { display: flex; align-items: flex-end; justify-content: center; gap: 6px; width: 100%; }
+    .waiter-row img { width: 70px; height: auto; }
+    .tray {
+      width: 120px; height: 92px; border-radius: 50%;
+      background: radial-gradient(ellipse at center, #E9ECEF 0 58%, #CED4DA 59% 66%, #ADB5BD 67%);
+      border: 3px solid #6C757D;
+      display: flex; align-items: center; justify-content: center;
+      box-shadow: 0 6px 0 rgba(0, 0, 0, 0.15);
+      margin-bottom: 18px;
+    }
+    .tray svg { width: 86px; height: 86px; margin-top: -14px; }
+    .tray.pop { animation: popIn 0.45s cubic-bezier(0.175, 0.885, 0.32, 1.275); }
+    @keyframes popIn { 0% { transform: scale(0.3); } 100% { transform: scale(1); } }
+    .say-frame {
+      width: 100%;
+      background: #FFF5E6;
+      border: 3px solid var(--yellow);
+      border-radius: 20px;
+      padding: 10px;
+      text-align: center;
+      font-size: 1.3rem;
+      font-weight: 900;
+      color: var(--wood-dark);
+      line-height: 1.5;
+    }
+    .say-frame .blank {
+      display: inline-block; min-width: 80px; padding: 0 8px; margin-right: 4px;
+      border-bottom: 4px dashed var(--orange); color: #D95D1E;
+    }
+    .say-frame .blank.filled { border-bottom-style: solid; animation: popIn 0.45s ease; }
+
+    /* ---------- 第 3 關：點餐單 ---------- */
+    .order-slip {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      width: 132px;
+      background: #FFFDF6;
+      border: 3px solid #D8C2AE;
+      border-radius: 10px;
+      box-shadow: 0 6px 12px rgba(0, 0, 0, 0.12);
+      transform: rotate(3deg);
+      z-index: 3;
+      overflow: hidden;
+    }
+    .order-slip .slip-head {
+      background: var(--red); color: #FFF; font-weight: 900; font-size: 0.85rem;
+      text-align: center; letter-spacing: 3px; padding: 3px 0;
+    }
+    .order-slip .slip-body {
+      padding: 6px 8px 8px;
+      background: repeating-linear-gradient(180deg, transparent 0 31px, #E8DCCF 31px 33px);
+    }
+    .slip-line {
+      font-family: 'Comic Sans MS', 'Segoe Print', 'Bradley Hand', cursive;
+      font-size: 1.45rem; font-weight: 900; color: #2B4C7E;
+      line-height: 33px; white-space: nowrap;
+    }
+    .slip-line .chk { display: inline-block; width: 22px; font-size: 1rem; color: var(--green); }
+    .slip-line.done { color: #9AA5B1; text-decoration: line-through; }
+    .order-slip.pop { animation: slipIn 0.6s cubic-bezier(0.2, 0.9, 0.3, 1.2); }
+    @keyframes slipIn { from { transform: translateY(-120px) rotate(-10deg); opacity: 0; } to { transform: rotate(3deg); opacity: 1; } }
+    .plate-btn.shake { animation: shakeNo 0.4s ease-in-out; }
+
+    /* ---------- 第 4 關：拼字點餐單 ---------- */
+    .write-slip {
+      width: 100%;
+      background: #FFFDF6;
+      border: 3px solid #D8C2AE;
+      border-radius: 14px;
+      overflow: hidden;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.08);
+    }
+    .write-slip .slip-head { background: var(--red); color: #FFF; font-weight: 900; text-align: center; letter-spacing: 3px; padding: 3px 0; font-size: 0.85rem; }
+    .write-slip .slip-row { display: flex; align-items: center; justify-content: center; gap: 10px; padding: 10px 8px 12px; flex-wrap: wrap; }
+    .write-slip .slip-pic svg { width: 54px; height: 54px; }
+    .w-slots { display: flex; gap: 6px; }
+    .w-slot {
+      width: 38px; height: 46px; border-bottom: 4px solid #B9A28E;
+      display: flex; align-items: flex-end; justify-content: center;
+      font-family: 'Comic Sans MS', 'Segoe Print', cursive;
+      font-size: 1.9rem; font-weight: 900; color: #2B4C7E; line-height: 1;
+    }
+    .w-slot.next { border-bottom-color: var(--orange); animation: slotBlink 1s infinite; }
+    .w-slot.filled { animation: popIn 0.3s ease; }
+    @keyframes slotBlink { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.1); } }
+    .letter-cards { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; width: 100%; }
+    .letter-card {
+      width: 52px; height: 58px; border-radius: 14px;
+      background: #FFF; border: 3px solid #4EA8DE; box-shadow: 0 5px 0 #2C7DB2;
+      font-size: 1.8rem; font-weight: 900; color: #23577E;
+      display: flex; align-items: center; justify-content: center;
+      cursor: pointer; font-family: inherit;
+      transition: transform 0.12s, opacity 0.3s;
+    }
+    .letter-card:active { transform: translateY(3px); box-shadow: 0 2px 0 #2C7DB2; }
+    .letter-card.used { opacity: 0; pointer-events: none; transform: scale(0.5); }
+    .letter-card.shake { animation: shakeNo 0.4s ease-in-out; border-color: var(--red); box-shadow: 0 5px 0 #A4161A; }
+    .letter-card.hint { animation: nudgeGo 0.8s ease-in-out 3; border-color: var(--orange); box-shadow: 0 5px 0 #B85000; }
+
+    /* ---------- 第 4 關：寫著字母的餅乾 ---------- */
+    .letter-dishes { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; }
+    .letter-dish {
+      width: 64px; height: 64px; border-radius: 50%;
+      background: radial-gradient(circle, #FFFFFF 60%, #F1ECE6 61%, #FFFFFF 72%);
+      border: 3px solid #E3D5C8; box-shadow: 0 4px 0 rgba(0, 0, 0, 0.18);
+      display: flex; align-items: center; justify-content: center;
+      cursor: grab; touch-action: none; padding: 2px;
+      transition: transform 0.15s, opacity 0.3s;
+    }
+    .letter-dish svg { width: 100%; height: 100%; pointer-events: none; }
+    .letter-dish.used { opacity: 0; pointer-events: none; transform: scale(0.5); }
+    .letter-dish.lifted { opacity: 0.3; }
+    .letter-dish.hint { animation: nudgeGo 0.8s ease-in-out 3; border-color: var(--orange); }
+    .table-spot.letters { width: 190px; margin-left: -95px; gap: 0; }
+    .table-spot.letters svg { width: 36px; height: 36px; margin-top: -6px; }
+    .tip-jar {
+      display: inline-flex; align-items: center; gap: 4px;
+      background: #FFF8E1; border: 3px solid #FFD166; border-radius: 99px;
+      padding: 3px 12px; font-weight: 900; color: #B07D00; font-size: 1.05rem;
+    }
+    .tip-jar.bump { animation: bump 0.4s ease; }
+    .coin { position: fixed; font-size: 1.8rem; z-index: 60; pointer-events: none;
+      transition: transform 0.8s cubic-bezier(0.3, 0.7, 0.4, 1), opacity 0.8s; }
+
+    /* ---------- 證書 ---------- */
+    .cert-box {
+      text-align: center;
+      background: linear-gradient(180deg, #FFFDF7 0%, #FFE9E0 100%);
+      border: 4px solid var(--red-soft);
+      border-radius: 24px;
+      padding: 22px 14px;
+      width: 100%;
+    }
+    .cert-crew { display: flex; justify-content: center; align-items: flex-end; gap: 2px; margin: 8px 0 12px; }
+    .cert-crew img { height: 60px; width: auto; animation: hop 0.9s ease-in-out infinite; }
+    .cert-crew img:nth-child(2n) { animation-delay: 0.45s; }
+    .cert-crew img.boss { height: 92px; }
+    .cert-btns { display: flex; justify-content: center; gap: 14px; }
+    .cert-btns a, .cert-btns button {
+      width: 68px; height: 68px; border-radius: 50%; border: none; font-size: 1.6rem;
+      display: flex; align-items: center; justify-content: center; text-decoration: none; cursor: pointer;
+    }
+    .cert-btns button { background: var(--red); box-shadow: 0 6px 0 #A4161A; }
+    .cert-btns a { background: var(--green); box-shadow: 0 6px 0 #1F7A52; }
+
     .hidden { display: none !important; }
   </style>
 </head>
@@ -592,21 +761,138 @@
       </div>
     </section>
 
-    <!-- ========== 第 2～4 關：製作中 ========== -->
-    <section class="card soon hidden" id="stage-2">
-      <img data-char="penguin" alt="">
-      <div class="big">👄 🚧</div>
-      <p>「說」的關卡正在製作中<br>敬請期待！</p>
+    <!-- ========== 第 2 關：說（看托盤上的菜，問客人 Would you like some ...?） ========== -->
+    <section class="card hidden" id="stage-2">
+      <div class="guide">
+        <img data-char="penguin" class="guide-img" alt="企鵝服務生" onclick="replayIntro()">
+        <div class="bubble" onclick="replayIntro()">
+          看托盤 🍽️ ➜ 按 <span class="inline-mouth"></span> 問客人<br>客人想吃才會說 Yes！
+          <span class="replay">🔊</span>
+        </div>
+      </div>
+
+      <div class="progress-dots" id="progress-2"></div>
+
+      <div class="dining">
+        <div class="window"></div>
+        <img class="diner-customer" id="customer2" alt="客人">
+        <div class="order-bubble" id="bubble2" onclick="replayHungry()">😋</div>
+        <div class="diner-table"><div class="table-spot" id="tableSpot2"></div></div>
+      </div>
+
+      <div class="waiter-row">
+        <img data-char="penguin" alt="服務生">
+        <div class="tray" id="tray2"></div>
+      </div>
+
+      <div class="say-frame">
+        Would you like some <span style="white-space: nowrap;"><span class="blank" id="blank2"></span>?</span>
+      </div>
+
+      <div class="action-row">
+        <button class="icon-btn mouth" id="micBtn2" onclick="startSpeechStage2()" aria-label="說一整句"></button>
+        <button class="icon-btn small" id="hintBtn2" onclick="hintStage2()" aria-label="提示：聽一次"><span class="badge">💡</span></button>
+        <button class="skip-btn hidden" id="skip-2" onclick="simPassStage2()" aria-label="說完了">✔️</button>
+      </div>
+
+      <div class="feedback-box" id="feedback-2">🍽️ ➜ 👄</div>
+      <div class="browser-tip" id="micSupportTip"></div>
+      <button class="next-arrow hidden" id="nextBtn2" onclick="goStage(3)" aria-label="下一關"></button>
     </section>
-    <section class="card soon hidden" id="stage-3">
-      <img data-char="penguin" alt="">
-      <div class="big">📖 🚧</div>
-      <p>「讀」的關卡正在製作中<br>敬請期待！</p>
+
+    <!-- ========== 第 3 關：讀（看英文點餐單，把對的菜送上桌） ========== -->
+    <section class="card hidden" id="stage-3">
+      <div class="guide">
+        <img data-char="penguin" class="guide-img" alt="企鵝服務生" onclick="replayIntro()">
+        <div class="bubble" onclick="replayIntro()">
+          📖 讀點餐單 ➜ 👆 把菜送上桌
+          <span class="replay">🔊</span>
+        </div>
+      </div>
+
+      <div class="progress-dots" id="progress-3"></div>
+
+      <div class="dining">
+        <div class="window"></div>
+        <img class="diner-customer" id="customer3" alt="客人">
+        <div class="order-slip" id="slip3">
+          <div class="slip-head">ORDER</div>
+          <div class="slip-body" id="slipBody3"></div>
+        </div>
+        <div class="diner-table"><div class="table-spot wide" id="tableSpot3"></div></div>
+      </div>
+
+      <div class="counter">
+        <div class="counter-label">KITCHEN 🍳</div>
+        <div class="plates" id="plates3"></div>
+      </div>
+
+      <div class="feedback-box" id="feedback-3">📖 ➜ 👆</div>
+      <button class="next-arrow hidden" id="nextBtn3" onclick="goStage(4)" aria-label="下一關"></button>
     </section>
-    <section class="card soon hidden" id="stage-4">
-      <img data-char="penguin" alt="">
-      <div class="big">✏️ 🚧</div>
-      <p>「寫」的關卡正在製作中<br>敬請期待！</p>
+
+    <!-- ========== 第 4 關：寫（聽客人點餐，用字母卡拼出菜名） ========== -->
+    <section class="card hidden" id="stage-4">
+      <div class="guide">
+        <img data-char="penguin" class="guide-img" alt="企鵝服務生" onclick="replayIntro()">
+        <div class="bubble" onclick="replayIntro()">
+          👂 聽客人點什麼 ➜ 🍪 把字母餅乾依序送給客人
+          <span class="replay">🔊</span>
+        </div>
+      </div>
+
+      <div class="progress-dots" id="progress-4"></div>
+
+      <div class="dining">
+        <div class="window"></div>
+        <img class="diner-customer" id="customer4" alt="客人">
+        <div class="order-bubble" id="bubble4" onclick="replayWriteOrder()">🔊</div>
+        <div class="diner-table"><div class="table-spot letters" id="tableSpot4"></div></div>
+      </div>
+
+      <div class="write-slip">
+        <div class="slip-head">ORDER</div>
+        <div class="slip-row">
+          <div class="slip-pic" id="slipPic4"></div>
+          <div class="w-slots" id="slots4"></div>
+        </div>
+      </div>
+
+      <div class="counter">
+        <div class="counter-label">LETTER COOKIES 🍪</div>
+        <div class="letter-dishes" id="cards4"></div>
+      </div>
+
+      <div class="action-row">
+        <button class="icon-btn small" onclick="replayWriteOrder()" aria-label="再聽一次"></button>
+        <button class="icon-btn small" onclick="hintStage4()" aria-label="提示"><span class="badge">💡</span></button>
+        <div class="tip-jar" id="tipJar">🪙 <span id="tipCount">0</span></div>
+      </div>
+
+      <div class="feedback-box" id="feedback-4">👂 ➜ 🔤</div>
+      <button class="next-arrow hidden" id="nextBtn4" onclick="goStage(5)" aria-label="完成"></button>
+    </section>
+
+    <!-- ========== 證書 ========== -->
+    <section class="card hidden" id="stage-5">
+      <div class="cert-box">
+        <div style="font-size: 2.6rem;">🏆🎉</div>
+        <div class="cert-crew">
+          <img data-char="frog" alt="">
+          <img data-char="chick" alt="">
+          <img data-char="penguin" class="boss" alt="">
+          <img data-char="koala" alt="">
+          <img data-char="pig" alt="">
+        </div>
+        <h2 style="margin: 0 0 8px; color: var(--wood-dark); font-size: 1.4rem;">快樂小餐廳 小服務生認證！</h2>
+        <div style="font-size: 1.6rem; font-weight: 900; color: #D95D1E; margin-bottom: 16px;">
+          ⭐ × <span id="finalStars">0</span> &nbsp; 🪙 × <span id="finalTips">0</span>
+        </div>
+        <div class="cert-btns">
+          <button onclick="resetWholeGame()" aria-label="再玩一次">🔄</button>
+          <a href="../" aria-label="回到選單">🏠</a>
+        </div>
+      </div>
     </section>
   </main>
 
@@ -653,6 +939,12 @@
         <path d="M29 26 C29 19 33 14 39 14 C45 14 50 19 50 25 C50 30 47 32 44 34 C41 36 40 39 40 43" fill="none" stroke="#6D4C3D" stroke-width="3.5" stroke-linecap="round"/>
         <path d="M36 27 C36 24 38 22 41 23" fill="none" stroke="#E39A7A" stroke-width="3" stroke-linecap="round"/>
       </svg>`,
+      mouth: `<svg viewBox="0 0 64 64" aria-hidden="true">
+        <path d="M5 24 Q19 15 32 21 Q45 15 59 24 Q57 53 32 55 Q7 53 5 24 Z" fill="#F25C78" stroke="#6D4C3D" stroke-width="3.5" stroke-linejoin="round"/>
+        <path d="M12 28 Q32 23 52 28 Q50 47 32 48 Q14 47 12 28 Z" fill="#7A1E2B"/>
+        <path d="M13 28 Q32 23 51 28 L50 33 Q32 29.5 14 33 Z" fill="#FFFFFF"/>
+        <path d="M20 44 Q32 34 44 44 Q40 48.5 32 48.5 Q24 48.5 20 44 Z" fill="#FF8FA3"/>
+      </svg>`,
       arrow: `<svg viewBox="0 0 64 64" aria-hidden="true">
         <path d="M12 32 H48 M34 16 L50 32 L34 48" fill="none" stroke="#FFF" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
       </svg>`
@@ -665,6 +957,7 @@
                    <ellipse cx="32" cy="41" rx="21" ry="9" fill="#F1ECE6"/>`;
     const DISHES = [
       {
+        alts: ['steak', 'steaks', 'stake', 'stakes'],
         id: 'steak', en: 'Steak', zh: '牛排',
         svg: `<svg viewBox="0 0 64 64">${PLATE}
           <path d="M15 37 C13 29 21 23 31 24 C41 23 49 28 47 36 C46 42 37 45 29 44 C21 44 16 42 15 37 Z" fill="#9C5A3C" stroke="#5A3220" stroke-width="2.5"/>
@@ -675,6 +968,7 @@
         </svg>`
       },
       {
+        alts: ['pasta', 'pastas', 'pastor', 'posta', 'paster'],
         id: 'pasta', en: 'Pasta', zh: '義大利麵',
         svg: `<svg viewBox="0 0 64 64">${PLATE}
           <ellipse cx="32" cy="36" rx="18" ry="10" fill="#F6D47A" stroke="#B8860B" stroke-width="2.5"/>
@@ -684,6 +978,7 @@
         </svg>`
       },
       {
+        alts: ['pizza', 'pizzas', 'piza', 'pisa'],
         id: 'pizza', en: 'Pizza', zh: '披薩',
         svg: `<svg viewBox="0 0 64 64">
           <circle cx="32" cy="33" r="25" fill="#E9B872" stroke="#8B5A2B" stroke-width="2.5"/>
@@ -698,6 +993,7 @@
         </svg>`
       },
       {
+        alts: ['salad', 'salads', 'sallad', 'salat', 'solid'],
         id: 'salad', en: 'Salad', zh: '沙拉',
         svg: `<svg viewBox="0 0 64 64">
           <path d="M11 30 C10 20 18 15 25 21 C27 12 38 12 40 21 C47 15 55 20 53 30 Z" fill="#7BC67E" stroke="#2D6A4F" stroke-width="2.5" stroke-linejoin="round"/>
@@ -716,7 +1012,11 @@
     // 每一關（或每一部分）開始時企鵝說的話
     const INTRO = {
       '1a': { k: 'zh_r_intro1a', t: '歡迎來到快樂小餐廳！今天你是小服務生。先點點看菜單上的四道菜，聽聽它們的英文怎麼說吧！' },
-      '1b': { k: 'zh_r_intro1b', t: '記住了嗎？客人要點餐囉！仔細聽客人想吃什麼，把對的菜送到客人的桌上喔！' }
+      '1b': { k: 'zh_r_intro1b', t: '記住了嗎？客人要點餐囉！仔細聽客人想吃什麼，把對的菜送到客人的桌上喔！' },
+      2: { k: 'zh_r_intro2', t: '第二關，換你開口說！客人肚子餓了，看看服務生端出了什麼菜，按下嘴巴按鈕，用英文問客人：Would you like some，再加上菜的名字。說對了，客人就會開心地說 Yes, please！' },
+      3: { k: 'zh_r_intro3', t: '第三關，看點餐單！客人會給你一張用英文寫的點餐單，讀讀看上面寫了什麼，再把對的菜送到桌上。後面的點餐單會寫兩道菜喔！' },
+      4: { k: 'zh_r_intro4', t: '最後一關，送字母餅乾！仔細聽客人想吃什麼，再把畫著字母的餅乾，照順序送給客人，拼出菜的英文。全部送對了，客人就會給你小費喔！' },
+      5: { k: 'zh_r_intro5', t: '恭喜你！你是快樂小餐廳最棒的小服務生！' }
     };
 
     /* =========================================================
@@ -724,6 +1024,7 @@
        ========================================================= */
     const $ = id => document.getElementById(id);
     let stars = 0;
+    let tips = 0;
     let currentStage = 0;
     const stageDone = new Set();
 
@@ -810,7 +1111,7 @@
       try { player.pause(); } catch (e) {}
       if (HAS_TTS) speechSynthesis.cancel();
       setTalking(false);
-      $('orderBubble').classList.remove('talking');
+      document.querySelectorAll('.order-bubble').forEach(b => b.classList.remove('talking'));
     }
 
     function ttsOne(item, done) {
@@ -832,13 +1133,14 @@
         if (item.pause) { setTimeout(resolve, item.pause); return; }
         const isZh = item.lang === 'zh';
         if (isZh) setTalking(true);
-        if (item.customer) $('orderBubble').classList.add('talking');
+        const bub = item.customer ? $(item.bubble || 'orderBubble') : null;
+        if (bub) bub.classList.add('talking');
         let finished = false;
         const done = () => {
           if (finished) return;
           finished = true;
           if (isZh) setTalking(false);
-          if (item.customer) $('orderBubble').classList.remove('talking');
+          if (bub) bub.classList.remove('talking');
           resolve();
         };
         if (AUDIO[item.k]) {
@@ -874,7 +1176,9 @@
     const zh = (k, t) => ({ k, t, lang: 'zh' });
     const intro = key => zh(INTRO[key].k, INTRO[key].t);
     const wordClip = d => en('r_w_' + d.id, d.en + '.');
-    const orderClip = (d, rate) => en('r_o_' + d.id, `${d.en}, please!`, rate, { customer: true });
+    const orderClip = (d, rate, bubble) => en('r_o_' + d.id, `${d.en}, please!`, rate, { customer: true, bubble });
+    const askClip = d => en('r_q_' + d.id, `Would you like some ${d.en.toLowerCase()}?`);
+    const letterClip = ch => en('l_' + ch, ch === 'A' ? 'ay' : ch);
 
     /* =========================================================
        關卡切換（每一關都可以直接點進去玩）
@@ -896,17 +1200,25 @@
 
     function goStage(n) {
       stopVoice();
+      stopListening();
       currentStage = n;
-      for (let i = 0; i <= 4; i++) $('stage-' + i).classList.toggle('hidden', i !== n);
+      for (let i = 0; i <= 5; i++) $('stage-' + i).classList.toggle('hidden', i !== n);
       refreshPills();
       if (n === 1) startMenu();
+      if (n === 2) startSpeak();
+      if (n === 3) startRead();
+      if (n === 4) startWrite();
+      if (n === 5) { $('finalStars').textContent = stars; $('finalTips').textContent = tips; sfx.win(); say([intro(5)]); }
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
     function replayIntro() {
-      if (currentStage !== 1) return;
-      if (stage1Part === 'a') say([intro('1a')]);
-      else if (R.dish) say([intro('1b'), { pause: 400 }, orderClip(getDish(R.dish))]);
+      if (currentStage === 1) {
+        if (stage1Part === 'a') say([intro('1a')]);
+        else if (R.dish) say([intro('1b'), { pause: 400 }, orderClip(getDish(R.dish))]);
+      } else if (INTRO[currentStage]) {
+        say([intro(currentStage)]);
+      }
     }
 
     function stageClear(stage) {
@@ -1042,9 +1354,13 @@
     }
 
     function makeFlyer(dish, rect) {
+      return makeFlyerSvg(getDish(dish).svg, rect);
+    }
+
+    function makeFlyerSvg(svg, rect) {
       const el = document.createElement('div');
       el.className = 'fly-plate';
-      el.innerHTML = getDish(dish).svg;
+      el.innerHTML = svg;
       el.style.left = (rect.left + rect.width / 2 - 40) + 'px';
       el.style.top = (rect.top + rect.height / 2 - 40) + 'px';
       document.body.appendChild(el);
@@ -1145,10 +1461,687 @@
     }
 
     /* =========================================================
+       語音辨識（和咖啡廳同一套判斷方式）
+       ========================================================= */
+    const missCount = { 2: 0 };
+    const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+    let activeRec = null;
+
+    const MIC_ERRORS = {
+      'not-allowed': '🔒🎤 麥克風被擋住了，可以按 ✔️ 繼續',
+      'service-not-allowed': '🔒🎤 這個瀏覽器不能用語音辨識，可以按 ✔️ 繼續',
+      'no-speech': '🤫 沒聽到聲音，再大聲說一次！',
+      'audio-capture': '🎧 找不到麥克風，可以按 ✔️ 繼續',
+      'network': '📶 網路不穩，再試一次',
+      'language-not-supported': '⚠️ 不支援英文辨識，可以按 ✔️ 繼續'
+    };
+
+    function normalize(s) {
+      return (s || '').toLowerCase().replace(/[^a-z\s]/g, ' ').replace(/\s+/g, ' ').trim();
+    }
+
+    function levenshtein(a, b) {
+      const dp = Array.from({ length: a.length + 1 }, (_, i) => [i]);
+      for (let j = 1; j <= b.length; j++) dp[0][j] = j;
+      for (let i = 1; i <= a.length; i++) {
+        for (let j = 1; j <= b.length; j++) {
+          dp[i][j] = Math.min(dp[i - 1][j] + 1, dp[i][j - 1] + 1, dp[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+        }
+      }
+      return dp[a.length][b.length];
+    }
+
+    function similarity(a, b) {
+      a = a.replace(/ /g, '');
+      b = b.replace(/ /g, '');
+      if (!a || !b) return 0;
+      return 1 - levenshtein(a, b) / Math.max(a.length, b.length);
+    }
+
+    /* ---------- 判斷小朋友說了哪一杯飲料 ----------
+       作法：把聽到的句子和「每一杯」飲料都比對一次，算出最像哪一杯。
+       只有「最像的那杯」剛好是正確答案，而且明顯比其他飲料更像，才算說對。
+       這樣說成別的飲料（例如該說 coffee 卻說 milk）就不會過關。 */
+    const FRAME_WORDS = ['would', 'you', 'like', 'some'];   // 句型裡的字，不拿來比對菜名
+
+    // 某一段話有多像某一杯飲料（0～1）
+    function drinkScore(t, d) {
+      const words = t.split(' ').filter(w => w && !FRAME_WORDS.includes(w));
+      const keys = [d.en.toLowerCase()].concat(d.alts).map(k => k.replace(/ /g, ''));
+      let best = 0;
+      // 逐字比對，也比對相鄰兩個字合起來（例如 "bubble tea"）
+      for (let i = 0; i < words.length; i++) {
+        for (let n = 1; n <= 2 && i + n <= words.length; n++) {
+          const chunk = words.slice(i, i + n).join('');
+          for (const k of keys) {
+            if (chunk === k) return 1;
+            best = Math.max(best, similarity(chunk, k));
+          }
+        }
+      }
+      return best;
+    }
+
+    // 找出這段話最像哪一杯飲料
+    function bestDrink(t) {
+      const scored = DISHES.map(d => ({ d, score: drinkScore(t, d) })).sort((a, b) => b.score - a.score);
+      const top = scored[0], second = scored[1];
+      if (top.score < 0.7) return null;                          // 都不像
+      if (top.score < 1 && top.score - second.score < 0.15) return null;   // 分不清楚
+      return top.d;
+    }
+
+    // 句型 Would you like some 說了幾個字（允許一點點口音誤差）
+    function frameCount(t) {
+      const words = t.split(' ');
+      return FRAME_WORDS.filter(f => words.some(w => w === f || (w.length > 2 && similarity(w, f) >= 0.75))).length;
+    }
+
+    // 第 1 關：只要說出飲料名稱
+    // 回傳 'ok' 或 'wrong'（說成別的飲料／聽不清楚）
+    function judgeWord(texts, d) {
+      if (!texts.length) return 'unclear';
+      const first = bestDrink(texts[0]);
+      if (first && first.id !== d.id) return 'wrong';             // 最可能的結果是別的飲料 → 不算
+      return texts.some(t => { const b = bestDrink(t); return b && b.id === d.id; }) ? 'ok' : (first ? 'wrong' : 'unclear');
+    }
+
+    // 第 3 關：要說出一整句 Would you like some ___?
+    // 回傳 'ok'、'wrong'（飲料說錯）、'short'（句子不完整）、'unclear'（聽不清楚）
+    function judgeSentence(texts, d) {
+      if (!texts.length) return 'unclear';
+      const first = bestDrink(texts[0]);
+      if (first && first.id !== d.id) return 'wrong';
+      let sawDrink = false;
+      for (const t of texts) {
+        const b = bestDrink(t);
+        if (!b || b.id !== d.id) continue;
+        sawDrink = true;
+        if (frameCount(t) >= 2) return 'ok';
+      }
+      return sawDrink ? 'short' : (first ? 'wrong' : 'unclear');
+    }
+
+    function showSkip(stage) {
+      const btn = $('skip-' + stage);
+      if (btn) btn.classList.remove('hidden');
+    }
+
+    function registerMiss(stage) {
+      missCount[stage] = (missCount[stage] || 0) + 1;
+      if (missCount[stage] >= 2) showSkip(stage);
+    }
+
+    function listenOnce(stage, btn, fbEl, onTexts) {
+      if (!SR) {
+        fbEl.textContent = '😢 這個瀏覽器不能聽你說話，可以按 ✔️ 繼續';
+        showSkip(stage);
+        return;
+      }
+      if (activeRec) {
+        try { activeRec.abort(); } catch (e) {}
+        activeRec = null;
+      }
+      stopVoice();
+
+      const rec = new SR();
+      activeRec = rec;
+      rec.lang = 'en-US';
+      rec.interimResults = false;
+      rec.continuous = false;
+      rec.maxAlternatives = 5;
+
+      let gotResult = false;
+      let hadError = false;
+      btn.classList.remove('nudge');
+      btn.classList.add('listening');
+
+      const timer = setTimeout(() => { try { rec.stop(); } catch (e) {} }, 7000);
+
+      rec.onresult = (e) => {
+        gotResult = true;
+        const texts = [];
+        for (const result of e.results) {
+          for (const alt of result) texts.push(normalize(alt.transcript));
+        }
+        onTexts(texts.filter(Boolean));
+      };
+
+      rec.onerror = (e) => {
+        if (e.error === 'aborted') return;
+        hadError = true;
+        fbEl.textContent = MIC_ERRORS[e.error] || `⚠️ 麥克風問題（${e.error}），可以按 ✔️ 繼續`;
+        if (e.error === 'no-speech' || e.error === 'network') registerMiss(stage);
+        else showSkip(stage);
+      };
+
+      rec.onend = () => {
+        clearTimeout(timer);
+        btn.classList.remove('listening');
+        if (activeRec === rec) activeRec = null;
+        if (!gotResult && !hadError) {
+          fbEl.textContent = '🤫 沒聽到聲音，再大聲說一次！';
+          registerMiss(stage);
+        }
+      };
+
+      try {
+        rec.start();
+        fbEl.textContent = '👂 我在聽…';
+      } catch (err) {
+        clearTimeout(timer);
+        btn.classList.remove('listening');
+        activeRec = null;
+        fbEl.textContent = '⚠️ 麥克風打不開，可以按 ✔️ 繼續';
+        showSkip(stage);
+      }
+    }
+
+    function stopListening() {
+      if (activeRec) {
+        try { activeRec.abort(); } catch (e) {}
+        activeRec = null;
+      }
+    }
+
+
+    // 給老師／家長看的小提示（只在有問題時出現）
+    (function showMicTips() {
+      const tips = [];
+      if (!SR) tips.push('此瀏覽器不支援語音辨識，請改用 Chrome 或 Safari，或按 ✔️ 繼續。');
+      if (location.protocol === 'file:') tips.push('直接從電腦開啟檔案時，瀏覽器可能擋住麥克風；放到 https 網站上即可正常使用。');
+      $('micSupportTip').textContent = tips.join(' ');
+      if (!SR) showSkip(2);
+    })();
+
+    /* ---------- 共用：客人走進來、把菜放上桌 ---------- */
+    function customerEnter(img, name) {
+      img.classList.remove('happy', 'no', 'walkin', 'leave', 'enter');
+      img.src = IMG[name];
+      void img.offsetWidth;
+      img.classList.add('walkin');
+    }
+
+    function putOnTable(spot, d, append) {
+      if (!append) spot.innerHTML = '';
+      spot.insertAdjacentHTML('beforeend', d.svg);
+      spot.lastElementChild.classList.add('drop');
+    }
+
+    function shakeCustomer(img) {
+      img.classList.remove('no');
+      void img.offsetWidth;
+      img.classList.add('no');
+    }
+
+    /* =========================================================
+       第 2 關：說
+       服務生端出一道菜，小朋友按嘴巴問 "Would you like some ___?"
+       ========================================================= */
+    // 每位客人心裡偷偷想吃一道菜（看心情隨機選）。服務生的托盤輪流端出四道菜，
+    // 小朋友每次都要問 "Would you like some ___?"：不是客人想吃的，客人說 "No, thank you."，
+    // 換下一道再問；問到客人想吃的那道，客人才說 "Yes, please!"
+    const SP = { idx: 0, wish: null, offers: [], pos: 0, busy: false };
+    const SPEAK_ROUNDS = 4;
+
+    function startSpeak() {
+      SP.idx = 0;
+      SP.busy = false;
+      missCount[2] = 0;
+      if (SR) $('skip-2').classList.add('hidden');
+      $('nextBtn2').classList.add('hidden');
+      speakRound(true);
+    }
+
+    function speakDish() {
+      return getDish(SP.offers[SP.pos] || DISHES[0].id);
+    }
+
+    const hungryClip = () => en('r_hungry', "I'm hungry!", 1, { customer: true, bubble: 'bubble2' });
+
+    function showTray(d) {
+      const tray = $('tray2');
+      tray.innerHTML = d.svg;
+      tray.classList.remove('pop');
+      void tray.offsetWidth;
+      tray.classList.add('pop');
+      const blank = $('blank2');
+      blank.textContent = ' ';
+      blank.classList.remove('filled');
+      $('micBtn2').classList.add('nudge');
+    }
+
+    function speakRound(withIntro) {
+      renderProgress('progress-2', SPEAK_ROUNDS, SP.idx);
+      if (SP.idx >= SPEAK_ROUNDS) {
+        $('bubble2').innerHTML = '🥳';
+        $('tray2').innerHTML = '';
+        $('micBtn2').classList.remove('nudge');
+        $('feedback-2').textContent = '🏆 ⭐⭐⭐⭐';
+        stageClear(2);
+        return;
+      }
+      // 客人看心情選一道想吃的菜；托盤輪流端出四道菜（第一道一定不是，讓小朋友多問幾句）
+      const ids = DISHES.map(d => d.id);
+      SP.wish = ids[Math.floor(Math.random() * ids.length)];
+      const others = shuffle(ids.filter(x => x !== SP.wish));
+      const at = 1 + Math.floor(Math.random() * 3);
+      SP.offers = others.slice(0, at).concat([SP.wish], others.slice(at));
+      SP.pos = 0;
+      SP.busy = false;
+      customerEnter($('customer2'), CUSTOMERS[SP.idx % CUSTOMERS.length]);
+      $('tableSpot2').innerHTML = '';
+      $('bubble2').innerHTML = '😋';
+      showTray(speakDish());
+      $('feedback-2').textContent = '🍽️ ➜ 👄';
+      say(withIntro ? [intro(2), { pause: 400 }, hungryClip()] : [{ pause: 600 }, hungryClip()]);
+    }
+
+    function replayHungry() {
+      if (currentStage === 2 && SP.idx < SPEAK_ROUNDS) say([hungryClip()]);
+    }
+
+    function hintStage2() {
+      if (SP.busy || SP.idx >= SPEAK_ROUNDS) return;
+      say([askClip(speakDish())]);
+      $('feedback-2').textContent = '💡 ➜ 👄';
+    }
+
+    function startSpeechStage2() {
+      if (SP.busy || SP.idx >= SPEAK_ROUNDS) return;
+      const d = speakDish();
+      listenOnce(2, $('micBtn2'), $('feedback-2'), (texts) => {
+        const result = judgeSentence(texts, d);
+        if (result === 'ok') {
+          askedRight();
+        } else {
+          sfx.bad();
+          registerMiss(2);
+          const msg = {
+            wrong: `❌ 我聽到「${texts[0]}」，托盤上的不是這個喔！看看托盤 🍽️`,
+            short: `👍 菜名對了！要說一整句喔：Would you like some …?`,
+            unclear: `🙂 聽不太清楚「${texts[0] || '…'}」，再說一次！ 💡`
+          };
+          $('feedback-2').textContent = msg[result];
+          $('micBtn2').classList.add('nudge');
+        }
+      });
+    }
+
+    function simPassStage2() {
+      if (SP.busy || SP.idx >= SPEAK_ROUNDS) return;
+      askedRight();
+    }
+
+    // 小朋友把句子說對了：看客人想不想吃這道
+    function askedRight() {
+      const d = speakDish();
+      SP.busy = true;
+      missCount[2] = 0;
+      const blank = $('blank2');
+      blank.textContent = d.en.toLowerCase();
+      blank.classList.add('filled');
+      $('micBtn2').classList.remove('nudge');
+
+      if (d.id !== SP.wish) {
+        // 客人不想吃：No, thank you. → 托盤換下一道
+        sfx.pop();
+        shakeCustomer($('customer2'));
+        $('bubble2').innerHTML = '🙅';
+        $('feedback-2').textContent = `👍 說得好！可是客人不想吃 ${d.en}，換下一道問問看 🍽️`;
+        say([en('r_no_thanks', 'No, thank you.', 1, { customer: true, bubble: 'bubble2' })]);
+        setTimeout(() => {
+          if (currentStage !== 2) { SP.busy = false; return; }
+          SP.pos++;
+          $('bubble2').innerHTML = '😋';
+          showTray(speakDish());
+          $('feedback-2').textContent = '🍽️ ➜ 👄';
+          SP.busy = false;
+        }, 2000);
+        return;
+      }
+
+      // 客人想吃的就是這道：Yes, please! → 菜送上桌
+      addStars(1);
+      sfx.good();
+      $('feedback-2').textContent = `🎉 客人想吃 ${d.en}！⭐+1`;
+      const flyer = makeFlyer(d.id, $('tray2').getBoundingClientRect());
+      $('tray2').innerHTML = '';
+      flyTo(flyer, $('tableSpot2').getBoundingClientRect());
+      setTimeout(() => {
+        flyer.remove();
+        putOnTable($('tableSpot2'), d);
+        $('customer2').classList.add('happy');
+        $('bubble2').innerHTML = '😍';
+        say([en('yes_please', 'Yes, please! Thank you!', 1, { customer: true, bubble: 'bubble2' })]);
+      }, 470);
+      setTimeout(() => {
+        if (currentStage !== 2) { SP.busy = false; return; }
+        SP.idx++;
+        speakRound(false);
+      }, 2800);
+    }
+
+    /* =========================================================
+       第 3 關：讀
+       客人遞來只有英文字的點餐單，小朋友讀懂後把對的菜送上桌
+       （前 4 張一道菜，後 2 張兩道菜）
+       ========================================================= */
+    const RD = { orders: [], idx: 0, need: [], got: [], busy: false };
+    const READ_ROUNDS = 6;
+
+    function startRead() {
+      const ids = DISHES.map(d => d.id);
+      const singles = shuffle(ids).map(id => [id]);
+      const pairs = [shuffle(ids).slice(0, 2), shuffle(ids).slice(0, 2)];
+      RD.orders = singles.concat(pairs);
+      RD.idx = 0;
+      $('nextBtn3').classList.add('hidden');
+      readRound(true);
+    }
+
+    function readRound(withIntro) {
+      renderProgress('progress-3', READ_ROUNDS, RD.idx);
+      if (RD.idx >= READ_ROUNDS) {
+        $('feedback-3').textContent = '🏆 ⭐ × 6';
+        stageClear(3);
+        return;
+      }
+      RD.need = RD.orders[RD.idx].slice();
+      RD.got = [];
+      RD.busy = false;
+      customerEnter($('customer3'), CUSTOMERS[RD.idx % CUSTOMERS.length]);
+      $('tableSpot3').innerHTML = '';
+      $('slipBody3').innerHTML = RD.need.map(id =>
+        `<div class="slip-line" data-dish="${id}"><span class="chk">☐</span>${getDish(id).en.toLowerCase()}</div>`).join('');
+      const slip = $('slip3');
+      slip.classList.remove('pop');
+      void slip.offsetWidth;
+      slip.classList.add('pop');
+      $('feedback-3').textContent = RD.need.length > 1 ? '📖 兩道菜喔！ ➜ 👆👆' : '📖 ➜ 👆';
+      const box = $('plates3');
+      box.innerHTML = '';
+      shuffle(DISHES).forEach(d => {
+        const btn = document.createElement('div');
+        btn.className = 'plate-btn';
+        btn.dataset.dish = d.id;
+        btn.innerHTML = d.svg;
+        btn.setAttribute('aria-label', d.zh);
+        makeDraggable(btn, d.svg, $('tableSpot3'), () => RD.busy, from => serveRead(d.id, btn, from));
+        box.appendChild(btn);
+      });
+      if (withIntro) say([intro(3)]);
+    }
+
+    function serveRead(dish, btn, fromRect) {
+      if (RD.busy || RD.idx >= READ_ROUNDS || RD.got.includes(dish)) return;
+      RD.busy = true;
+      const d = getDish(dish);
+      const flyer = makeFlyer(dish, fromRect || btn.getBoundingClientRect());
+      flyTo(flyer, $('tableSpot3').getBoundingClientRect());
+      setTimeout(() => {
+        flyer.remove();
+        if (RD.need.includes(dish)) {
+          RD.got.push(dish);
+          putOnTable($('tableSpot3'), d, true);
+          const line = $('slipBody3').querySelector(`[data-dish="${dish}"]`);
+          line.classList.add('done');
+          line.querySelector('.chk').textContent = '✅';
+          btn.style.visibility = 'hidden';
+          sfx.pop();
+          if (RD.got.length === RD.need.length) {
+            // 整張點餐單都送齊了
+            addStars(1);
+            sfx.good();
+            $('customer3').classList.add('happy');
+            $('feedback-3').textContent = `🎉 ${RD.need.map(id => getDish(id).en).join(' + ')} ⭐+1`;
+            say([wordClip(d), { pause: 250 }, en('r_yummy', 'Yummy! Thank you!')]);
+            setTimeout(() => {
+              if (currentStage !== 3) return;
+              RD.idx++;
+              readRound(false);
+            }, 2600);
+          } else {
+            say([wordClip(d)]);
+            $('feedback-3').textContent = `👍 ${d.en}！還有一道 👆`;
+            RD.busy = false;
+          }
+        } else {
+          // 點餐單上沒有這道菜：客人搖頭，菜飛回廚房
+          sfx.bad();
+          shakeCustomer($('customer3'));
+          $('feedback-3').textContent = `🙅 點餐單上沒有 ${d.en} 喔！再讀一次 📖`;
+          const back = makeFlyer(dish, $('tableSpot3').getBoundingClientRect());
+          flyTo(back, btn.getBoundingClientRect());
+          setTimeout(() => { back.remove(); RD.busy = false; }, 480);
+        }
+      }, 470);
+    }
+
+    // 盤子可以拖到桌上，也可以點一下（第 3 關用）
+    function makeDraggable(btn, svg, spot, isBusy, onServe) {
+      btn.addEventListener('pointerdown', e => {
+        if (isBusy()) return;
+        e.preventDefault();
+        const sx = e.clientX, sy = e.clientY;
+        let ghost = null;
+        const over = (x, y) => {
+          const r = spot.getBoundingClientRect();
+          return x > r.left - 40 && x < r.right + 40 && y > r.top - 60 && y < r.bottom + 40;
+        };
+        const move = ev => {
+          if (!ghost && Math.hypot(ev.clientX - sx, ev.clientY - sy) > 8) {
+            ghost = makeFlyerSvg(svg, btn.getBoundingClientRect());
+            ghost.style.transition = 'none';
+            btn.classList.add('lifted');
+          }
+          if (ghost) {
+            ghost.style.left = (ev.clientX - 40) + 'px';
+            ghost.style.top = (ev.clientY - 40) + 'px';
+            spot.classList.toggle('hover', over(ev.clientX, ev.clientY));
+          }
+        };
+        const up = ev => {
+          window.removeEventListener('pointermove', move);
+          window.removeEventListener('pointerup', up);
+          window.removeEventListener('pointercancel', up);
+          spot.classList.remove('hover');
+          btn.classList.remove('lifted');
+          if (!ghost) { onServe(null); return; }
+          const rect = ghost.getBoundingClientRect();
+          ghost.remove();
+          if (ev.type === 'pointerup' && over(ev.clientX, ev.clientY)) onServe(rect);
+        };
+        window.addEventListener('pointermove', move);
+        window.addEventListener('pointerup', up);
+        window.addEventListener('pointercancel', up);
+      });
+    }
+
+    /* =========================================================
+       第 4 關：寫
+       聽客人點餐，用字母卡把菜名拼在點餐單上
+       ========================================================= */
+    // 餅乾上畫著字母，小朋友依照單字的順序，把正確的字母餅乾送給客人。
+    // 全部送對了，客人才會微笑並給小費（一次都沒送錯給 3 枚，有送錯給 1 枚）。
+    const WR = { order: [], idx: 0, pos: 0, busy: false, mistakes: 0 };
+
+    function letterCookie(ch) {
+      return `<svg viewBox="0 0 64 64">
+        <circle cx="32" cy="32" r="25" fill="#E9B872" stroke="#8B5A2B" stroke-width="2.5"/>
+        <circle cx="32" cy="32" r="20" fill="#F3CD8E"/>
+        <circle cx="18" cy="22" r="1.8" fill="#8B5A2B"/><circle cx="47" cy="41" r="1.8" fill="#8B5A2B"/>
+        <circle cx="46" cy="20" r="1.5" fill="#8B5A2B"/><circle cx="19" cy="44" r="1.5" fill="#8B5A2B"/>
+        <text x="32" y="43" text-anchor="middle" font-family="'Arial Rounded MT Bold', Arial, sans-serif"
+              font-weight="900" font-size="30" fill="#5A3220">${ch}</text>
+      </svg>`;
+    }
+
+    function startWrite() {
+      WR.order = shuffle(DISHES.map(d => d.id));
+      WR.idx = 0;
+      $('nextBtn4').classList.add('hidden');
+      writeRound(true);
+    }
+
+    function writeDish() {
+      return getDish(WR.order[Math.min(WR.idx, DISHES.length - 1)]);
+    }
+
+    function writeRound(withIntro) {
+      renderProgress('progress-4', DISHES.length, WR.idx);
+      if (WR.idx >= DISHES.length) {
+        $('bubble4').innerHTML = '🥳';
+        $('feedback-4').textContent = `🏆 ⭐⭐⭐⭐ 🪙 × ${tips}`;
+        stageClear(4);
+        return;
+      }
+      const d = writeDish();
+      const word = d.en.toUpperCase();
+      WR.pos = 0;
+      WR.busy = false;
+      WR.mistakes = 0;
+      customerEnter($('customer4'), CUSTOMERS[WR.idx % CUSTOMERS.length]);
+      $('tableSpot4').innerHTML = '';
+      $('bubble4').innerHTML = '🔊';
+      $('slipPic4').innerHTML = d.svg;
+      $('slots4').innerHTML = word.split('').map((_, i) => `<div class="w-slot${i === 0 ? ' next' : ''}"></div>`).join('');
+      // 這個字的每個字母各一片餅乾（重複的字母會有兩片），再加 3 片干擾字母
+      const pool = 'ABCDEFGHIJKLMNOPRSTUVWY'.split('').filter(c => !word.includes(c));
+      const letters = shuffle(word.split('').concat(shuffle(pool).slice(0, 3)));
+      const box = $('cards4');
+      box.innerHTML = '';
+      letters.forEach(ch => {
+        const el = document.createElement('div');
+        el.className = 'letter-dish';
+        el.dataset.ch = ch;
+        el.innerHTML = letterCookie(ch);
+        el.setAttribute('aria-label', ch);
+        makeDraggable(el, letterCookie(ch), $('tableSpot4'), () => WR.busy, from => deliverLetter(el, ch, from));
+        box.appendChild(el);
+      });
+      $('feedback-4').textContent = '👂 ➜ 🍪';
+      const order = [orderClip(d, 1, 'bubble4'), { pause: 900 }, orderClip(d, 0.9, 'bubble4')];
+      say(withIntro ? [intro(4), { pause: 400 }].concat(order) : [{ pause: 600 }].concat(order));
+    }
+
+    function replayWriteOrder() {
+      if (currentStage === 4 && WR.idx < DISHES.length) say([orderClip(writeDish(), 0.9, 'bubble4')]);
+    }
+
+    function hintStage4() {
+      if (WR.busy || WR.idx >= DISHES.length) return;
+      const next = writeDish().en.toUpperCase()[WR.pos];
+      const el = [...$('cards4').children].find(c => c.dataset.ch === next && !c.classList.contains('used'));
+      if (!el) return;
+      el.classList.remove('hint');
+      void el.offsetWidth;
+      el.classList.add('hint');
+      say([letterClip(next)]);
+    }
+
+    // 把一片字母餅乾送到客人桌上
+    function deliverLetter(el, ch, fromRect) {
+      if (WR.busy || WR.idx >= DISHES.length) return;
+      const d = writeDish();
+      const word = d.en.toUpperCase();
+      WR.busy = true;
+      const flyer = makeFlyerSvg(letterCookie(ch), fromRect || el.getBoundingClientRect());
+      flyTo(flyer, $('tableSpot4').getBoundingClientRect());
+      setTimeout(() => {
+        flyer.remove();
+        if (ch !== word[WR.pos]) {
+          // 送錯字母：客人皺眉，餅乾飛回來
+          WR.mistakes++;
+          sfx.bad();
+          shakeCustomer($('customer4'));
+          $('bubble4').innerHTML = '😣';
+          $('feedback-4').textContent = `🙈 不是 ${ch} 喔！👂 再聽一次，或按 💡`;
+          const back = makeFlyerSvg(letterCookie(ch), $('tableSpot4').getBoundingClientRect());
+          flyTo(back, el.getBoundingClientRect());
+          setTimeout(() => { back.remove(); $('bubble4').innerHTML = '🔊'; WR.busy = false; }, 480);
+          return;
+        }
+        // 送對了：餅乾放上桌，點餐單填上字母
+        el.classList.add('used');
+        putOnTable($('tableSpot4'), { svg: letterCookie(ch) }, true);
+        const slots = $('slots4').children;
+        slots[WR.pos].textContent = ch;
+        slots[WR.pos].classList.remove('next');
+        slots[WR.pos].classList.add('filled');
+        WR.pos++;
+        sfx.pop();
+        if (WR.pos < word.length) {
+          slots[WR.pos].classList.add('next');
+          say([letterClip(ch)]);
+          $('feedback-4').textContent = `👍 ${word.slice(0, WR.pos)}…`;
+          WR.busy = false;
+          return;
+        }
+        // 全部字母都送對了：念出整個字，客人微笑並給小費
+        addStars(1);
+        sfx.good();
+        const earned = WR.mistakes === 0 ? 3 : 1;
+        $('customer4').classList.add('happy');
+        $('bubble4').innerHTML = '😊';
+        $('feedback-4').textContent = `🎉 ${d.en}！客人給你 🪙 × ${earned}` + (earned === 3 ? '（全對！）' : '');
+        say([letterClip(ch), { pause: 250 }, wordClip(d), { pause: 300 },
+             en('r_tip', "Thank you! Here's a tip for you!", 1, { customer: true, bubble: 'bubble4' })]);
+        setTimeout(() => giveTip(earned), 1200);
+        setTimeout(() => {
+          if (currentStage !== 4) return;
+          WR.idx++;
+          writeRound(false);
+        }, 4200);
+      }, 470);
+    }
+
+    // 金幣從客人飛到小費罐
+    function giveTip(n) {
+      const from = $('customer4').getBoundingClientRect();
+      const to = $('tipJar').getBoundingClientRect();
+      for (let i = 0; i < n; i++) {
+        setTimeout(() => {
+          const c = document.createElement('div');
+          c.className = 'coin';
+          c.textContent = '🪙';
+          c.style.left = (from.left + from.width / 2 - 14) + 'px';
+          c.style.top = (from.top + from.height / 3) + 'px';
+          document.body.appendChild(c);
+          void c.offsetWidth;
+          c.style.transform = `translate(${to.left - from.left - from.width / 2 + 20}px, ${to.top - from.top - from.height / 3}px) scale(0.8)`;
+          setTimeout(() => {
+            c.remove();
+            tips++;
+            $('tipCount').textContent = tips;
+            const jar = $('tipJar');
+            jar.classList.remove('bump');
+            void jar.offsetWidth;
+            jar.classList.add('bump');
+            beep([1318, 1760], 0.08, 'sine', 0.12);
+          }, 820);
+        }, i * 250);
+      }
+    }
+
+    /* =========================================================
+       再玩一次
+       ========================================================= */
+    function resetWholeGame() {
+      stars = 0;
+      tips = 0;
+      $('starCount').textContent = '0';
+      $('tipCount').textContent = '0';
+      stageDone.clear();
+      goStage(1);
+    }
+
+    /* =========================================================
        啟動
        ========================================================= */
     document.querySelectorAll('img[data-char]').forEach(img => { img.src = IMG[img.dataset.char]; });
-    document.querySelectorAll('.icon-btn').forEach(b => b.insertAdjacentHTML('afterbegin', ICONS.ear));
+    document.querySelectorAll('.icon-btn').forEach(b => b.insertAdjacentHTML('afterbegin', b.classList.contains('mouth') ? ICONS.mouth : ICONS.ear));
+    document.querySelectorAll('.inline-mouth').forEach(s => { s.innerHTML = ICONS.mouth; s.style.cssText = 'display:inline-block;width:1.6em;height:1.6em;vertical-align:middle'; });
     document.querySelectorAll('.next-arrow').forEach(b => { b.innerHTML = ICONS.arrow; });
     $('splashDishes').innerHTML = DISHES.map(d => d.svg).join('');
     refreshPills();
