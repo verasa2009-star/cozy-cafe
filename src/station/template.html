@@ -372,6 +372,36 @@
     }
     .inapp-banner a { display: inline-block; margin-top: 8px; padding: 8px 18px; border-radius: 99px; background: #52B788; color: #FFF; text-decoration: none; }
 
+    /* ---------- 嘴巴按鈕、聆聽中 ---------- */
+    .icon-btn.mouth { border-color: #F25C78; background: #FFF0F3; width: 88px; height: 88px; }
+    .icon-btn.nudge { animation: nudgeGo 1.1s ease-in-out infinite; }
+    .icon-btn.listening { background: #FFD6DE; animation: listenPulse 0.9s ease-in-out infinite; }
+    @keyframes listenPulse {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(242, 92, 120, 0.7); transform: scale(1); }
+      50% { box-shadow: 0 0 0 16px rgba(242, 92, 120, 0); transform: scale(1.1); }
+    }
+    .skip-btn {
+      width: 56px; height: 56px; border-radius: 50%;
+      border: 4px solid #52B788; background: #EAF8F0;
+      font-size: 1.6rem; cursor: pointer; box-shadow: 0 4px 0 rgba(0, 0, 0, 0.1);
+    }
+    .browser-tip { font-size: 0.75rem; color: #8FA3BC; text-align: center; line-height: 1.4; }
+
+    /* 第 2 關：地圖上亮起來的路線 */
+    .route-line {
+      fill: none; stroke: #FFB703; stroke-width: 7; stroke-linecap: round; stroke-linejoin: round;
+      stroke-dasharray: 2 14; animation: routeFlow 0.9s linear infinite;
+      filter: drop-shadow(0 0 3px rgba(255, 183, 3, 0.8));
+    }
+    @keyframes routeFlow { to { stroke-dashoffset: -16; } }
+    .route-end { fill: #FFB703; stroke: #FFF; stroke-width: 3; animation: bump 1s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+    .say-frame {
+      width: 100%; background: #FFF5E6; border: 3px solid var(--yellow); border-radius: 20px;
+      padding: 8px 10px; text-align: center; font-size: 1.15rem; font-weight: 900; color: var(--text-main); line-height: 1.5;
+      min-height: 50px;
+    }
+    .say-frame .hint-icons svg { width: 34px; height: 34px; vertical-align: middle; margin: 0 2px; }
+
     .hidden { display: none !important; }
   </style>
 </head>
@@ -473,10 +503,44 @@
     </section>
 
     <!-- ========== 第 2～4 關：製作中 ========== -->
-    <section class="card soon hidden" id="stage-2">
-      <img data-char="penguin" alt="">
-      <div class="big">👄 🚧</div>
-      <p>「說」的關卡正在製作中<br>敬請期待！</p>
+    <!-- ========== 第 2 關：說（看路線，開口指路） ========== -->
+    <section class="card hidden" id="stage-2">
+      <div class="guide">
+        <img data-char="penguin" class="guide-img" alt="企鵝站務員" onclick="replayIntro()">
+        <div class="bubble" onclick="replayIntro()">
+          看路線 🗺️ ➜ 按 <span class="inline-mouth"></span><br>用英文告訴旅客怎麼走！
+          <span class="replay">🔊</span>
+        </div>
+      </div>
+
+      <div class="progress-dots" id="progress-2"></div>
+
+      <div class="ask-row">
+        <img class="traveler-big" id="travelerBig2" alt="旅客">
+        <div class="ticket" id="ticket2" onclick="replayQuestion2()">
+          <div class="t-head">🎫 TICKET</div>
+          <div class="t-body">Platform <b id="ticketNo2">1</b></div>
+        </div>
+      </div>
+
+      <div class="map-wrap" id="map2">
+        <svg class="map" id="mapSvg2" viewBox="0 0 360 340"></svg>
+        <div class="desk-staff" id="deskStaff2"><img data-char="penguin" alt="站務員"></div>
+        <div class="token" id="token2"><img id="tokenImg2" alt="旅客"></div>
+        <div class="train" id="train2">🚆</div>
+      </div>
+
+      <div class="say-frame" id="sayFrame2"></div>
+
+      <div class="action-row">
+        <button class="icon-btn mouth" id="micBtn2" onclick="startSpeechStage2()" aria-label="說出怎麼走"></button>
+        <button class="icon-btn" id="hintBtn2" onclick="hintStage2()" aria-label="提示：聽一次"><span class="badge">💡</span></button>
+        <button class="skip-btn hidden" id="skip-2" onclick="simPassStage2()" aria-label="說完了">✔️</button>
+      </div>
+
+      <div class="feedback-box" id="feedback-2">🗺️ ➜ 👄</div>
+      <div class="browser-tip" id="micSupportTip"></div>
+      <button class="next-arrow hidden" id="nextBtn2" onclick="goStage(3)" aria-label="下一關"></button>
     </section>
     <section class="card soon hidden" id="stage-3">
       <img data-char="penguin" alt="">
@@ -532,6 +596,12 @@
         <path d="M29 26 C29 19 33 14 39 14 C45 14 50 19 50 25 C50 30 47 32 44 34 C41 36 40 39 40 43" fill="none" stroke="#6D4C3D" stroke-width="3.5" stroke-linecap="round"/>
         <path d="M36 27 C36 24 38 22 41 23" fill="none" stroke="#E39A7A" stroke-width="3" stroke-linecap="round"/>
       </svg>`,
+      mouth: `<svg viewBox="0 0 64 64" aria-hidden="true">
+        <path d="M5 24 Q19 15 32 21 Q45 15 59 24 Q57 53 32 55 Q7 53 5 24 Z" fill="#F25C78" stroke="#6D4C3D" stroke-width="3.5" stroke-linejoin="round"/>
+        <path d="M12 28 Q32 23 52 28 Q50 47 32 48 Q14 47 12 28 Z" fill="#7A1E2B"/>
+        <path d="M13 28 Q32 23 51 28 L50 33 Q32 29.5 14 33 Z" fill="#FFFFFF"/>
+        <path d="M20 44 Q32 34 44 44 Q40 48.5 32 48.5 Q24 48.5 20 44 Z" fill="#FF8FA3"/>
+      </svg>`,
       arrow: `<svg viewBox="0 0 64 64" aria-hidden="true">
         <path d="M12 32 H48 M34 16 L50 32 L34 48" fill="none" stroke="#FFF" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
       </svg>`
@@ -583,7 +653,8 @@
 
     const INTRO = {
       '1a': { k: 'zh_s_intro1a', t: '歡迎來到快樂火車站！今天你是小站務員。先點點看五個路標，聽聽指路的英文怎麼說吧！' },
-      '1b': { k: 'zh_s_intro1b', t: '有旅客迷路了！仔細聽企鵝站務員怎麼指路，再按方向按鈕，一步一步帶旅客走到正確的月台喔！' }
+      '1b': { k: 'zh_s_intro1b', t: '有旅客迷路了！仔細聽企鵝站務員怎麼指路，再按方向按鈕，一步一步帶旅客走到正確的月台喔！' },
+      2: { k: 'zh_s_intro2', t: '第二關，換你開口說！旅客拿著車票來問路，看看地圖上亮起來的路線，按下嘴巴按鈕，用英文告訴旅客怎麼走。說對了，旅客就會照著走到月台喔！' }
     };
 
     /* =========================================================
@@ -741,12 +812,14 @@
     const zh = (k, t) => ({ k, t, lang: 'zh' });
     const intro = key => zh(INTRO[key].k, INTRO[key].t);
     const phraseClip = (id, talk) => en('s_p_' + id, getDir(id).en + '.', 1, talk);
-    const questionClip = n => en('s_q_' + n, `Excuse me, where is Platform ${n}?`, 1, ['ticket1']);
+    const questionClip = (n, ticket) => en('s_q_' + n, `Excuse me, where is Platform ${n}?`, 1, [ticket || 'ticket1']);
     // 站務員指路：月台 1～3 一個指令，月台 4～7 兩個指令
-    function directionsClip(n, rate) {
-      if (ROUTES[n].length === 1) return Object.assign(phraseClip(ROUTES[n][0], ['deskStaff1']), { rate });
-      return en('s_i_' + COMBO_KEY[n], COMBO_TEXT[n], rate, ['deskStaff1']);
+    function directionsClip(n, rate, staff) {
+      const talk = [staff || 'deskStaff1'];
+      if (ROUTES[n].length === 1) return Object.assign(phraseClip(ROUTES[n][0], talk), { rate });
+      return en('s_i_' + COMBO_KEY[n], COMBO_TEXT[n], rate, talk);
     }
+    const sentenceText = n => ROUTES[n].length === 1 ? getDir(ROUTES[n][0]).en + '.' : COMBO_TEXT[n];
 
     /* =========================================================
        關卡切換（每一關都可以直接點進去玩）
@@ -768,17 +841,22 @@
 
     function goStage(n) {
       stopVoice();
+      stopListening();
       currentStage = n;
       for (let i = 0; i <= 4; i++) $('stage-' + i).classList.toggle('hidden', i !== n);
       refreshPills();
       if (n === 1) startSigns();
+      if (n === 2) startSpeak();
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
     function replayIntro() {
-      if (currentStage !== 1) return;
-      if (stage1Part === 'a') say([intro('1a')]);
-      else if (G.platform) say([intro('1b'), { pause: 400 }, directionsClip(G.platform, 1)]);
+      if (currentStage === 1) {
+        if (stage1Part === 'a') say([intro('1a')]);
+        else if (G.platform) say([intro('1b'), { pause: 400 }, directionsClip(G.platform, 1)]);
+      } else if (INTRO[currentStage]) {
+        say([intro(currentStage)]);
+      }
     }
 
     function stageClear(stage) {
@@ -956,15 +1034,31 @@
 
     // 依照目前所在的樓層，算出這一步會走到哪裡
     function moveTarget(dir) {
-      if (G.floor === '1F') {
+      return targetsFor(dir, G.floor);
+    }
+
+    function targetsFor(dir, floor) {
+      if (floor === '1F') {
         if (dir === 'straight') return [P[1]];
         if (dir === 'left') return [P[2]];
         if (dir === 'right') return [P[3]];
         if (dir === 'up') return [P.stairsUp, P.land2F];
         if (dir === 'down') return [P.stairsDown, P.landB1];
       }
-      if (G.floor === '2F') return dir === 'left' ? [P[4]] : [P[5]];
+      if (floor === '2F') return dir === 'left' ? [P[4]] : [P[5]];
       return dir === 'left' ? [P[6]] : [P[7]];
+    }
+
+    // 一整條路線會經過的點（第 2 關畫路線、讓旅客走用）
+    function routePoints(n) {
+      let floor = '1F';
+      const pts = [P.start];
+      ROUTES[n].forEach(dir => {
+        pts.push(...targetsFor(dir, floor));
+        if (dir === 'up') floor = '2F';
+        if (dir === 'down') floor = 'B1';
+      });
+      return pts;
     }
 
     function flashBtn(btn, cls) {
@@ -1046,10 +1140,333 @@
     }
 
     /* =========================================================
+       語音辨識（和咖啡廳、餐廳同一套）
+       ========================================================= */
+    const missCount = { 2: 0 };
+    const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+    let activeRec = null;
+
+    const MIC_ERRORS = {
+      'not-allowed': '🔒🎤 麥克風被擋住了，可以按 ✔️ 繼續',
+      'service-not-allowed': '🔒🎤 這個瀏覽器不能用語音辨識，可以按 ✔️ 繼續',
+      'no-speech': '🤫 沒聽到聲音，再大聲說一次！',
+      'audio-capture': '🎧 找不到麥克風，可以按 ✔️ 繼續',
+      'network': '📶 網路不穩，再試一次',
+      'language-not-supported': '⚠️ 不支援英文辨識，可以按 ✔️ 繼續'
+    };
+
+    function normalize(s) {
+      return (s || '').toLowerCase().replace(/[^a-z\s]/g, ' ').replace(/\s+/g, ' ').trim();
+    }
+
+    function levenshtein(a, b) {
+      const dp = Array.from({ length: a.length + 1 }, (_, i) => [i]);
+      for (let j = 1; j <= b.length; j++) dp[0][j] = j;
+      for (let i = 1; i <= a.length; i++) {
+        for (let j = 1; j <= b.length; j++) {
+          dp[i][j] = Math.min(dp[i - 1][j] + 1, dp[i][j - 1] + 1, dp[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+        }
+      }
+      return dp[a.length][b.length];
+    }
+
+    function similarity(a, b) {
+      a = a.replace(/ /g, '');
+      b = b.replace(/ /g, '');
+      if (!a || !b) return 0;
+      return 1 - levenshtein(a, b) / Math.max(a.length, b.length);
+    }
+
+    function showSkip(stage) {
+      const btn = $('skip-' + stage);
+      if (btn) btn.classList.remove('hidden');
+    }
+
+    function registerMiss(stage) {
+      missCount[stage] = (missCount[stage] || 0) + 1;
+      if (missCount[stage] >= 2) showSkip(stage);
+    }
+
+    function listenOnce(stage, btn, fbEl, onTexts) {
+      if (!SR) {
+        fbEl.textContent = '😢 這個瀏覽器不能聽你說話，可以按 ✔️ 繼續';
+        showSkip(stage);
+        return;
+      }
+      if (activeRec) {
+        try { activeRec.abort(); } catch (e) {}
+        activeRec = null;
+      }
+      stopVoice();
+
+      const rec = new SR();
+      activeRec = rec;
+      rec.lang = 'en-US';
+      rec.interimResults = false;
+      rec.continuous = false;
+      rec.maxAlternatives = 5;
+
+      let gotResult = false;
+      let hadError = false;
+      btn.classList.remove('nudge');
+      btn.classList.add('listening');
+
+      const timer = setTimeout(() => { try { rec.stop(); } catch (e) {} }, 7000);
+
+      rec.onresult = (e) => {
+        gotResult = true;
+        const texts = [];
+        for (const result of e.results) {
+          for (const alt of result) texts.push(normalize(alt.transcript));
+        }
+        onTexts(texts.filter(Boolean));
+      };
+
+      rec.onerror = (e) => {
+        if (e.error === 'aborted') return;
+        hadError = true;
+        fbEl.textContent = MIC_ERRORS[e.error] || `⚠️ 麥克風問題（${e.error}），可以按 ✔️ 繼續`;
+        if (e.error === 'no-speech' || e.error === 'network') registerMiss(stage);
+        else showSkip(stage);
+      };
+
+      rec.onend = () => {
+        clearTimeout(timer);
+        btn.classList.remove('listening');
+        if (activeRec === rec) activeRec = null;
+        if (!gotResult && !hadError) {
+          fbEl.textContent = '🤫 沒聽到聲音，再大聲說一次！';
+          registerMiss(stage);
+        }
+      };
+
+      try {
+        rec.start();
+        fbEl.textContent = '👂 我在聽…';
+      } catch (err) {
+        clearTimeout(timer);
+        btn.classList.remove('listening');
+        activeRec = null;
+        fbEl.textContent = '⚠️ 麥克風打不開，可以按 ✔️ 繼續';
+        showSkip(stage);
+      }
+    }
+
+    function stopListening() {
+      if (activeRec) {
+        try { activeRec.abort(); } catch (e) {}
+        activeRec = null;
+      }
+    }
+
+
+    (function showMicTips() {
+      const tips = [];
+      if (!SR) tips.push('此瀏覽器不支援語音辨識，請改用 Chrome 或 Safari，或按 ✔️ 繼續。');
+      if (location.protocol === 'file:') tips.push('直接從電腦開啟檔案時，瀏覽器可能擋住麥克風；放到 https 網站上即可正常使用。');
+      $('micSupportTip').textContent = tips.join(' ');
+      if (!SR) showSkip(2);
+    })();
+
+    /* ---------- 從小朋友說的話裡，依序找出方向 ----------
+       例如 "go upstairs and turn left" → ['up', 'left']
+       也接受常見的聽錯，例如 right 被聽成 write、left 被聽成 lift */
+    const DIR_WORDS = [
+      ['up', /\bup\s*stairs?\b|\bupstairs?\b|\bup\s*stair\b/g],
+      ['down', /\bdown\s*stairs?\b|\bdownstairs?\b/g],
+      ['straight', /\bstraight\b|\bstrait\b|\bstraights\b|\bstreet\b|\bstrike\b/g],
+      ['left', /\bleft\b|\blift\b|\bloft\b|\blaughed\b/g],
+      ['right', /\bright\b|\bwrite\b|\brite\b|\bwright\b|\bride\b/g]
+    ];
+
+    function findDirections(t) {
+      const hits = [];
+      DIR_WORDS.forEach(([dir, re]) => {
+        re.lastIndex = 0;
+        let m;
+        while ((m = re.exec(t))) hits.push({ dir, at: m.index });
+      });
+      hits.sort((a, b) => a.at - b.at);
+      const seq = [];
+      hits.forEach(h => { if (seq[seq.length - 1] !== h.dir) seq.push(h.dir); });
+      return seq;
+    }
+
+    // 回傳 'ok'、'partial'（只說對前半段）、'wrong'（方向說錯）、'unclear'（聽不出方向）
+    function judgeDirections(texts, route) {
+      let best = 'unclear';
+      for (const t of texts) {
+        const seq = findDirections(t);
+        if (!seq.length) continue;
+        if (seq.length === route.length && seq.every((d, i) => d === route[i])) return 'ok';
+        if (seq.length < route.length && seq.every((d, i) => d === route[i])) { best = 'partial'; continue; }
+        if (best === 'unclear') best = 'wrong';
+      }
+      return best;
+    }
+
+    /* =========================================================
+       第 2 關：說
+       旅客拿車票問路，地圖上亮出路線，小朋友開口說出怎麼走
+       前 3 題一個指令，後 3 題兩個指令
+       ========================================================= */
+    const SP = { queue: [], idx: 0, platform: null, busy: true };
+
+    function startSpeak() {
+      SP.queue = shuffle([1, 2, 3]).concat(shuffle([4, 5, 6, 7]).slice(0, 3));
+      SP.idx = 0;
+      missCount[2] = 0;
+      if (SR) $('skip-2').classList.add('hidden');
+      $('nextBtn2').classList.add('hidden');
+      drawMap('mapSvg2');
+      placeAt($('deskStaff2'), [204, 226]);
+      speakRound(true);
+    }
+
+    function drawRoute(n) {
+      const svg = $('mapSvg2');
+      svg.querySelectorAll('.route-line, .route-end').forEach(el => el.remove());
+      if (!n) return;
+      const pts = routePoints(n);
+      const d = pts.map((pt, i) => (i ? 'L' : 'M') + pt[0] + ' ' + pt[1]).join(' ');
+      const end = pts[pts.length - 1];
+      svg.insertAdjacentHTML('beforeend',
+        `<path class="route-line" d="${d}"/><circle class="route-end" cx="${end[0]}" cy="${end[1] - 24}" r="8"/>`);
+    }
+
+    // 說話框裡用路標圖示提示要說哪幾步（不寫出英文，讓小朋友自己說）
+    function showHintIcons(n) {
+      $('sayFrame2').innerHTML = '🗣️ <span class="hint-icons">' +
+        ROUTES[n].map(id => getDir(id).icon).join(' ➜ ') + '</span>';
+    }
+
+    function speakRound(withIntro) {
+      renderProgress('progress-2', ROUNDS, SP.idx);
+      if (SP.idx >= ROUNDS) {
+        SP.platform = null;
+        drawRoute(null);
+        $('micBtn2').classList.remove('nudge');
+        $('feedback-2').textContent = '🏆 ⭐ × 6';
+        stageClear(2);
+        return;
+      }
+      SP.busy = true;
+      SP.platform = SP.queue[SP.idx];
+      const who = CUSTOMERS[SP.idx % CUSTOMERS.length];
+      const big = $('travelerBig2');
+      big.src = IMG[who];
+      big.classList.remove('walkin');
+      void big.offsetWidth;
+      big.classList.add('walkin');
+      $('tokenImg2').src = IMG[who];
+      const token = $('token2');
+      token.style.transition = 'none';
+      token.classList.remove('happy', 'no');
+      token.style.opacity = '1';
+      placeAt(token, P.start);
+      void token.offsetWidth;
+      token.style.transition = '';
+      $('train2').style.opacity = '0';
+      $('ticketNo2').textContent = SP.platform;
+      const t = $('ticket2');
+      t.classList.remove('pop');
+      void t.offsetWidth;
+      t.classList.add('pop');
+      drawRoute(SP.platform);
+      showHintIcons(SP.platform);
+      $('micBtn2').classList.add('nudge');
+      $('feedback-2').textContent = ROUTES[SP.platform].length > 1 ? '🗺️ 兩個步驟喔！ ➜ 👄' : '🗺️ ➜ 👄';
+      setTimeout(() => {
+        SP.busy = false;
+        sfx.chime();
+        const q = [questionClip(SP.platform, 'ticket2')];
+        say(withIntro ? [intro(2), { pause: 400 }].concat(q) : q);
+      }, 700);
+    }
+
+    function replayQuestion2() {
+      if (currentStage === 2 && SP.platform) say([questionClip(SP.platform, 'ticket2')]);
+    }
+
+    function hintStage2() {
+      if (SP.busy || !SP.platform) return;
+      say([directionsClip(SP.platform, 0.9, 'deskStaff2')]);
+      $('feedback-2').textContent = '💡 ➜ 👄';
+    }
+
+    function startSpeechStage2() {
+      if (SP.busy || !SP.platform) return;
+      const route = ROUTES[SP.platform];
+      listenOnce(2, $('micBtn2'), $('feedback-2'), texts => {
+        const result = judgeDirections(texts, route);
+        if (result === 'ok') { passSpeak(); return; }
+        sfx.bad();
+        registerMiss(2);
+        const token = $('token2');
+        token.classList.remove('no');
+        void token.offsetWidth;
+        token.classList.add('no');
+        const msg = {
+          partial: `👍 第一步說對了！還要說下一步喔：… and …`,
+          wrong: `❌ 我聽到「${texts[0]}」，路線不是這樣喔！看看地圖上亮起來的路 🗺️`,
+          unclear: `🙂 聽不太清楚「${texts[0] || '…'}」，再說一次！ 💡`
+        };
+        $('feedback-2').textContent = msg[result];
+        $('micBtn2').classList.add('nudge');
+      });
+    }
+
+    function simPassStage2() {
+      if (SP.busy || !SP.platform) return;
+      passSpeak();
+    }
+
+    // 說對了：念出正確的句子，旅客照著路線走到月台
+    function passSpeak() {
+      const n = SP.platform;
+      SP.busy = true;
+      missCount[2] = 0;
+      sfx.good();
+      $('micBtn2').classList.remove('nudge');
+      $('sayFrame2').textContent = '🗣️ ' + sentenceText(n);
+      $('feedback-2').textContent = '🎉 ' + sentenceText(n);
+      say([directionsClip(n, 1, 'deskStaff2')]);
+      const pts = routePoints(n).slice(1);
+      walk($('token2'), pts, () => {
+        drawRoute(null);
+        trainArrives($('train2'), n);
+        addStars(1);
+        $('token2').classList.add('happy');
+        SP.idx++;
+        renderProgress('progress-2', ROUNDS, SP.idx);
+        $('feedback-2').textContent = `🎉 Platform ${n}！⭐+1`;
+        say([{ pause: 300 }, en('s_thanks', 'Thank you!', 1, ['ticket2'])]);
+        setTimeout(() => {
+          if (currentStage !== 2) return;
+          $('token2').style.opacity = '0';
+          setTimeout(() => speakRound(false), 400);
+        }, 2300);
+      });
+    }
+
+    function trainArrives(train, n) {
+      const [x, y] = P[n];
+      train.style.transition = 'none';
+      train.style.top = (y / 340 * 100) + '%';
+      train.style.left = '-10%';
+      train.style.opacity = '1';
+      void train.offsetWidth;
+      train.style.transition = '';
+      train.style.left = ((x - 22) / 360 * 100) + '%';
+      sfx.train();
+    }
+
+    /* =========================================================
        啟動
        ========================================================= */
     document.querySelectorAll('img[data-char]').forEach(img => { img.src = IMG[img.dataset.char]; });
-    document.querySelectorAll('.icon-btn').forEach(b => b.insertAdjacentHTML('afterbegin', ICONS.ear));
+    document.querySelectorAll('.icon-btn').forEach(b => b.insertAdjacentHTML('afterbegin', b.classList.contains('mouth') ? ICONS.mouth : ICONS.ear));
+    document.querySelectorAll('.inline-mouth').forEach(el => { el.innerHTML = ICONS.mouth; el.style.cssText = 'display:inline-block;width:1.6em;height:1.6em;vertical-align:middle'; });
     document.querySelectorAll('.next-arrow').forEach(b => { b.innerHTML = ICONS.arrow; });
     drawMap('mapSvg1');
     placeAt($('deskStaff1'), [204, 226]);

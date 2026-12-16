@@ -20,7 +20,7 @@
 ### 🚉 快樂火車站（`station/`）— 製作中
 幫迷路的旅客指路：turn left、turn right、go straight、go upstairs、go downstairs；目的地是月台 1～7
 1. 👂 聽：點路標聽五個用語，再聽站務員指路，按方向按鈕帶旅客走到月台 ✅
-2. 👄 說：製作中
+2. 👄 說：看地圖上亮起來的路線，開口說出怎麼走（例如 Go upstairs and turn left.） ✅
 3. 📖 讀：製作中
 4. ✏️ 寫：製作中
 
