@@ -35,7 +35,7 @@ GAMES = {
     'hotel': {
         'images': ['penguin', 'frog', 'chick', 'koala', 'pig'] + KIDS
                   + ['hotel/lobby'] + ['hotel/act_' + a for a in ['skiing', 'hiking', 'fishing', 'snorkeling']],
-        'audio': [('hotel', None), ('cafe', ['zh_retry', 'zh_clear'])],
+        'audio': [('hotel', None), ('cafe', ['zh_retry', 'zh_clear', 'yes_please'])],
     },
     'shop': {
         'images': KIDS + ['kids/pink', 'kids/mint', 'kids/strawberry', 'kids/caramel', 'kids/blueberry', 'kids/matcha'] + BAGS,

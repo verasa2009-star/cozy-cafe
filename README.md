@@ -47,5 +47,5 @@ python3 src/build.py
 - 商店：衣服 30／40／50 🪙、包包 20／25／30 🪙。買了之後再選「換上」或「背上」，小店長才會換裝、背包包。
 - 錢存在這台裝置的瀏覽器裡（localStorage `happyTown.v1`）。
 - 火車站第 4 關（寫）：看路線，用字母卡拼出紙條上缺的字，拼對得到車站紀念章，集滿 6 個完成。
-- 快樂大飯店（大廳服務員）：skiing、hiking、fishing、snorkeling。第 1 關（聽）已完成，第 2～4 關製作中。
+- 快樂大飯店（大廳服務員）：skiing、hiking、fishing、snorkeling。第 1 關（聽）、第 2 關（說：看客人的想像泡泡，問 Do you want to go …?）已完成，第 3～4 關製作中。
 - 共用程式：`src/wallet.js`（build 時注入各遊戲）。

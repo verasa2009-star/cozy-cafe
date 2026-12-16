@@ -437,6 +437,17 @@
       background: #FFF; border: 3px solid var(--sky); border-radius: 14px; padding: 2px 8px; font-size: 1.1rem; white-space: nowrap; cursor: pointer;
     }
     .say-bub.talking { animation: wiggle 0.6s ease-in-out infinite; }
+    /* 客人頭上的想像泡泡（第 2 關） */
+    .think {
+      position: absolute; left: 50%; bottom: 48%; transform: translateX(-122%); width: 118%; aspect-ratio: 1;
+      background: #FFF; border: 3px solid #B9C7E8; border-radius: 50%; padding: 12%;
+      display: flex; align-items: center; justify-content: center; box-shadow: 0 3px 0 rgba(0,0,0,0.12);
+      animation: thinkBob 2s ease-in-out infinite;
+    }
+    .think img { max-width: 100%; max-height: 100%; }
+    .think::after { content: ''; position: absolute; right: -10%; bottom: 2%; width: 14%; aspect-ratio: 1; border-radius: 50%; background: #FFF; border: 3px solid #B9C7E8; }
+    @keyframes thinkBob { 50% { transform: translateX(-122%) translateY(-4px); } }
+    .say-frame .act-mini { height: 1.9em; vertical-align: middle; }
     .tap-hint { font-size: 0.85rem; font-weight: 800; color: var(--text-muted); }
 
     .sound-gate {
@@ -534,7 +545,35 @@
     </section>
 
     <!-- ========== 第 2～4 關：製作中 ========== -->
-    <section class="card soon hidden" id="stage-2"><img data-char="penguin" alt=""><div class="big">👄 🚧</div><p>「說」的關卡正在製作中<br>敬請期待！</p></section>
+    <!-- ========== 第 2 關：說（看客人頭上的泡泡，開口問 Do you want to go …?） ========== -->
+    <section class="card hidden" id="stage-2">
+      <div class="guide">
+        <img data-char="penguin" class="guide-img" alt="大廳服務員" onclick="replayIntro()">
+        <div class="bubble" onclick="replayIntro()">
+          💭 看客人想玩什麼<br>按 <span class="inline-mouth"></span> 用英文問問看！
+          <span class="replay">🔊</span>
+        </div>
+      </div>
+      <div class="progress-dots" id="progress-2"></div>
+      <div class="lobby" id="lobby2">
+        <div id="doors2"></div>
+        <div class="clerk"><img data-char="penguin" alt="服務員"></div>
+        <div class="desk-front" id="deskFront2"></div>
+        <div class="guest" id="guest2">
+          <div class="think hidden" id="think2"><img id="thinkImg2" alt="客人想玩的"></div>
+          <img id="guestImg2" alt="客人">
+        </div>
+      </div>
+      <div class="say-frame" id="sayFrame2"></div>
+      <div class="action-row">
+        <button class="icon-btn mouth" id="micBtn2" onclick="startSpeechStage2()" aria-label="開口問客人"></button>
+        <button class="icon-btn" id="hintBtn2" onclick="hintStage2()" aria-label="提示：聽一次"><span class="badge">💡</span></button>
+        <button class="skip-btn hidden" id="skip-2" onclick="simPassStage2()" aria-label="說完了">✔️</button>
+      </div>
+      <div class="feedback-box" id="feedback-2">💭 ➜ 👄</div>
+      <div class="browser-tip" id="micSupportTip"></div>
+      <button class="next-arrow hidden" id="nextBtn2" onclick="goStage(3)" aria-label="下一關"></button>
+    </section>
     <section class="card soon hidden" id="stage-3"><img data-char="penguin" alt=""><div class="big">📖 🚧</div><p>「讀」的關卡正在製作中<br>敬請期待！</p></section>
     <section class="card soon hidden" id="stage-4"><img data-char="penguin" alt=""><div class="big">🏹 🚧</div><p>「寫」的關卡正在製作中<br>敬請期待！</p></section>
   </main>
@@ -612,7 +651,8 @@
 
     const INTRO = {
       '1a': { k: 'zh_h_intro1a', t: '歡迎來到快樂大飯店！今天你是大廳服務員。先點點看牆上的四張活動海報，聽聽英文怎麼說吧！' },
-      '1b': { k: 'zh_h_intro1b', t: '客人來了！仔細聽客人想去玩什麼，再點對的那扇門，帶客人去玩喔！' }
+      '1b': { k: 'zh_h_intro1b', t: '客人來了！仔細聽客人想去玩什麼，再點對的那扇門，帶客人去玩喔！' },
+      2: { k: 'zh_h_intro2', t: '第二關，換你開口說！看看客人頭上的泡泡，按嘴巴按鈕，用英文問客人想不想去玩！' }
     };
 
     const $ = id => document.getElementById(id);
@@ -782,7 +822,6 @@
     const intro = key => zh(INTRO[key].k, INTRO[key].t);
     const wordClip = (a, talk) => en('h_w_' + a.id, a.en + '.', 1, talk);
     const requestClip = (a, rate) => en('h_q_' + a.id, `I want to go ${a.id}!`, rate || 1, ['sayBub1']);
-    function stopListening() {}
 
     /* =========================================================
        關卡切換（每一關都可以直接點進去玩）
@@ -809,6 +848,7 @@
       for (let i = 0; i <= 4; i++) $('stage-' + i).classList.toggle('hidden', i !== n);
       refreshPills();
       if (n === 1) startPosters();
+      if (n === 2) startAsk();
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
@@ -911,12 +951,15 @@
     }
 
     function setupLobby() {
-      $('lobby1').style.setProperty('--bg', `url(${IMG.lobby})`);
-      sliceBg($('deskFront1'), DESK.x, DESK.y, DESK.w, DESK.h);
+      ['1', '2'].forEach(n => {
+        $('lobby' + n).style.setProperty('--bg', `url(${IMG.lobby})`);
+        sliceBg($('deskFront' + n), DESK.x, DESK.y, DESK.w, DESK.h);
+      });
     }
 
-    function buildDoors() {
-      const box = $('doors1');
+    // n：第幾關的大廳；onTap：點門要做什麼（第 2 關的門不能點）
+    function buildDoors(n = '1', onTap = tapDoor) {
+      const box = $('doors' + n);
       box.innerHTML = '';
       shuffle(ACTS).forEach((a, i) => {
         const slot = DOOR_SLOTS[i];
@@ -933,14 +976,15 @@
         // 門板只看自己那一塊，所以 left/top 要歸零
         Object.assign(d.querySelector('.leaf').style, { left: 0, top: 0, width: '100%', height: '100%' });
         d.sign = sign;
-        d.onclick = sign.onclick = () => tapDoor(a, d);
+        if (onTap) d.onclick = sign.onclick = () => onTap(a, d);
+        else d.style.cursor = sign.style.cursor = 'default';
         box.appendChild(sign);
         box.appendChild(d);
       });
     }
 
-    function placeGuest(pt, instant) {
-      const g = $('guest1');
+    function placeGuest(pt, instant, n = '1') {
+      const g = $('guest' + n);
       if (instant) g.style.transition = 'none';
       g.style.left = pt[0] + '%';
       g.style.top = pt[1] + '%';
@@ -1047,6 +1091,293 @@
       }, 2400);
     }
 
+
+    /* =========================================================
+       語音辨識（和火車站、咖啡廳同一套）
+       ========================================================= */
+    const missCount = { 2: 0 };
+    const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+    let activeRec = null;
+
+    const MIC_ERRORS = {
+      'not-allowed': '🔒🎤 麥克風被擋住了，可以按 ✔️ 繼續',
+      'service-not-allowed': '🔒🎤 這個瀏覽器不能用語音辨識，可以按 ✔️ 繼續',
+      'no-speech': '🤫 沒聽到聲音，再大聲說一次！',
+      'audio-capture': '🎧 找不到麥克風，可以按 ✔️ 繼續',
+      'network': '📶 網路不穩，再試一次',
+      'language-not-supported': '⚠️ 不支援英文辨識，可以按 ✔️ 繼續'
+    };
+
+    function normalize(s) {
+      return (s || '').toLowerCase().replace(/[^a-z\s]/g, ' ').replace(/\s+/g, ' ').trim();
+    }
+
+    function levenshtein(a, b) {
+      const dp = Array.from({ length: a.length + 1 }, (_, i) => [i]);
+      for (let j = 1; j <= b.length; j++) dp[0][j] = j;
+      for (let i = 1; i <= a.length; i++) {
+        for (let j = 1; j <= b.length; j++) {
+          dp[i][j] = Math.min(dp[i - 1][j] + 1, dp[i][j - 1] + 1, dp[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+        }
+      }
+      return dp[a.length][b.length];
+    }
+
+    function similarity(a, b) {
+      a = a.replace(/ /g, '');
+      b = b.replace(/ /g, '');
+      if (!a || !b) return 0;
+      return 1 - levenshtein(a, b) / Math.max(a.length, b.length);
+    }
+
+    function showSkip(stage) {
+      const btn = $('skip-' + stage);
+      if (btn) btn.classList.remove('hidden');
+    }
+
+    function registerMiss(stage) {
+      missCount[stage] = (missCount[stage] || 0) + 1;
+      if (missCount[stage] >= 2) showSkip(stage);
+    }
+
+    function listenOnce(stage, btn, fbEl, onTexts) {
+      if (!SR) {
+        fbEl.textContent = '😢 這個瀏覽器不能聽你說話，可以按 ✔️ 繼續';
+        showSkip(stage);
+        return;
+      }
+      if (activeRec) {
+        try { activeRec.abort(); } catch (e) {}
+        activeRec = null;
+      }
+      stopVoice();
+
+      const rec = new SR();
+      activeRec = rec;
+      rec.lang = 'en-US';
+      rec.interimResults = false;
+      rec.continuous = false;
+      rec.maxAlternatives = 5;
+
+      let gotResult = false;
+      let hadError = false;
+      btn.classList.remove('nudge');
+      btn.classList.add('listening');
+
+      const timer = setTimeout(() => { try { rec.stop(); } catch (e) {} }, 7000);
+
+      rec.onresult = (e) => {
+        gotResult = true;
+        const texts = [];
+        for (const result of e.results) {
+          for (const alt of result) texts.push(normalize(alt.transcript));
+        }
+        onTexts(texts.filter(Boolean));
+      };
+
+      rec.onerror = (e) => {
+        if (e.error === 'aborted') return;
+        hadError = true;
+        fbEl.textContent = MIC_ERRORS[e.error] || `⚠️ 麥克風問題（${e.error}），可以按 ✔️ 繼續`;
+        if (e.error === 'no-speech' || e.error === 'network') registerMiss(stage);
+        else showSkip(stage);
+      };
+
+      rec.onend = () => {
+        clearTimeout(timer);
+        btn.classList.remove('listening');
+        if (activeRec === rec) activeRec = null;
+        if (!gotResult && !hadError) {
+          fbEl.textContent = '🤫 沒聽到聲音，再大聲說一次！';
+          registerMiss(stage);
+        }
+      };
+
+      try {
+        rec.start();
+        fbEl.textContent = '👂 我在聽…';
+      } catch (err) {
+        clearTimeout(timer);
+        btn.classList.remove('listening');
+        activeRec = null;
+        fbEl.textContent = '⚠️ 麥克風打不開，可以按 ✔️ 繼續';
+        showSkip(stage);
+      }
+    }
+
+    function stopListening() {
+      if (activeRec) {
+        try { activeRec.abort(); } catch (e) {}
+        activeRec = null;
+      }
+    }
+
+
+    (function showMicTips() {
+      const tips = [];
+      if (!SR) tips.push('此瀏覽器不支援語音辨識，請改用 Chrome 或 Safari，或按 ✔️ 繼續。');
+      if (location.protocol === 'file:') tips.push('直接從電腦開啟檔案時，瀏覽器可能擋住麥克風；放到 https 網站上即可正常使用。');
+      $('micSupportTip').textContent = tips.join(' ');
+      if (!SR) showSkip(2);
+    })();
+
+    /* =========================================================
+       第 2 關：說
+       客人走到櫃台，頭上的泡泡畫著他想玩的活動（只有圖）。
+       小朋友按嘴巴，用英文問：Do you want to go skiing?
+       問對了：客人說 Yes, please! 開門進去玩；問錯活動：客人搖頭 Hmm, no, no.
+       ========================================================= */
+    const askClip = (a, rate) => en('h_ask_' + a.id, `Do you want to go ${a.id}?`, rate || 1, ['sayFrame2']);
+    const AK = { queue: [], idx: 0, act: null, busy: true, who: null };
+
+    // 小朋友說的活動名稱（也接受語音辨識常見的聽錯）
+    const ACT_WORDS = {
+      skiing: /\bski\w*|\bsky ?ing\b|\bskin\b|\bskating\b|\bskiers?\b/,
+      hiking: /\bhik\w*|\bhigh ?king\b|\bhyking\b|\bbiking\b|\bliking\b/,
+      fishing: /\bfish\w*|\bfission\b|\bfisching\b|\bfeeshing\b/,
+      snorkeling: /\bsnork\w*|\bsnore\w*|\bnorkel\w*|\bsnorkle\w*/
+    };
+    const ASK_WORDS = /\bwant\b|\bwanna\b|\bwants\b|\bdo you\b|\bwould you\b|\blike to\b/;
+
+    // 回傳 'ok'、'short'（活動對了但沒說整句）、'wrong'（說成別的活動）、'unclear'
+    function judgeAsk(texts, act) {
+      let best = 'unclear';
+      for (const t of texts) {
+        const said = ACTS.filter(a => ACT_WORDS[a.id].test(t)).map(a => a.id);
+        if (said.includes(act.id)) {
+          if (ASK_WORDS.test(t) || /\bgo\b/.test(t) && t.split(' ').length >= 3) return 'ok';
+          best = 'short';
+        } else if (said.length && best === 'unclear') best = 'wrong';
+      }
+      return best;
+    }
+
+    function startAsk() {
+      AK.queue = shuffle(ACTS).concat(shuffle(ACTS).slice(0, 2));
+      AK.idx = 0;
+      missCount[2] = 0;
+      if (SR) $('skip-2').classList.add('hidden');
+      $('nextBtn2').classList.add('hidden');
+      buildDoors('2', null);
+      askRound(true);
+    }
+
+    function showAskFrame(a, done) {
+      $('sayFrame2').innerHTML = done
+        ? `🗣️ Do you want to go ${a.id}?`
+        : `🗣️ Do you want to go <img class="act-mini" src="${IMG['act_' + a.id]}" alt=""> ?`;
+    }
+
+    function askRound(withIntro) {
+      renderProgress('progress-2', ROUNDS, AK.idx);
+      document.querySelectorAll('#doors2 .door-hit, #doors2 .act-sign').forEach(d => d.classList.remove('open', 'ok', 'bad'));
+      if (AK.idx >= ROUNDS) {
+        AK.act = null;
+        $('guest2').style.opacity = '0';
+        $('micBtn2').classList.remove('nudge');
+        $('sayFrame2').textContent = '🗣️ Do you want to go …?';
+        $('feedback-2').textContent = '🏆 ⭐ × 6';
+        stageClear(2);
+        return;
+      }
+      AK.busy = true;
+      AK.act = AK.queue[AK.idx];
+      AK.who = CUSTOMERS[(AK.idx + 1) % CUSTOMERS.length];
+      const g = $('guest2');
+      $('guestImg2').src = IMG[AK.who];
+      $('thinkImg2').src = IMG['act_' + AK.act.id];
+      $('think2').classList.add('hidden');
+      g.classList.remove('no');
+      g.style.width = '';
+      g.style.opacity = '1';
+      showAskFrame(AK.act, false);
+      $('feedback-2').textContent = '💭 ➜ 👄';
+      placeGuest(ENTER, true, '2');
+      g.classList.add('hop');
+      setTimeout(() => placeGuest(AT_DESK, false, '2'), 50);
+      setTimeout(() => {
+        g.classList.remove('hop');
+        $('think2').classList.remove('hidden');
+        sfx.chime();
+        $('micBtn2').classList.add('nudge');
+        AK.busy = false;
+        if (withIntro) say([intro(2)]);
+      }, 1000);
+    }
+
+    function hintStage2() {
+      if (AK.busy || !AK.act) return;
+      say([askClip(AK.act, 0.9)]);
+      $('feedback-2').textContent = '💡 跟著說一次 ➜ 👄';
+    }
+
+    function guestShakes() {
+      const g = $('guest2');
+      g.classList.remove('no');
+      void g.offsetWidth;
+      g.classList.add('no');
+    }
+
+    function startSpeechStage2() {
+      if (AK.busy || !AK.act) return;
+      const act = AK.act;
+      listenOnce(2, $('micBtn2'), $('feedback-2'), texts => {
+        if (AK.act !== act) return;
+        const result = judgeAsk(texts, act);
+        if (result === 'ok') { passAsk(); return; }
+        sfx.bad();
+        registerMiss(2);
+        if (result === 'wrong') {
+          guestShakes();
+          say([en('h_no', 'Hmm, no, no.', 1, ['think2'])]);
+        }
+        const msg = {
+          short: `👍 ${act.en} 說對了！要問一整句喔：Do you want to go …?`,
+          wrong: `🙅 我聽到「${texts[0]}」，客人想玩的不是這個喔！看看泡泡 💭`,
+          unclear: `🙂 聽不太清楚「${texts[0] || '…'}」，再說一次！ 💡`
+        };
+        $('feedback-2').textContent = msg[result];
+        $('micBtn2').classList.add('nudge');
+      });
+    }
+
+    function simPassStage2() {
+      if (AK.busy || !AK.act) return;
+      passAsk();
+    }
+
+    // 問對了：念出正確的問句，客人說 Yes, please!，門打開，客人走進去玩
+    function passAsk() {
+      const a = AK.act;
+      AK.busy = true;
+      missCount[2] = 0;
+      sfx.good();
+      $('micBtn2').classList.remove('nudge');
+      showAskFrame(a, true);
+      $('feedback-2').textContent = `🎉 Do you want to go ${a.id}?`;
+      addStars(1);
+      AK.idx++;
+      renderProgress('progress-2', ROUNDS, AK.idx);
+      const d = document.querySelector(`#doors2 .door-hit[data-id="${a.id}"]`);
+      say([askClip(a), { pause: 250 }, en('yes_please', 'Yes, please! Thank you!', 1, ['think2'])]).then(() => {
+        if (currentStage !== 2 || AK.act !== a) return;
+        d.classList.add('ok', 'open');
+        d.sign.classList.add('ok');
+        $('think2').classList.add('hidden');
+        $('feedback-2').textContent = `🎉 ${a.emoji} ${a.en}！⭐+1`;
+        const g = $('guest2');
+        const lob = $('lobby2').getBoundingClientRect();
+        const r = d.getBoundingClientRect();
+        setTimeout(() => {
+          g.classList.add('hop');
+          placeGuest([(r.left + r.width / 2 - lob.left) / lob.width * 100, (r.bottom - lob.top) / lob.height * 100], false, '2');
+          g.style.width = '9%';
+        }, 400);
+        setTimeout(() => { g.classList.remove('hop'); g.style.opacity = '0'; }, 1400);
+        setTimeout(() => { if (currentStage === 2 && AK.act === a) askRound(false); }, 2200);
+      });
+    }
+
     /* =========================================================
        啟動
        ========================================================= */
@@ -1061,6 +1392,7 @@
     Wallet.ensureProfile({ girl: IMG.girl, boy: IMG.boy }, () => location.reload());
     document.querySelectorAll('.icon-btn').forEach(b => b.insertAdjacentHTML('afterbegin', b.classList.contains('mouth') ? ICONS.mouth : ICONS.ear));
     document.querySelectorAll('.next-arrow').forEach(b => { b.innerHTML = ICONS.arrow; });
+    document.querySelectorAll('.inline-mouth').forEach(el => { el.innerHTML = ICONS.mouth; el.style.cssText = 'display:inline-block;width:1.6em;height:1.6em;vertical-align:middle'; });
     refreshPills();
   </script>
   <button class="sound-gate hidden" id="soundGate" onclick="openSound()">🔊 點我開聲音</button>
