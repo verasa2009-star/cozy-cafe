@@ -1,8 +1,9 @@
-# 用法: python3 split.py 原始檔.mp3 名稱1 名稱2 ...
-# 依照句子之間的停頓把一個語音檔切成多段，輸出到 clips/（單聲道 64kbps，檔案比較小）
+# 用法: python3 split.py 輸出資料夾 原始檔.mp3 名稱1 名稱2 ...
+# 依照句子之間的停頓把一個語音檔切成多段，輸出到指定資料夾（單聲道 64kbps，檔案比較小）
+# 例如: python3 split.py restaurant raw/xxx.mp3 r_w_steak r_w_pasta
 import re, subprocess, sys, pathlib
-src, names = sys.argv[1], sys.argv[2:]
-out = pathlib.Path(__file__).parent / 'clips'
+out = pathlib.Path(__file__).parent / sys.argv[1]
+src, names = sys.argv[2], sys.argv[3:]
 log = subprocess.run(['ffmpeg', '-hide_banner', '-i', src, '-af', 'silencedetect=noise=-40dB:d=0.6', '-f', 'null', '-'],
                      capture_output=True, text=True).stderr
 starts = [float(x) for x in re.findall(r'silence_start: ([\d.]+)', log)]

@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>英語小店長</title>
+  <style>
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: 'Segoe UI', 'PingFang TC', 'Microsoft JhengHei', sans-serif;
+      background:
+        radial-gradient(circle at 12% 18%, rgba(255, 209, 102, 0.3) 0 70px, transparent 71px),
+        radial-gradient(circle at 88% 80%, rgba(242, 132, 130, 0.2) 0 90px, transparent 91px),
+        linear-gradient(180deg, #FDE8D0 0%, #FFF8EE 100%);
+      color: #4A3525;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 24px 16px;
+    }
+    h1 { margin: 6px 0 2px; font-size: 1.8rem; color: #6D4C3D; }
+    .sub { margin: 0 0 18px; color: #8C7362; font-weight: 700; }
+    .mascot { width: 110px; height: auto; animation: bob 2.6s ease-in-out infinite; }
+    @keyframes bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
+    .games { width: 100%; max-width: 520px; display: flex; flex-direction: column; gap: 16px; }
+    .game {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 16px;
+      border-radius: 24px;
+      background: #FFF;
+      text-decoration: none;
+      color: inherit;
+      box-shadow: 0 6px 0 rgba(109, 76, 61, 0.15), 0 8px 20px rgba(109, 76, 61, 0.1);
+      border: 4px solid;
+      transition: transform 0.12s;
+    }
+    .game:active { transform: translateY(3px); }
+    .game.cafe { border-color: #F48C42; }
+    .game.restaurant { border-color: #E63946; }
+    .game .icon { font-size: 3rem; line-height: 1; }
+    .game .name { font-size: 1.35rem; font-weight: 900; }
+    .game .desc { font-size: 0.9rem; color: #8C7362; font-weight: 700; margin-top: 2px; }
+    .game .go { margin-left: auto; font-size: 1.8rem; }
+    .new { display: inline-block; background: #E63946; color: #FFF; font-size: 0.7rem; padding: 2px 8px; border-radius: 99px; vertical-align: middle; margin-left: 4px; }
+    footer { margin-top: auto; padding-top: 24px; font-size: 0.7rem; color: #B09A8A; }
+    .inapp-banner {
+      width: 100%; max-width: 520px; margin-bottom: 14px; padding: 12px 14px;
+      background: #FFF3CD; border: 3px solid #FFD166; border-radius: 18px;
+      font-size: 0.95rem; font-weight: 800; line-height: 1.5; color: #6D4C3D; text-align: center;
+    }
+    .inapp-banner a { display: inline-block; margin-top: 8px; padding: 8px 18px; border-radius: 99px; background: #52B788; color: #FFF; text-decoration: none; }
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <div class="inapp-banner hidden" id="inappBanner"></div>
+
+  <img class="mascot" src="images/penguin.webp" alt="企鵝店長">
+  <h1>英語小店長</h1>
+  <p class="sub">選一間店，開始學英文吧！</p>
+
+  <div class="games">
+    <a class="game cafe" href="cafe/">
+      <span class="icon">☕</span>
+      <span>
+        <div class="name">Cozy Café</div>
+        <div class="desc">咖啡廳：珍奶、牛奶、咖啡、可樂</div>
+      </span>
+      <span class="go">▶️</span>
+    </a>
+    <a class="game restaurant" href="restaurant/">
+      <span class="icon">🍝</span>
+      <span>
+        <div class="name">快樂小餐廳 <span class="new">NEW</span></div>
+        <div class="desc">餐廳：牛排、義大利麵、披薩、沙拉</div>
+      </span>
+      <span class="go">▶️</span>
+    </a>
+  </div>
+
+  <footer>配音：ElevenLabs</footer>
+
+  <script>
+    // 在 LINE 裡打開時，改用手機的瀏覽器（LINE 內建的瀏覽器不能使用麥克風）
+    (function openInRealBrowser() {
+      const ua = navigator.userAgent || '';
+      const inLine = /\bLine\/\d/i.test(ua);
+      const inOtherApp = /FBAN|FBAV|FB_IAB|Instagram|MicroMessenger|WeChat/i.test(ua);
+      if (!inLine && !inOtherApp) return;
+      const url = new URL(location.href);
+      if (inLine && url.searchParams.get('openExternalBrowser') !== '1') {
+        url.searchParams.set('openExternalBrowser', '1');
+        location.replace(url.toString());
+        return;
+      }
+      const isIOS = /iPhone|iPad|iPod/i.test(ua);
+      const how = inLine
+        ? (isIOS ? '請按右下角「⋯」或分享按鈕，選「用 Safari 開啟」' : '請按右上角「⋮」，選「用預設瀏覽器開啟」')
+        : (isIOS ? '請按右上角「⋯」，選「用 Safari 開啟」' : '請按右上角「⋮」，選「用 Chrome 開啟」');
+      url.searchParams.set('openExternalBrowser', '1');
+      const banner = document.getElementById('inappBanner');
+      banner.innerHTML = `🎤 在 App 裡打開時，麥克風不能用喔！<br>${how}<br>` +
+        (inLine ? `<a href="${url.toString()}">用瀏覽器打開</a>` : '');
+      banner.classList.remove('hidden');
+    })();
+  </script>
+</body>
+</html>
