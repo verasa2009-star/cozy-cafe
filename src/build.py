@@ -3,6 +3,7 @@
 #   cafe/index.html       ← 咖啡廳遊戲（src/cafe/template.html）
 #   restaurant/index.html ← 餐廳遊戲（src/restaurant/template.html）
 #   station/index.html    ← 火車站遊戲（src/station/template.html）
+#   hotel/index.html      ← 飯店遊戲（src/hotel/template.html）
 #   shop/index.html       ← 商店（src/shop/template.html），用遊戲賺的金幣買衣服
 # 所有頁面共用 src/wallet.js（金幣錢包）。
 # 每個遊戲會把用到的角色圖片和配音直接包進檔案裡，所以單獨一個 html 檔也能玩。
@@ -30,6 +31,10 @@ GAMES = {
     'station': {
         'images': ['penguin', 'frog', 'chick', 'koala', 'pig'] + KIDS,
         'audio': [('station', None), ('cafe', ['zh_retry', 'zh_clear'])],
+    },
+    'hotel': {
+        'images': ['penguin', 'frog', 'chick', 'koala', 'pig'] + KIDS,
+        'audio': [('hotel', None), ('cafe', ['zh_retry', 'zh_clear'])],
     },
     'shop': {
         'images': KIDS + ['kids/pink', 'kids/mint', 'kids/strawberry', 'kids/caramel', 'kids/blueberry', 'kids/matcha'] + BAGS,

@@ -938,9 +938,9 @@
     const Wallet = (() => {
       const KEY = 'happyTown.v1';
       const PLACES = {
-        cafe: '☕ 咖啡廳', restaurant: '🍝 餐廳', station: '🚉 火車站', shop: '🛍️ 商店'
+        cafe: '☕ 咖啡廳', restaurant: '🍝 餐廳', station: '🚉 火車站', hotel: '🏨 飯店', shop: '🛍️ 商店'
       };
-      const here = (location.pathname.match(/\/(cafe|restaurant|station|shop)\//) || [])[1];
+      const here = (location.pathname.match(/\/(cafe|restaurant|station|hotel|shop)\//) || [])[1];
       let mem = null;
       function data() {
         if (mem) return mem;

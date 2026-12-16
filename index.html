@@ -51,6 +51,7 @@
     .game.cafe { border-color: #F48C42; }
     .game.restaurant { border-color: #E63946; }
     .game.station { border-color: #2B6CB0; }
+    .game.hotel { border-color: #C0392B; }
     .game.shop { border-color: #7B4FC9; background: linear-gradient(90deg, #FFF 60%, #F6EFFD); }
     .wallet {
       display: inline-flex; align-items: center; gap: 6px;
@@ -114,10 +115,18 @@
       </span>
       <span class="go">▶️</span>
     </a>
+    <a class="game hotel" href="hotel/">
+      <span class="icon">🏨</span>
+      <span>
+        <div class="name">快樂大飯店 <span class="new">NEW</span></div>
+        <div class="desc">飯店：滑雪、健行、釣魚、浮潛</div>
+      </span>
+      <span class="go">▶️</span>
+    </a>
     <a class="game shop" href="shop/">
       <span class="icon">🛍️</span>
       <span>
-        <div class="name">快樂小商店 <span class="new">NEW</span></div>
+        <div class="name">快樂小商店</div>
         <div class="desc">用打工賺的金幣買衣服、鞋子、包包</div>
       </span>
       <span class="go">▶️</span>
@@ -134,9 +143,9 @@
     const Wallet = (() => {
       const KEY = 'happyTown.v1';
       const PLACES = {
-        cafe: '☕ 咖啡廳', restaurant: '🍝 餐廳', station: '🚉 火車站', shop: '🛍️ 商店'
+        cafe: '☕ 咖啡廳', restaurant: '🍝 餐廳', station: '🚉 火車站', hotel: '🏨 飯店', shop: '🛍️ 商店'
       };
-      const here = (location.pathname.match(/\/(cafe|restaurant|station|shop)\//) || [])[1];
+      const here = (location.pathname.match(/\/(cafe|restaurant|station|hotel|shop)\//) || [])[1];
       let mem = null;
       function data() {
         if (mem) return mem;
