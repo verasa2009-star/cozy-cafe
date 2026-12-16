@@ -461,6 +461,8 @@
     .rc-tag { position: absolute; left: 10px; top: 10px; font-size: 1.4rem; }
     .tap-hint { font-size: 0.85rem; font-weight: 800; color: var(--text-muted); }
     /* 第 4 關：射箭拼字 */
+    .guide.compact .guide-img { width: 58px; height: auto; }
+    .guide.compact .bubble { font-size: 0.95rem; padding: 8px 12px; }
     .word-card { display: flex; align-items: center; gap: 10px; width: 100%; }
     .word-card .wc-pic {
       width: 72px; height: 72px; flex: none; border-radius: 16px; border: 3px solid #B9C7E8; background: #FFF;
@@ -479,7 +481,7 @@
     .slot.got { border-color: #52B788; background: #EAF8F0; animation: cardPop 0.4s cubic-bezier(0.2, 0.9, 0.3, 1.4); }
     @keyframes slotBlink { 50% { box-shadow: 0 0 0 5px rgba(244, 162, 89, 0.35); } }
     .arena {
-      width: 100%; aspect-ratio: 360 / 400; border-radius: 20px; display: block; touch-action: none;
+      width: 100%; aspect-ratio: 360 / 330; border-radius: 20px; display: block; touch-action: none;
       border: 4px solid #CFE3F7; background: #E9F5FF; cursor: grab;
     }
     .finish {
@@ -645,7 +647,7 @@
     </section>
     <!-- ========== 第 4 關：寫（拉弓射箭，射中對的字母拼出單字） ========== -->
     <section class="card hidden" id="stage-4">
-      <div class="guide">
+      <div class="guide compact">
         <img data-char="penguin" class="guide-img" alt="大廳服務員">
         <div class="bubble">
           🏹 往下拉弓，放開就射！<br>射中對的字母，拼出英文
@@ -1936,12 +1938,12 @@
       fishing: { word: 'FISHING', shoot: [0, 1, 2, 3] },
       snorkeling: { word: 'SNORKELING', shoot: [0, 1, 2, 3, 4] }
     };
-    const AW = 360, AH = 400;                 // 射箭場的邏輯大小
+    const AW = 360, AH = 330;                 // 射箭場的邏輯大小
     const TG = { w: 92, h: 92 * 428 / 360, cx: 0.459, cy: 0.412, r: 36 };
     const BOW = { w: 170, h: 170 * 103 / 420, ends: [0.101, 0.908], sy: 0.905 };
-    const NOCK = { x: 180, y: 352 };          // 弓弦中間（瞄準的轉軸）
+    const NOCK = { x: 180, y: 268 };          // 弓弦中間（瞄準的轉軸）
     const ARROW = { w: 12, h: 12 * 300 / 49 };
-    const MAX_PULL = 72;
+    const MAX_PULL = 56;
     const AR = {
       running: false, words: [], wi: 0, pos: 0, letters: [], targets: [], pull: null, angle: 0, len: 0,
       shot: null, busy: false, misses: 0, wrong: 0, shots: 0, t: 0, last: 0, cvs: null, ctx: null, scale: 1, sprites: null
@@ -1966,6 +1968,7 @@
       $('wordCard4').classList.remove('hidden');
       setupArena();
       archWord();
+      setTimeout(() => { if (currentStage === 4) $('wordCard4').scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 700);
       if (!AR.running) {
         AR.running = true;
         AR.last = performance.now();
@@ -2046,7 +2049,7 @@
       const sway = 16 * Math.sin(AR.t * 0.8);
       AR.targets.forEach((tg, i) => {
         tg.x = tg.base + sway + (tg.shake > 0 ? Math.sin(tg.shake * 60) * 5 : 0);
-        tg.y = 96 + 7 * Math.sin(AR.t * 1.6 + tg.phase);   // 靶心的位置
+        tg.y = 84 + 6 * Math.sin(AR.t * 1.6 + tg.phase);   // 靶心的位置
       });
     }
 
@@ -2216,11 +2219,11 @@
       ctx.setTransform(AR.scale, 0, 0, AR.scale, 0, 0);
       // 天空和草地
       const sky = ctx.createLinearGradient(0, 0, 0, AH);
-      sky.addColorStop(0, '#CFEAFF'); sky.addColorStop(0.58, '#F2FAFF'); sky.addColorStop(0.59, '#BFE6A8'); sky.addColorStop(1, '#9FD686');
+      sky.addColorStop(0, '#CFEAFF'); sky.addColorStop(0.6, '#F2FAFF'); sky.addColorStop(0.61, '#BFE6A8'); sky.addColorStop(1, '#9FD686');
       ctx.fillStyle = sky;
       ctx.fillRect(0, 0, AW, AH);
       ctx.fillStyle = 'rgba(255,255,255,0.8)';
-      [[60, 215, 1], [270, 190, 0.8]].forEach(([x, y, k]) => {
+      [[60, 172, 1], [270, 160, 0.8]].forEach(([x, y, k]) => {
         x = (x + AR.t * 6 * k) % (AW + 80) - 40;
         ctx.beginPath(); ctx.arc(x, y, 16 * k, 0, 7); ctx.arc(x + 18 * k, y - 6 * k, 20 * k, 0, 7); ctx.arc(x + 38 * k, y, 15 * k, 0, 7); ctx.fill();
       });
@@ -2257,7 +2260,7 @@
         ctx.setLineDash([6, 8]);
         ctx.lineWidth = 3;
         ctx.strokeStyle = 'rgba(244,162,89,0.85)';
-        ctx.beginPath(); ctx.moveTo(0, -ARROW.h); ctx.lineTo(0, -ARROW.h - 120 - len * 2.5); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(0, -ARROW.h); ctx.lineTo(0, -ARROW.h - 90 - len * 2.5); ctx.stroke();
         ctx.restore();
       }
       // 弓、弦、搭在弦上的箭
@@ -2278,7 +2281,7 @@
         ctx.globalAlpha = k < 0.8 ? 1 : (1 - k) * 5;
         ctx.font = '34px sans-serif';
         ctx.textAlign = 'center';
-        ctx.fillText('👆', NOCK.x + 40, NOCK.y - 20 + Math.min(k, 0.8) * 50);
+        ctx.fillText('👆', NOCK.x + 40, NOCK.y - 26 + Math.min(k, 0.8) * 40);
         ctx.globalAlpha = 1;
       }
     }
