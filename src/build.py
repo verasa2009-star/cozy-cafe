@@ -34,7 +34,8 @@ GAMES = {
     },
     'hotel': {
         'images': ['penguin', 'frog', 'chick', 'koala', 'pig'] + KIDS
-                  + ['hotel/lobby'] + ['hotel/act_' + a for a in ['skiing', 'hiking', 'fishing', 'snorkeling']],
+                  + ['hotel/lobby'] + ['hotel/act_' + a for a in ['skiing', 'hiking', 'fishing', 'snorkeling']]
+                  + ['hotel/bow_flat', 'hotel/arrow_up', 'hotel/target_clean'],
         'audio': [('hotel', None), ('cafe', ['zh_retry', 'zh_clear', 'yes_please'])],
     },
     'shop': {

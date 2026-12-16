@@ -460,6 +460,41 @@
     }
     .rc-tag { position: absolute; left: 10px; top: 10px; font-size: 1.4rem; }
     .tap-hint { font-size: 0.85rem; font-weight: 800; color: var(--text-muted); }
+    /* 第 4 關：射箭拼字 */
+    .word-card { display: flex; align-items: center; gap: 10px; width: 100%; }
+    .word-card .wc-pic {
+      width: 72px; height: 72px; flex: none; border-radius: 16px; border: 3px solid #B9C7E8; background: #FFF;
+      object-fit: cover; cursor: pointer; box-shadow: 0 3px 0 rgba(0,0,0,0.1);
+    }
+    .slots { flex: 1; min-width: 0; display: flex; gap: 4px; justify-content: center; }
+    .slots.long { gap: 2px; }
+    .slots.long .slot { font-size: 1rem; border-width: 2px; border-radius: 8px; }
+    .slot {
+      flex: 1 1 0; min-width: 0; max-width: 2.1em; height: 2.1em; border-radius: 10px; background: #FFF; border: 3px solid #D5DEEF;
+      display: flex; align-items: center; justify-content: center; font-size: 1.25rem; font-weight: 900; color: var(--navy);
+    }
+    .slot.given { background: #F1F4FA; color: #8FA3BC; }
+    .slot.now { border-color: #F4A259; background: #FFF4E6; animation: slotBlink 1s ease-in-out infinite; }
+    .slot.now.peek { color: rgba(244, 162, 89, 0.45); }
+    .slot.got { border-color: #52B788; background: #EAF8F0; animation: cardPop 0.4s cubic-bezier(0.2, 0.9, 0.3, 1.4); }
+    @keyframes slotBlink { 50% { box-shadow: 0 0 0 5px rgba(244, 162, 89, 0.35); } }
+    .arena {
+      width: 100%; aspect-ratio: 360 / 400; border-radius: 20px; display: block; touch-action: none;
+      border: 4px solid #CFE3F7; background: #E9F5FF; cursor: grab;
+    }
+    .finish {
+      width: 100%; text-align: center; background: linear-gradient(#FFF7D6, #FFFFFF); border: 4px solid var(--yellow);
+      border-radius: 22px; padding: 14px 10px; display: flex; flex-direction: column; gap: 8px; animation: cardPop 0.6s;
+    }
+    .fin-title { font-size: 1.6rem; font-weight: 900; color: var(--navy); }
+    .fin-sub { font-weight: 800; color: var(--text-main); }
+    .fin-stars { font-size: 1.3rem; font-weight: 900; color: #B7791F; }
+    .fin-btns { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
+    .fin-btn {
+      border: none; border-radius: 99px; padding: 10px 16px; font-size: 1rem; font-weight: 900; cursor: pointer;
+      text-decoration: none; color: #FFF; box-shadow: 0 4px 0 rgba(0,0,0,0.18); font-family: inherit;
+    }
+    .fin-btn.again { background: #4EA8DE; } .fin-btn.home { background: #52B788; } .fin-btn.shop { background: #9B5DE5; }
 
     .sound-gate {
       position: fixed; left: 0; right: 0; margin: 0 auto; width: max-content; bottom: 18%; z-index: 99;
@@ -608,7 +643,32 @@
       <div class="feedback-box" id="feedback-3">📖 ➜ 🚪</div>
       <button class="next-arrow hidden" id="nextBtn3" onclick="goStage(4)" aria-label="下一關"></button>
     </section>
-    <section class="card soon hidden" id="stage-4"><img data-char="penguin" alt=""><div class="big">🏹 🚧</div><p>「寫」的關卡正在製作中<br>敬請期待！</p></section>
+    <!-- ========== 第 4 關：寫（拉弓射箭，射中對的字母拼出單字） ========== -->
+    <section class="card hidden" id="stage-4">
+      <div class="guide">
+        <img data-char="penguin" class="guide-img" alt="大廳服務員">
+        <div class="bubble">
+          🏹 往下拉弓，放開就射！<br>射中對的字母，拼出英文
+        </div>
+      </div>
+      <div class="progress-dots" id="progress-4"></div>
+      <div class="word-card" id="wordCard4">
+        <img class="wc-pic" id="wcPic4" alt="活動圖" onclick="hearWord4()">
+        <div class="slots" id="slots4"></div>
+      </div>
+      <canvas class="arena" id="arena4" aria-label="射箭場：往下拉再放開"></canvas>
+      <div class="feedback-box" id="feedback-4">🏹</div>
+      <div class="finish hidden" id="finish4">
+        <div class="fin-title">🏆 今天的工作完成了！</div>
+        <div class="fin-sub">你是最棒的大廳服務員 <b id="finName"></b>！</div>
+        <div class="fin-stars">💰 薪水 🪙 × <b id="finStars">0</b></div>
+        <div class="fin-btns">
+          <button class="fin-btn again" onclick="goStage(1)">🔄 再玩一次</button>
+          <a class="fin-btn home" href="../">🏠 回選單</a>
+          <a class="fin-btn shop" href="../shop/">🛍️ 去商店</a>
+        </div>
+      </div>
+    </section>
   </main>
 
   <footer style="font-size: 0.7rem; color: #8FA3BC; padding: 0 0 14px; text-align: center;">配音：ElevenLabs</footer>
@@ -883,6 +943,7 @@
       if (n === 1) startPosters();
       if (n === 2) startAsk();
       if (n === 3) startRead();
+      if (n === 4) startArch(); else AR.running = false;
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
@@ -1511,6 +1572,364 @@
       }, 600);
       setTimeout(() => { g.classList.remove('hop'); g.style.opacity = '0'; }, 1600);
       setTimeout(() => { if (currentStage === 3) readRound(); }, 2400);
+    }
+
+
+    /* =========================================================
+       第 4 關：寫——拉弓射箭，依序射中單字的字母
+       ========================================================= */
+    // 每個單字要射的字母（其他字母先幫忙填好）
+    const SPELL = {
+      skiing: { word: 'SKIING', shoot: [0, 1, 2, 4, 5] },
+      hiking: { word: 'HIKING', shoot: [0, 1, 2, 4, 5] },
+      fishing: { word: 'FISHING', shoot: [0, 1, 2, 3] },
+      snorkeling: { word: 'SNORKELING', shoot: [0, 1, 2, 3, 4] }
+    };
+    const AW = 360, AH = 400;                 // 射箭場的邏輯大小
+    const TG = { w: 92, h: 92 * 428 / 360, cx: 0.459, cy: 0.412, r: 36 };
+    const BOW = { w: 170, h: 170 * 103 / 420, ends: [0.101, 0.908], sy: 0.905 };
+    const NOCK = { x: 180, y: 352 };          // 弓弦中間（瞄準的轉軸）
+    const ARROW = { w: 12, h: 12 * 300 / 49 };
+    const MAX_PULL = 72;
+    const AR = {
+      running: false, words: [], wi: 0, pos: 0, letters: [], targets: [], pull: null, angle: 0, len: 0,
+      shot: null, busy: false, misses: 0, wrong: 0, shots: 0, t: 0, last: 0, cvs: null, ctx: null, scale: 1, sprites: null
+    };
+    window.__AR = AR;   // 給自動測試讀目標位置
+
+    function archSprites() {
+      if (AR.sprites) return AR.sprites;
+      const mk = src => { const im = new Image(); im.src = src; return im; };
+      AR.sprites = { bow: mk(IMG.bow_flat), arrow: mk(IMG.arrow_up), target: mk(IMG.target_clean) };
+      return AR.sprites;
+    }
+
+    function startArch() {
+      archSprites();
+      AR.words = shuffle(ACTS);
+      AR.wi = 0;
+      AR.shots = 0;
+      stars4 = 0;
+      $('finish4').classList.add('hidden');
+      $('arena4').classList.remove('hidden');
+      $('wordCard4').classList.remove('hidden');
+      setupArena();
+      archWord();
+      if (!AR.running) {
+        AR.running = true;
+        AR.last = performance.now();
+        requestAnimationFrame(archLoop);
+      }
+    }
+    let stars4 = 0;
+
+    function setupArena() {
+      const c = $('arena4');
+      if (AR.cvs !== c) {
+        AR.cvs = c;
+        AR.ctx = c.getContext('2d');
+        c.addEventListener('pointerdown', archDown);
+        c.addEventListener('pointermove', archMove);
+        c.addEventListener('pointerup', archUp);
+        c.addEventListener('pointercancel', () => { AR.pull = null; AR.len = 0; });
+        window.addEventListener('resize', sizeArena);
+      }
+      sizeArena();
+    }
+    function sizeArena() {
+      const c = AR.cvs;
+      if (!c || !c.clientWidth) return;
+      const dpr = Math.min(window.devicePixelRatio || 1, 3);
+      c.width = Math.round(c.clientWidth * dpr);
+      c.height = Math.round(c.clientWidth * dpr * AH / AW);
+      AR.scale = c.width / AW;
+    }
+
+    function curWord() { return SPELL[AR.words[AR.wi].id]; }
+    function needLetter() { const w = curWord(); return w.word[w.shoot[AR.pos]]; }
+
+    function archWord() {
+      renderProgress('progress-4', ACTS.length, AR.wi);
+      const a = AR.words[AR.wi];
+      AR.pos = 0;
+      AR.wrong = 0;
+      AR.misses = 0;
+      AR.busy = false;
+      AR.shot = null;
+      $('wcPic4').src = IMG['act_' + a.id];
+      renderSlots();
+      newTargets();
+      $('feedback-4').textContent = AR.shots === 0 ? '👇 按住往下拉，放開就射箭！' : '🏹 射中下一個字母！';
+      setTimeout(() => { if (currentStage === 4) say([wordClip(a)]); }, 400);
+    }
+
+    function renderSlots(peek) {
+      const w = curWord();
+      const box = $('slots4');
+      box.innerHTML = '';
+      box.classList.toggle('long', w.word.length > 7);
+      const nowIdx = w.shoot[AR.pos];
+      [...w.word].forEach((ch, i) => {
+        const s = document.createElement('span');
+        s.className = 'slot';
+        const k = w.shoot.indexOf(i);
+        if (k < 0) { s.classList.add('given'); s.textContent = ch; }
+        else if (k < AR.pos) { s.textContent = ch; s.classList.add('done'); }
+        else if (i === nowIdx) { s.classList.add('now'); if (peek) { s.classList.add('peek'); s.textContent = ch; } }
+        box.appendChild(s);
+      });
+    }
+
+    function newTargets() {
+      const need = needLetter();
+      const word = curWord().word;
+      const pool = [...new Set([...word].filter(c => c !== need))];
+      const abc = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('').filter(c => c !== need && !pool.includes(c));
+      const fakes = shuffle(pool).slice(0, 1).concat(shuffle(abc)).slice(0, 2);
+      const letters = shuffle([need].concat(fakes));
+      AR.targets = letters.map((ch, i) => ({ ch, base: 62 + i * 118, phase: i * 1.3, x: 0, y: 0, shake: 0, pop: 0, stuck: null }));
+      placeTargets();
+    }
+
+    function placeTargets() {
+      const sway = 16 * Math.sin(AR.t * 0.8);
+      AR.targets.forEach((tg, i) => {
+        tg.x = tg.base + sway + (tg.shake > 0 ? Math.sin(tg.shake * 60) * 5 : 0);
+        tg.y = 96 + 7 * Math.sin(AR.t * 1.6 + tg.phase);   // 靶心的位置
+      });
+    }
+
+    function hearWord4() {
+      if (currentStage !== 4 || !AR.words[AR.wi]) return;
+      say([wordClip(AR.words[AR.wi])]);
+    }
+
+    /* ---------- 拉弓 ---------- */
+    function arenaPt(e) {
+      const r = AR.cvs.getBoundingClientRect();
+      return { x: (e.clientX - r.left) / r.width * AW, y: (e.clientY - r.top) / r.height * AH };
+    }
+    function archDown(e) {
+      if (currentStage !== 4 || AR.busy || AR.shot) return;
+      e.preventDefault();
+      try { AR.cvs.setPointerCapture(e.pointerId); } catch (err) {}
+      AR.pull = arenaPt(e);
+      AR.len = 0;
+      sfx.step();
+    }
+    function archMove(e) {
+      if (!AR.pull) return;
+      e.preventDefault();
+      const p = arenaPt(e);
+      const dx = p.x - AR.pull.x, dy = p.y - AR.pull.y;
+      if (dy <= 2) { AR.len = 0; return; }
+      AR.len = Math.min(Math.hypot(dx, dy), MAX_PULL);
+      const lim = 65 * Math.PI / 180;
+      AR.angle = Math.max(-lim, Math.min(lim, -Math.atan2(dx, dy)));
+    }
+    function archUp(e) {
+      if (!AR.pull) return;
+      const len = AR.len;
+      AR.pull = null;
+      AR.len = 0;
+      if (len < 18) {
+        if (len > 0 || AR.shots === 0) $('feedback-4').textContent = '👇 再往下拉多一點，放開就會射出去！';
+        return;
+      }
+      const dir = { x: Math.sin(AR.angle), y: -Math.cos(AR.angle) };
+      const speed = 520 + len * 6;          // 每秒幾個單位
+      // 箭尖起點：弦往後拉的位置 + 箭長
+      const back = len - ARROW.h;
+      AR.shot = {
+        x: NOCK.x - Math.sin(AR.angle) * back, y: NOCK.y + Math.cos(AR.angle) * back,
+        vx: dir.x * speed, vy: dir.y * speed, angle: AR.angle
+      };
+      AR.shots++;
+      beep([900, 500], 0.08, 'triangle', 0.12);
+    }
+
+    /* ---------- 射中判定 ---------- */
+    function flyArrow(dt) {
+      const s = AR.shot;
+      if (!s || s.hit) return;
+      const steps = 4;
+      for (let k = 0; k < steps; k++) {
+        s.x += s.vx * dt / steps;
+        s.y += s.vy * dt / steps;
+        for (const tg of AR.targets) {
+          if (tg.stuck) continue;
+          if (Math.hypot(s.x - tg.x, s.y - tg.y) < TG.r) { hitTarget(tg, s); return; }
+        }
+      }
+      if (s.y < -60 || s.x < -60 || s.x > AW + 60) {
+        AR.shot = null;
+        AR.misses++;
+        sfx.bad();
+        $('feedback-4').textContent = AR.misses >= 2
+          ? `🎯 慢慢瞄準：往反方向拉，虛線對準 ${needLetter()} 再放開！`
+          : '💨 沒射中，再試一次！';
+        if (AR.misses >= 2) renderSlots(true);
+      }
+    }
+
+    function hitTarget(tg, s) {
+      s.hit = true;
+      tg.stuck = { dx: s.x - tg.x, dy: s.y - tg.y, angle: s.angle };
+      const need = needLetter();
+      if (tg.ch !== need) {
+        sfx.bad();
+        tg.shake = 0.5;
+        AR.wrong++;
+        $('feedback-4').textContent = `🙅 這是 ${tg.ch}，不是下一個字母喔！` + (AR.wrong >= 2 ? ' 💡 看看格子裡的提示！' : '');
+        if (AR.wrong >= 2) renderSlots(true);
+        setTimeout(() => { tg.stuck = null; AR.shot = null; }, 650);
+        return;
+      }
+      AR.busy = true;
+      sfx.good();
+      tg.pop = 0.6;
+      AR.pos++;
+      AR.wrong = 0;
+      AR.misses = 0;
+      renderSlots();
+      const got = $('slots4').children[curWord().shoot[AR.pos - 1]];
+      if (got) got.classList.add('got');
+      const w = curWord();
+      if (AR.pos >= w.shoot.length) {
+        const a = AR.words[AR.wi];
+        addStars(1);
+        stars4++;
+        $('feedback-4').textContent = `🎉 ${a.emoji} ${w.word}！⭐+1`;
+        say([{ pause: 300 }, wordClip(a), { pause: 200 }, en('h_thanks', 'Yay! Thank you!', 1)]);
+        setTimeout(() => {
+          AR.wi++;
+          if (currentStage !== 4) return;
+          if (AR.wi >= AR.words.length) archFinished();
+          else archWord();
+        }, 2600);
+        return;
+      }
+      $('feedback-4').textContent = `👍 ${tg.ch}！下一個字母～`;
+      setTimeout(() => {
+        if (currentStage !== 4) return;
+        AR.shot = null;
+        newTargets();
+        AR.busy = false;
+      }, 900);
+    }
+
+    function archFinished() {
+      AR.shot = null;
+      AR.targets = [];
+      AR.busy = true;
+      renderProgress('progress-4', ACTS.length, ACTS.length);
+      addStars(2);   // 全部拼完，再加發獎金
+      stars4 += 2;
+      sfx.win();
+      stageDone.add(4);
+      refreshPills();
+      $('feedback-4').textContent = '🏆 🏹 SKIING · HIKING · FISHING · SNORKELING';
+      $('arena4').classList.add('hidden');
+      $('wordCard4').classList.add('hidden');
+      $('finName').textContent = Wallet.data().name || '';
+      $('finStars').textContent = stars;
+      $('finish4').classList.remove('hidden');
+      setTimeout(() => $('finish4').scrollIntoView({ behavior: 'smooth', block: 'center' }), 300);
+    }
+
+    /* ---------- 畫面 ---------- */
+    function archLoop(now) {
+      if (!AR.running || currentStage !== 4) { AR.running = false; return; }
+      const dt = Math.min(0.05, (now - AR.last) / 1000);
+      AR.last = now;
+      AR.t += dt;
+      AR.targets.forEach(tg => { tg.shake = Math.max(0, tg.shake - dt); tg.pop = Math.max(0, tg.pop - dt); });
+      placeTargets();
+      flyArrow(dt);
+      drawArena();
+      requestAnimationFrame(archLoop);
+    }
+
+    function drawArrowAt(ctx, tipX, tipY, angle) {
+      const sp = AR.sprites;
+      ctx.save();
+      ctx.translate(tipX, tipY);
+      ctx.rotate(angle);
+      if (sp.arrow.complete) ctx.drawImage(sp.arrow, -ARROW.w / 2, 0, ARROW.w, ARROW.h);
+      ctx.restore();
+    }
+
+    function drawArena() {
+      const ctx = AR.ctx, c = AR.cvs, sp = AR.sprites;
+      if (!ctx || !c.width) { sizeArena(); return; }
+      ctx.setTransform(AR.scale, 0, 0, AR.scale, 0, 0);
+      // 天空和草地
+      const sky = ctx.createLinearGradient(0, 0, 0, AH);
+      sky.addColorStop(0, '#CFEAFF'); sky.addColorStop(0.58, '#F2FAFF'); sky.addColorStop(0.59, '#BFE6A8'); sky.addColorStop(1, '#9FD686');
+      ctx.fillStyle = sky;
+      ctx.fillRect(0, 0, AW, AH);
+      ctx.fillStyle = 'rgba(255,255,255,0.8)';
+      [[60, 215, 1], [270, 190, 0.8]].forEach(([x, y, k]) => {
+        x = (x + AR.t * 6 * k) % (AW + 80) - 40;
+        ctx.beginPath(); ctx.arc(x, y, 16 * k, 0, 7); ctx.arc(x + 18 * k, y - 6 * k, 20 * k, 0, 7); ctx.arc(x + 38 * k, y, 15 * k, 0, 7); ctx.fill();
+      });
+      // 靶
+      AR.targets.forEach(tg => {
+        const k = 1 + Math.sin(tg.pop / 0.6 * Math.PI) * 0.12;
+        const left = tg.x - TG.w * TG.cx, top = tg.y - TG.h * TG.cy;
+        ctx.save();
+        ctx.translate(tg.x, tg.y); ctx.scale(k, k); ctx.translate(-tg.x, -tg.y);
+        if (sp.target.complete) ctx.drawImage(sp.target, left, top, TG.w, TG.h);
+        ctx.beginPath();
+        ctx.arc(tg.x, tg.y, 17, 0, Math.PI * 2);
+        ctx.fillStyle = tg.pop > 0 ? '#52B788' : '#FFFFFF';
+        ctx.fill();
+        ctx.lineWidth = 3;
+        ctx.strokeStyle = tg.shake > 0 ? '#E5484D' : '#F4A259';
+        ctx.stroke();
+        ctx.fillStyle = tg.pop > 0 ? '#FFFFFF' : '#2B3A67';
+        ctx.font = '900 22px "Baloo 2", "Noto Sans TC", sans-serif';
+        ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.fillText(tg.ch, tg.x, tg.y + 1);
+        if (tg.stuck) drawArrowAt(ctx, tg.x + tg.stuck.dx, tg.y + tg.stuck.dy, tg.stuck.angle);
+        ctx.restore();
+      });
+      // 飛行中的箭
+      if (AR.shot && !AR.shot.hit) drawArrowAt(ctx, AR.shot.x, AR.shot.y, AR.shot.angle);
+      // 瞄準虛線
+      const len = AR.pull ? AR.len : 0;
+      const ang = len ? AR.angle : 0;
+      if (len >= 18) {
+        ctx.save();
+        ctx.translate(NOCK.x, NOCK.y);
+        ctx.rotate(ang);
+        ctx.setLineDash([6, 8]);
+        ctx.lineWidth = 3;
+        ctx.strokeStyle = 'rgba(244,162,89,0.85)';
+        ctx.beginPath(); ctx.moveTo(0, -ARROW.h); ctx.lineTo(0, -ARROW.h - 120 - len * 2.5); ctx.stroke();
+        ctx.restore();
+      }
+      // 弓、弦、搭在弦上的箭
+      ctx.save();
+      ctx.translate(NOCK.x, NOCK.y);
+      ctx.rotate(ang);
+      const bx = -BOW.w / 2, by = -BOW.h * BOW.sy;
+      const e1 = bx + BOW.w * BOW.ends[0], e2 = bx + BOW.w * BOW.ends[1];
+      ctx.lineWidth = 2;
+      ctx.strokeStyle = '#7A4A30';
+      ctx.beginPath(); ctx.moveTo(e1, 0); ctx.lineTo(0, len); ctx.lineTo(e2, 0); ctx.stroke();
+      if (!AR.shot && !AR.busy && AR.targets.length) drawArrowAt(ctx, 0, len - ARROW.h, 0);
+      if (sp.bow.complete) ctx.drawImage(sp.bow, bx, by, BOW.w, BOW.h);
+      ctx.restore();
+      // 還沒射過箭：小手示範往下拉
+      if (AR.shots === 0 && !AR.pull && AR.targets.length) {
+        const k = (AR.t % 1.6) / 1.6;
+        ctx.globalAlpha = k < 0.8 ? 1 : (1 - k) * 5;
+        ctx.font = '34px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('👆', NOCK.x + 40, NOCK.y - 20 + Math.min(k, 0.8) * 50);
+        ctx.globalAlpha = 1;
+      }
     }
 
     /* =========================================================
