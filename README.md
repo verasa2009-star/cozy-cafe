@@ -21,7 +21,7 @@
 幫迷路的旅客指路：turn left、turn right、go straight、go upstairs、go downstairs；目的地是月台 1～7
 1. 👂 聽：點路標聽五個用語，再聽站務員指路，按方向按鈕帶旅客走到月台 ✅
 2. 👄 說：看地圖上亮起來的路線，開口說出怎麼走（例如 Go upstairs and turn left.） ✅
-3. 📖 讀：製作中
+3. 📖 讀：讀旅客的英文紙條，在地圖上點出會走到哪個月台 ✅
 4. ✏️ 寫：製作中
 
 ## 檔案說明

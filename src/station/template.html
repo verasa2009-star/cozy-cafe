@@ -402,6 +402,34 @@
     }
     .say-frame .hint-icons svg { width: 34px; height: 34px; vertical-align: middle; margin: 0 2px; }
 
+    /* ---------- 第 3 關：英文紙條、可以點的月台 ---------- */
+    .note {
+      position: relative;
+      background: #FFFDF2;
+      border: 2px solid #E2D3B5;
+      border-radius: 6px;
+      padding: 18px 14px 10px;
+      max-width: 230px;
+      transform: rotate(-2deg);
+      box-shadow: 0 5px 10px rgba(0, 0, 0, 0.12);
+      background-image: repeating-linear-gradient(180deg, transparent 0 27px, #E8DCCF 27px 28px);
+    }
+    .note::before {
+      content: '📝';
+      position: absolute; top: -14px; left: -10px; font-size: 1.6rem;
+    }
+    .note .note-text {
+      font-family: 'Comic Sans MS', 'Segoe Print', 'Bradley Hand', cursive;
+      font-size: 1.3rem; font-weight: 900; color: #2B4C7E; line-height: 28px;
+    }
+    .note.pop { animation: noteIn 0.6s cubic-bezier(0.2, 0.9, 0.3, 1.2); }
+    @keyframes noteIn { from { transform: translateY(-80px) rotate(-12deg); opacity: 0; } to { transform: rotate(-2deg); opacity: 1; } }
+    #mapSvg3 g[data-p] { cursor: pointer; }
+    #mapSvg3 g[data-p]:hover rect:first-child { fill: #FFF3C4; }
+    g.flash-ok rect:first-child { fill: #B7F0C9 !important; stroke: #2D9F6F; }
+    g.flash-bad rect:first-child { fill: #FFD1D1 !important; stroke: #E63946; }
+    .tap-hint { font-size: 0.85rem; font-weight: 800; color: var(--text-muted); }
+
     .hidden { display: none !important; }
   </style>
 </head>
@@ -542,10 +570,33 @@
       <div class="browser-tip" id="micSupportTip"></div>
       <button class="next-arrow hidden" id="nextBtn2" onclick="goStage(3)" aria-label="下一關"></button>
     </section>
-    <section class="card soon hidden" id="stage-3">
-      <img data-char="penguin" alt="">
-      <div class="big">📖 🚧</div>
-      <p>「讀」的關卡正在製作中<br>敬請期待！</p>
+    <!-- ========== 第 3 關：讀（看英文紙條，點出旅客會走到哪個月台） ========== -->
+    <section class="card hidden" id="stage-3">
+      <div class="guide">
+        <img data-char="penguin" class="guide-img" alt="企鵝站務員" onclick="replayIntro()">
+        <div class="bubble" onclick="replayIntro()">
+          📝 讀紙條<br>👆 在地圖上點出月台
+          <span class="replay">🔊</span>
+        </div>
+      </div>
+
+      <div class="progress-dots" id="progress-3"></div>
+
+      <div class="ask-row">
+        <img class="traveler-big" id="travelerBig3" alt="旅客">
+        <div class="note" id="note3"><div class="note-text" id="noteText3"></div></div>
+      </div>
+
+      <div class="map-wrap" id="map3">
+        <svg class="map" id="mapSvg3" viewBox="0 0 360 340"></svg>
+        <div class="desk-staff" id="deskStaff3"><img data-char="penguin" alt="站務員"></div>
+        <div class="token" id="token3"><img id="tokenImg3" alt="旅客"></div>
+        <div class="train" id="train3">🚆</div>
+      </div>
+      <div class="tap-hint">👆 點一下月台</div>
+
+      <div class="feedback-box" id="feedback-3">📝 ➜ 👆</div>
+      <button class="next-arrow hidden" id="nextBtn3" onclick="goStage(4)" aria-label="下一關"></button>
     </section>
     <section class="card soon hidden" id="stage-4">
       <img data-char="penguin" alt="">
@@ -654,6 +705,7 @@
     const INTRO = {
       '1a': { k: 'zh_s_intro1a', t: '歡迎來到快樂火車站！今天你是小站務員。先點點看五個路標，聽聽指路的英文怎麼說吧！' },
       '1b': { k: 'zh_s_intro1b', t: '有旅客迷路了！仔細聽企鵝站務員怎麼指路，再按方向按鈕，一步一步帶旅客走到正確的月台喔！' },
+      3: { k: 'zh_s_intro3', t: '第三關，看紙條！旅客拿著一張英文紙條，讀讀看上面寫著怎麼走，再在地圖上點出旅客會走到哪一個月台。點錯了，旅客會走錯路喔！' },
       2: { k: 'zh_s_intro2', t: '第二關，換你開口說！旅客拿著車票來問路，看看地圖上亮起來的路線，按下嘴巴按鈕，用英文告訴旅客怎麼走。說對了，旅客就會照著走到月台喔！' }
     };
 
@@ -847,6 +899,7 @@
       refreshPills();
       if (n === 1) startSigns();
       if (n === 2) startSpeak();
+      if (n === 3) startRead();
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
@@ -913,7 +966,7 @@
        車站地圖（三層樓：2F 樓上、1F 大廳、B1 樓下）
        ========================================================= */
     function platformBox(n, x, y) {
-      return `<g>
+      return `<g data-p="${n}">
         <rect x="${x - 44}" y="${y - 24}" width="88" height="48" rx="10" fill="#DCEBFA" stroke="#2B6CB0" stroke-width="3"/>
         <rect x="${x - 44}" y="${y + 10}" width="88" height="6" fill="#FFD166"/>
         <text x="${x}" y="${y + 3}" text-anchor="middle" font-size="11" font-weight="800" fill="#1E3A5F">Platform</text>
@@ -1459,6 +1512,109 @@
       train.style.transition = '';
       train.style.left = ((x - 22) / 360 * 100) + '%';
       sfx.train();
+    }
+
+    /* =========================================================
+       第 3 關：讀
+       旅客拿出一張只有英文的紙條（沒有聲音），小朋友讀懂後，
+       在地圖上點出旅客會走到哪一個月台。點錯了，旅客會走過去發現走錯，再走回來。
+       ========================================================= */
+    const RD = { queue: [], idx: 0, platform: null, busy: true, bound: false };
+
+    function startRead() {
+      RD.queue = shuffle([1, 2, 3]).concat(shuffle([4, 5, 6, 7]).slice(0, 3));
+      RD.idx = 0;
+      $('nextBtn3').classList.add('hidden');
+      drawMap('mapSvg3');
+      placeAt($('deskStaff3'), [204, 226]);
+      if (!RD.bound) {
+        RD.bound = true;
+        $('mapSvg3').addEventListener('click', e => {
+          const g = e.target.closest('g[data-p]');
+          if (g) tapPlatform(Number(g.dataset.p), g);
+        });
+      }
+      readRound(true);
+    }
+
+    function readRound(withIntro) {
+      renderProgress('progress-3', ROUNDS, RD.idx);
+      if (RD.idx >= ROUNDS) {
+        RD.platform = null;
+        $('feedback-3').textContent = '🏆 ⭐ × 6';
+        stageClear(3);
+        return;
+      }
+      RD.platform = RD.queue[RD.idx];
+      const who = CUSTOMERS[RD.idx % CUSTOMERS.length];
+      const big = $('travelerBig3');
+      big.src = IMG[who];
+      big.classList.remove('walkin');
+      void big.offsetWidth;
+      big.classList.add('walkin');
+      $('tokenImg3').src = IMG[who];
+      const token = $('token3');
+      token.style.transition = 'none';
+      token.classList.remove('happy', 'no');
+      token.style.opacity = '1';
+      placeAt(token, P.start);
+      void token.offsetWidth;
+      token.style.transition = '';
+      $('train3').style.opacity = '0';
+      $('noteText3').textContent = sentenceText(RD.platform);
+      const note = $('note3');
+      note.classList.remove('pop');
+      void note.offsetWidth;
+      note.classList.add('pop');
+      $('mapSvg3').querySelectorAll('g[data-p]').forEach(g => g.classList.remove('flash-ok', 'flash-bad'));
+      $('feedback-3').textContent = ROUTES[RD.platform].length > 1 ? '📝 兩個步驟喔！ ➜ 👆' : '📝 ➜ 👆';
+      RD.busy = false;
+      if (withIntro) say([intro(3)]);
+    }
+
+    function tapPlatform(p, g) {
+      if (currentStage !== 3 || RD.busy || !RD.platform) return;
+      RD.busy = true;
+      const n = RD.platform;
+      const token = $('token3');
+      if (p === n) {
+        // 讀對了：旅客照紙條走到月台，站務員把紙條念一遍
+        g.classList.add('flash-ok');
+        sfx.good();
+        $('feedback-3').textContent = `👍 ${sentenceText(n)}`;
+        say([directionsClip(n, 1, 'deskStaff3')]);
+        walk(token, routePoints(n).slice(1), () => {
+          trainArrives($('train3'), n);
+          addStars(1);
+          token.classList.add('happy');
+          RD.idx++;
+          renderProgress('progress-3', ROUNDS, RD.idx);
+          $('feedback-3').textContent = `🎉 Platform ${n}！⭐+1`;
+          say([{ pause: 300 }, en('s_thanks', 'Thank you!', 1)]);
+          setTimeout(() => {
+            if (currentStage !== 3) return;
+            token.style.opacity = '0';
+            setTimeout(() => readRound(false), 400);
+          }, 2300);
+        });
+        return;
+      }
+      // 點錯了：旅客走到點的那個月台，發現走錯，搖搖頭再走回服務台
+      g.classList.add('flash-bad');
+      sfx.bad();
+      $('feedback-3').textContent = `🚶 Platform ${p}…？`;
+      walk(token, routePoints(p).slice(1), () => {
+        token.classList.remove('no');
+        void token.offsetWidth;
+        token.classList.add('no');
+        $('feedback-3').textContent = `❌ 紙條上寫的不是去 Platform ${p} 喔！再讀一次 📝`;
+        setTimeout(() => {
+          walk(token, routePoints(p).reverse().slice(1), () => {
+            g.classList.remove('flash-bad');
+            RD.busy = false;
+          });
+        }, 900);
+      });
     }
 
     /* =========================================================
