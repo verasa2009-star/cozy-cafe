@@ -755,10 +755,38 @@
     }
     .say-frame .blank.filled { border-bottom-style: solid; animation: popCheck 0.45s ease; }
 
+    /* ---------- 在 LINE / Facebook 等 App 裡打開時的提示 ---------- */
+    .inapp-banner {
+      width: 100%;
+      max-width: 720px;
+      margin: 10px 16px 0;
+      padding: 12px 14px;
+      background: #FFF3CD;
+      border: 3px solid #FFD166;
+      border-radius: 18px;
+      font-size: 0.95rem;
+      font-weight: 800;
+      line-height: 1.5;
+      color: #6D4C3D;
+      text-align: center;
+      box-shadow: 0 4px 10px rgba(109, 76, 61, 0.12);
+    }
+    .inapp-banner a {
+      display: inline-block;
+      margin-top: 8px;
+      padding: 8px 18px;
+      border-radius: 99px;
+      background: #52B788;
+      color: #FFF;
+      text-decoration: none;
+      font-size: 1rem;
+    }
+
     .hidden { display: none !important; }
   </style>
 </head>
 <body>
+  <div class="inapp-banner hidden" id="inappBanner"></div>
 
   <header>
     <div class="awning"></div>
@@ -939,6 +967,37 @@
   <footer style="font-size: 0.7rem; color: #B09A8A; padding: 0 0 14px; text-align: center;">配音：ElevenLabs</footer>
 
   <script>
+    /* =========================================================
+       在 LINE、Facebook、Instagram 等 App 裡直接打開時，
+       App 內建的瀏覽器不能使用麥克風（聽得到聲音，但聽不到小朋友說話）。
+       LINE：自動在網址加上 openExternalBrowser=1，LINE 就會改用手機的瀏覽器打開。
+       其他 App：顯示提示，教小朋友／家長改用瀏覽器打開。
+       ========================================================= */
+    (function openInRealBrowser() {
+      const ua = navigator.userAgent || '';
+      const inLine = /\bLine\/\d/i.test(ua);
+      const inOtherApp = /FBAN|FBAV|FB_IAB|Instagram|MicroMessenger|WeChat/i.test(ua);
+      if (!inLine && !inOtherApp) return;
+
+      const url = new URL(location.href);
+      if (inLine && url.searchParams.get('openExternalBrowser') !== '1') {
+        url.searchParams.set('openExternalBrowser', '1');
+        location.replace(url.toString());
+        return;
+      }
+
+      // 自動切換沒有成功時，顯示提示
+      const isIOS = /iPhone|iPad|iPod/i.test(ua);
+      const how = inLine
+        ? (isIOS ? '請按右下角「⋯」或分享按鈕，選「用 Safari 開啟」' : '請按右上角「⋮」，選「用預設瀏覽器開啟」')
+        : (isIOS ? '請按右上角「⋯」，選「用 Safari 開啟」' : '請按右上角「⋮」，選「用 Chrome 開啟」');
+      url.searchParams.set('openExternalBrowser', '1');
+      const banner = document.getElementById('inappBanner');
+      banner.innerHTML = `🎤 在 App 裡打開時，麥克風不能用喔！<br>${how}<br>` +
+        (inLine ? `<a href="${url.toString()}">用瀏覽器打開</a>` : '');
+      banner.classList.remove('hidden');
+    })();
+
     /* =========================================================
        角色圖片（已內嵌在檔案裡，不需要另外上傳圖片）
        ========================================================= */
