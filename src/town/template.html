@@ -38,6 +38,7 @@
 
     .tree { font-size: 40px; line-height: 1; transform: translate(-50%, -88%); filter: drop-shadow(2px 4px 0 rgba(0,0,0,0.15)); }
     .tree.small { font-size: 28px; }
+    img.deco { display: block; height: auto; }
     .tree.bob { animation: boatBob 2.4s ease-in-out infinite alternate; }
     @keyframes boatBob { from { transform: translate(-50%, -88%) rotate(-4deg); } to { transform: translate(-50%, -80%) rotate(4deg); } }
     .oasis { width: 120px; height: 60px; border-radius: 50%; transform: translate(-50%, -50%);
@@ -257,6 +258,32 @@
       else if (t === 'beach') { if (r < 0.05) PROPS.push([x, y, '⛱️', 40, true]); else if (r < 0.11) PROPS.push([x, y, ['🐚', '🦀', '⭐'][Math.floor(r * 100) % 3], 20, false]); }
       else if (t === 'sea') { if (y >= Y1 + 5 && r < 0.025) PROPS.push([x, y, ['⛵', '🚤', '🐳', '🐬'][Math.floor(r * 1000) % 4], 44, true, 'bob']); }
     }
+    // Muse 畫的裝飾小物（每個都有一格草地底座）：圖片寬 W 時，底座左右角的 y
+    const DECO = {
+      bench: { y: 85, W: 240 },
+      flower_bed: { y: 91, W: 240 },
+      flower_bush: { y: 116, W: 240 },
+      fountain: { y: 71, W: 240 },
+      mailbox: { y: 136, W: 240 },
+      street_lamp: { y: 193, W: 240 },
+      tree_big: { y: 192, W: 240 },
+      tree_small: { y: 135, W: 240 },
+    };
+    const hasDeco = k => !!IMG['d_' + k];
+    // 路燈：每條橫的馬路前面那一排草地，每隔 4 格一盞
+    const LAMPS = [], BENCHES = [], MAILBOXES = [];
+    if (hasDeco('street_lamp')) ROADS_Y.forEach(ry => {
+      for (let x = X0 + 2; x < X1; x += 4) if (terrain(x, ry + 1) === 'grass' && !isRoad(x, ry + 1) && !inLot(x, ry + 1)) LAMPS.push([x, ry + 1]);
+    });
+    if (hasDeco('bench')) {
+      BENCHES.push([FOUNTAIN.x, FOUNTAIN.y + 1], [FOUNTAIN.x, FOUNTAIN.y - 1]);
+      const pk = BUILDINGS.find(b => b.id === 'park'); if (pk) BENCHES.push([pk.x + pk.w, pk.y + 1]);
+    }
+    if (hasDeco('mailbox')) { const po = BUILDINGS.find(b => b.id === 'post_office'); if (po) MAILBOXES.push([po.x + po.w, po.y + po.d - 1]); }
+    { // 這些位置原本的樹和花拿掉
+      const taken = new Set([...LAMPS, ...BENCHES, ...MAILBOXES].map(([x, y]) => x + ',' + y));
+      [TREES, FLOWERS].forEach(list => { for (let i = list.length - 1; i >= 0; i--) if (taken.has(list[i][0] + ',' + list[i][1])) list.splice(i, 1); });
+    }
     // 沙漠裡的綠洲
     const OASIS = { x: X1 + 7, y: CY + 12 };
     PROPS.push([OASIS.x, OASIS.y - 1, '🌴', 52, true], [OASIS.x + 1, OASIS.y + 1, '🌴', 46, true]);
@@ -273,6 +300,8 @@
       if (t === 'sea' || t === 'mtn') blocked[x][y] = true;       // 海和山不能走
     }
     blocked[OASIS.x][OASIS.y] = true;
+    [...LAMPS, ...BENCHES, ...MAILBOXES].forEach(([x, y]) => { blocked[x][y] = true; });
+    if (hasDeco('flower_bush')) FLOWERS.forEach(([x, y]) => { if (terrain(x, y) === 'grass') blocked[x][y] = true; });
     const walkable = (x, y) => x >= 0 && y >= 0 && x < N && y < N && !blocked[x][y];
     BUILDINGS.forEach(b => { if (!walkable(b.door.x, b.door.y)) console.warn('door blocked', b.id); });
 
@@ -359,6 +388,7 @@
       });
       // 噴水池
       const f = FOUNTAIN, c = iso(f.x + 0.5, f.y + 0.5);
+      if (!hasDeco('fountain')) g.fillStyle = '#9AA5B1'; else return;
       g.fillStyle = '#9AA5B1'; g.beginPath(); g.ellipse(c.x, c.y, TW * 0.46, TH * 0.46, 0, 0, Math.PI * 2); g.fill();
       g.fillStyle = '#5BC0EB'; g.beginPath(); g.ellipse(c.x, c.y - 2, TW * 0.36, TH * 0.34, 0, 0, Math.PI * 2); g.fill();
     }
@@ -452,9 +482,23 @@
         bldEls[b.id] = el;
       });
     }
+    // 把一個裝飾小物的圖放在 (x, y) 那一格，草地底座剛好對齊格子
+    function addSprite(name, x, y) {
+      const m = DECO[name], k = TW / m.W, L = iso(x, y + 1);
+      const el = document.createElement('img');
+      el.className = 'ent deco'; el.src = IMG['d_' + name]; el.alt = '';
+      el.style.width = TW + 'px';
+      place(el, L.x, L.y - m.y * k, iso(x + 0.5, y + 0.5).y);
+      world.appendChild(el);
+      return el;
+    }
     function addDecor() {
+      LAMPS.forEach(([x, y]) => addSprite('street_lamp', x, y));
+      BENCHES.forEach(([x, y]) => addSprite('bench', x, y));
+      MAILBOXES.forEach(([x, y]) => addSprite('mailbox', x, y));
       TREES.forEach(([x, y], i) => {
         if (isRoad(x, y)) return;
+        if (terrain(x, y) === 'grass' && hasDeco('tree_big')) { addSprite(i % 3 === 2 ? 'tree_small' : 'tree_big', x, y); return; }
         const el = document.createElement('div');
         el.className = 'ent tree' + (i % 3 === 2 ? ' small' : '');
         el.textContent = terrain(x, y) === 'forest' ? ['🌲', '🌳', '🌲', '🌲'][i % 4] : ['🌳', '🌲', '🌳', '🌴'][i % 4];
@@ -464,7 +508,9 @@
         world.appendChild(el);
       });
       FLOWERS.forEach(([x, y], i) => {
-        if (blocked[x][y] || isRoad(x, y)) return;
+        if (isRoad(x, y)) return;
+        if (terrain(x, y) === 'grass' && hasDeco('flower_bush')) { addSprite(i % 2 ? 'flower_bed' : 'flower_bush', x, y); return; }
+        if (blocked[x][y]) return;
         const el = document.createElement('div');
         el.className = 'ent tree small';
         el.style.fontSize = '20px';
@@ -485,6 +531,7 @@
       });
       // 綠洲的小水池
       { const el = document.createElement('div'); el.className = 'ent oasis'; const c = iso(OASIS.x + 0.5, OASIS.y + 0.5); place(el, c.x, c.y, 0.5); world.appendChild(el); }
+      if (hasDeco('fountain')) { addSprite('fountain', FOUNTAIN.x, FOUNTAIN.y); return; }
       const f = iso(FOUNTAIN.x + 0.5, FOUNTAIN.y + 0.5), el = document.createElement('div');
       el.className = 'ent tree'; el.textContent = '⛲'; el.style.fontSize = '44px';
       place(el, f.x, f.y + 10, f.y);
