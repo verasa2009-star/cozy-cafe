@@ -183,13 +183,15 @@
     @keyframes confetti { to { transform: translate(var(--dx), var(--dy)) rotate(var(--r)); opacity: 0; } }
     footer { text-align: center; font-size: 0.7rem; color: #B09A8A; padding: 10px 0 20px; }
     .hidden { display: none !important; }
+    .home-btn.exit-btn { width: auto; padding: 0 12px 0 8px; gap: 3px; font-size: 1.15rem; border-radius: 99px; background: #FFF; box-shadow: 0 3px 0 rgba(0,0,0,0.18); }
+    .home-btn.exit-btn span { font-size: 0.95rem; font-weight: 900; color: #6D4C3D; }
   </style>
 </head>
 <body>
   <header>
     <div class="awning"></div>
     <div class="top-bar">
-      <a class="home-btn" href="../" aria-label="回到選單">🏠</a>
+      <a class="home-btn exit-btn" href="../town/" aria-label="走出去，回到小鎮">🚪<span>出去</span></a>
       <div class="brand">🛍️ 快樂小商店</div>
       <div class="coins-badge wallet-badge"></div>
     </div>
