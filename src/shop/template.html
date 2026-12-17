@@ -66,6 +66,15 @@
       position: absolute; z-index: 2; height: auto; width: auto; max-width: 30%; max-height: 27%;
       left: 58%; bottom: 9%; filter: drop-shadow(0 4px 4px rgba(0,0,0,0.15)); transform: rotate(-4deg);
     }
+    .mirror img.ride-on {
+      position: absolute; z-index: 3; height: auto; width: 62%; max-width: 62%; max-height: 46%; object-fit: contain;
+      left: 50%; bottom: 2%; transform: translateX(-50%); filter: drop-shadow(0 6px 5px rgba(0,0,0,0.18));
+    }
+    .mirror img.ride-on.pop { animation: ridePop 0.55s cubic-bezier(0.2, 0.9, 0.3, 1.3); }
+    @keyframes ridePop { from { transform: translateX(-140%); opacity: 0; } to { transform: translateX(-50%); opacity: 1; } }
+    .item.ride .pic { aspect-ratio: 1; padding: 10px; }
+    .item.ride .pic.none { font-size: 3rem; }
+    .shelf-tip { margin: -6px 0 10px; font-size: 0.85rem; color: var(--muted); font-weight: 700; }
     .mirror img.bag-on.pop { animation: bagPop 0.5s cubic-bezier(0.2, 0.9, 0.3, 1.3); }
     @keyframes bagPop { from { transform: scale(0.2) rotate(-30deg); opacity: 0; } to { transform: rotate(-4deg); opacity: 1; } }
     .item .pic.none { display: flex; align-items: center; justify-content: center; font-size: 2.6rem; color: var(--muted); }
@@ -177,6 +186,7 @@
         <div class="trying-tag hidden" id="tryingTag">👀 試穿中</div>
         <img id="me" alt="我的小店長">
         <img id="meBag" class="bag-on hidden" alt="">
+        <img id="meRide" class="ride-on hidden" alt="">
         <div class="name-tag" id="nameTag"></div>
         <button class="help-btn" onclick="playIntro()" aria-label="說明">🔊</button>
       </section>
@@ -194,6 +204,10 @@
 
     <h2 class="shelf-title">👜 包包架</h2>
     <div class="grid" id="bagGrid"></div>
+
+    <h2 class="shelf-title">🚗 交通工具架</h2>
+    <p class="shelf-tip">買了以後，到 <a href="../town/">🗺️ 快樂小鎮</a> 按左下角就可以騎著到處逛！</p>
+    <div class="grid" id="rideGrid"></div>
 
     <section class="earn">
       <h3>🪙 怎麼賺金幣？</h3>
@@ -259,6 +273,26 @@
       ]
     };
     Object.values(BAGS).forEach(l => l.forEach(b => { b.kind = 'bag'; }));
+    // 交通工具（男生女生都一樣）：買了以後在小鎮地圖上騎，越貴的跑越快
+    const RIDES = [
+      { id: null, en: 'Walk', zh: '走路', price: 0 },
+      { id: 'v_bike', img: 'bike', en: 'Bike', zh: '腳踏車', price: 20 },
+      { id: 'v_scooter', img: 'scooter', en: 'Scooter', zh: '滑板車', price: 30 },
+      { id: 'v_car', img: 'car', en: 'Car', zh: '汽車', price: 50 },
+      { id: 'v_plane', img: 'plane', en: 'Airplane', zh: '飛機', price: 80 },
+      { id: 'v_spaceship', img: 'spaceship', en: 'Spaceship', zh: '太空船', price: 120 },
+    ];
+    RIDES.forEach(r => { r.kind = 'ride'; });
+    // 交通工具還沒有錄音，先用瀏覽器唸英文
+    function sayEn(text) {
+      try {
+        const s = window.speechSynthesis; if (!s) return;
+        s.cancel();
+        const u = new SpeechSynthesisUtterance(text); u.lang = 'en-US'; u.rate = 0.9;
+        const v = s.getVoices().find(v => /^en[-_]US/i.test(v.lang)); if (v) u.voice = v;
+        s.speak(u);
+      } catch (e) {}
+    }
 
     /* ---------- 聲音 ---------- */
     let cur = null;
@@ -299,14 +333,15 @@
     const gender = () => W.gender || 'girl';
     const list = () => OUTFITS[gender()];
     const isBag = o => o.kind === 'bag';
-    const picOf = o => o.id ? IMG[o.id] : (isBag(o) ? '' : IMG[gender()]);
+    const isRide = o => o.kind === 'ride';
+    const picOf = o => isRide(o) ? (o.id ? IMG[o.img] : '') : o.id ? IMG[o.id] : (isBag(o) ? '' : IMG[gender()]);
     const isOwned = o => !o.id || W.owned.includes(o.id);
-    const isWearing = o => isBag(o) ? (W.bag || null) === o.id : (W.wearing || null) === o.id;
+    const isWearing = o => isRide(o) ? (W.ride || null) === o.id : isBag(o) ? (W.bag || null) === o.id : (W.wearing || null) === o.id;
     const sayName = o => o.id ? 'i_' + o.id : (isBag(o) ? null : 'i_uniform');
     const askWear = o => isBag(o) ? 'zh_bag' : 'zh_wear';
 
     function drawMe(twirl) {
-      const show = trying && !isBag(trying) ? trying.id : W.wearing;
+      const show = trying && !isBag(trying) && !isRide(trying) ? trying.id : W.wearing;
       const img = $('me');
       img.src = show ? IMG[`${gender()}_${show}`] : IMG[gender()];
       const bag = trying && isBag(trying) ? trying.id : W.bag;
@@ -317,22 +352,30 @@
         bi.classList.remove('pop'); void bi.offsetWidth; bi.classList.add('pop');
       }
       bi.dataset.id = bag || '';
+      const rd = trying && isRide(trying) ? trying : RIDES.find(r => r.id && r.id === W.ride);
+      const ri = $('meRide');
+      ri.classList.toggle('hidden', !rd || !rd.id);
+      if (rd && rd.id && ri.dataset.id !== rd.id) {
+        ri.src = IMG[rd.img];
+        ri.classList.remove('pop'); void ri.offsetWidth; ri.classList.add('pop');
+      }
+      ri.dataset.id = rd && rd.id ? rd.id : '';
       if (twirl) { img.classList.remove('twirl'); void img.offsetWidth; img.classList.add('twirl'); }
       $('tryingTag').classList.toggle('hidden', !trying);
       $('nameTag').textContent = '👑 ' + (W.name || '小店長');
     }
 
     function renderGrid() {
-      [['grid', list()], ['bagGrid', BAGS[gender()]]].forEach(([id, items]) => {
+      [['grid', list()], ['bagGrid', BAGS[gender()]], ['rideGrid', RIDES]].forEach(([id, items]) => {
         const g = $(id);
         g.innerHTML = '';
         items.forEach(o => {
           const b = document.createElement('button');
           const owned = isOwned(o), wearing = isWearing(o);
-          b.className = 'item' + (isBag(o) ? ' bag' : '') + (owned ? ' owned' : '') + (wearing ? ' wearing' : '') + (trying === o ? ' trying' : '');
-          const pic = picOf(o) ? `<img class="pic" src="${picOf(o)}" alt="">` : '<div class="pic none">🚫</div>';
+          b.className = 'item' + (isBag(o) ? ' bag' : '') + (isRide(o) ? ' ride' : '') + (owned ? ' owned' : '') + (wearing ? ' wearing' : '') + (trying === o ? ' trying' : '');
+          const pic = picOf(o) ? `<img class="pic" src="${picOf(o)}" alt="">` : `<div class="pic none">${isRide(o) ? '🚶' : '🚫'}</div>`;
           b.innerHTML = pic + `<span class="en">${o.en}</span><span class="zh">${o.zh}</span>` +
-            `<span class="price">${owned ? (wearing ? (isBag(o) ? '✔ 背著' : '✔ 穿著') : '已擁有') : '🪙 ' + o.price}</span>`;
+            `<span class="price">${owned ? (wearing ? (isRide(o) ? (o.id ? '✔ 騎著' : '✔ 走路') : isBag(o) ? '✔ 背著' : '✔ 穿著') : '已擁有') : '🪙 ' + o.price}</span>`;
           b.onclick = () => pick(o);
           g.appendChild(b);
         });
@@ -343,7 +386,11 @@
     function pick(o) {
       tap();
       const name = sayName(o);
-      if (isWearing(o)) { trying = null; play([name]); }
+      if (isRide(o)) {
+        if (cur) { cur.pause(); cur = null; }
+        sayEn(o.id ? (o.en === 'Airplane' ? 'an airplane' : 'a ' + o.en.toLowerCase()) : 'walk');
+        trying = isWearing(o) ? null : o;
+      } else if (isWearing(o)) { trying = null; play([name]); }
       else {
         trying = o;
         play(isOwned(o) ? [name, askWear(o)] : [name]);
@@ -359,13 +406,14 @@
       const o = trying, owned = isOwned(o);
       bar.classList.remove('hidden');
       $('barPic').src = picOf(o) || IMG[gender()];
+      if (isRide(o)) $('barZh').textContent = o.zh + (o.id ? ' · 在小鎮騎' : '');
       $('barName').textContent = o.en;
       $('barZh').textContent = o.zh;
       const short = o.price - W.coins;
       $('barShort').textContent = !owned && short > 0 ? `還差 🪙 ${short}` : '';
       const btn = $('barBtn');
       btn.className = 'btn ' + (owned ? 'wear' : 'buy' + (short > 0 ? ' poor' : ''));
-      btn.textContent = owned ? (isBag(o) ? (o.id ? '👜 背上' : '👜 拿下來') : '👕 換上') : `購買 🪙 ${o.price}`;
+      btn.textContent = owned ? (isRide(o) ? (o.id ? '🛞 騎上' : '🚶 下來走路') : isBag(o) ? (o.id ? '👜 背上' : '👜 拿下來') : '👕 換上') : `購買 🪙 ${o.price}`;
     }
 
     function barAction() {
@@ -384,18 +432,18 @@
       Wallet.save();
       kaching();
       confetti();
-      play(['zh_shop_buy', askWear(o)]);   // 買到了！好好看喔！要換上這件衣服／背上它嗎？
+      play(isRide(o) ? ['zh_shop_buy'] : ['zh_shop_buy', askWear(o)]);   // 買到了！好好看喔！要換上這件衣服／背上它嗎？
       renderGrid();
       renderBar();
     }
 
     function wear(o) {
-      if (isBag(o)) W.bag = o.id; else W.wearing = o.id;
+      if (isRide(o)) W.ride = o.id; else if (isBag(o)) W.bag = o.id; else W.wearing = o.id;
       Wallet.save();
       trying = null;
       kaching();
       confetti();
-      play([sayName(o)]);
+      if (isRide(o)) sayEn(o.id ? 'Let\'s go!' : 'walk'); else play([sayName(o)]);
       drawMe(true);
       renderGrid();
       renderBar();

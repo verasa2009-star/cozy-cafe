@@ -53,7 +53,8 @@ GAMES = {
         'audio': [],
     },
     'shop': {
-        'images': KIDS + ['kids/pink', 'kids/mint', 'kids/strawberry', 'kids/caramel', 'kids/blueberry', 'kids/matcha'] + BAGS,
+        'images': KIDS + ['kids/pink', 'kids/mint', 'kids/strawberry', 'kids/caramel', 'kids/blueberry', 'kids/matcha'] + BAGS
+                  + ['vehicles/' + v for v in ['bike', 'scooter', 'car', 'plane', 'spaceship']],
         'audio': [('shop', None)],
     },
 }
