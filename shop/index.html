@@ -221,7 +221,7 @@
     <p class="shelf-tip">買了以後，到 <a href="../town/">🗺️ 快樂小鎮</a> 按左下角就可以騎著到處逛！</p>
     <div class="grid" id="rideGrid"></div>
 
-    <h2 class="shelf-title">🐾 寵物店</h2>
+    <h2 class="shelf-title" id="pets">🐾 寵物店</h2>
     <p class="shelf-tip">買了以後，在 <a href="../town/">🗺️ 快樂小鎮</a> 牠會跟在你後面到處跑！</p>
     <div class="grid" id="petGrid"></div>
 
@@ -1006,6 +1006,11 @@
       drawMe(false);
       renderGrid();
       if (!W.gift) $('gift').classList.remove('hidden');
+      // 從小鎮的寵物店進來：直接捲到寵物架（鏡子是黏在上面的，要扣掉它的高度）
+      if (location.hash === '#pets') setTimeout(() => {
+        const t = $('pets').getBoundingClientRect().top, st = document.querySelector('.stick').getBoundingClientRect();
+        window.scrollTo({ top: Math.max(0, scrollY + t - st.height - 76 - 6), behavior: 'smooth' });
+      }, 300);
     }
     if (!Wallet.ensureProfile({ girl: IMG.girl, boy: IMG.boy }, start)) start();
     else { drawMe(false); renderGrid(); }
