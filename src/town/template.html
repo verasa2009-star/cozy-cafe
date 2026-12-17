@@ -325,6 +325,20 @@
     const OASIS = { x: X1 + 7, y: CY + 12 };
     PROPS.push([OASIS.x, OASIS.y - 1, '🌴', 52, true], [OASIS.x + 1, OASIS.y + 1, '🌴', 46, true]);
 
+    // Muse 畫的大風景塊（一塊佔好幾格）：後面整排山、左邊森林、前面幾處海灘
+    // L/R = 圖片寬 W 時，上面那一層草地（沙地）左右角的 y；flip = 左右翻過來
+    const SCN = {
+      mountain: { y: 338, W: 600 },
+      forest: { y: 261, W: 600 },
+      seaside: { y: 284, W: 600 },
+    };
+    const SCENERY = [];
+    if (IMG.s_mountain) { let x = 0; [5, 5, 5, 5, 5, 5, 5, 4, 4].forEach((n, i) => { SCENERY.push({ k: 'mountain', x, y: Y0 - n, n, flip: i % 2 === 1 }); x += n; }); }
+    if (IMG.s_forest) [[Y0, 6], [Y0 + 6, 6], [Y0 + 19, 6], [Y0 + 25, 5]].forEach(([y, n], i) => SCENERY.push({ k: 'forest', x: 0, y, n, flip: i % 2 === 1 }));
+    if (IMG.s_seaside) [2, 14, 26, 37].forEach(x => SCENERY.push({ k: 'seaside', x, y: Y1 + 1, n: 4, flip: true }));
+    const inScenery = (x, y) => SCENERY.some(c => x >= c.x && x < c.x + c.n && y >= c.y && y < c.y + c.n);
+    [TREES, FLOWERS, CACTI, PROPS].forEach(list => { for (let i = list.length - 1; i >= 0; i--) if (inScenery(list[i][0], list[i][1])) list.splice(i, 1); });
+
     /* ---------- 哪些格子可以走 ---------- */
     const blocked = Array.from({ length: N }, () => Array(N).fill(false));
     BUILDINGS.forEach(b => { for (let i = 0; i < b.w; i++) for (let j = 0; j < b.d; j++) blocked[b.x + i][b.y + j] = true; });
@@ -337,6 +351,7 @@
       if (t === 'sea' || t === 'mtn') blocked[x][y] = true;       // 海和山不能走
     }
     blocked[OASIS.x][OASIS.y] = true;
+    SCENERY.forEach(c => { for (let i = 0; i < c.n; i++) for (let j = 0; j < c.n; j++) if (c.x + i < N && c.y + j < N) blocked[c.x + i][c.y + j] = true; });
     [...LAMPS, ...BENCHES, ...MAILBOXES].forEach(([x, y]) => { blocked[x][y] = true; });
     if (hasDeco('flower_bush')) FLOWERS.forEach(([x, y]) => { if (terrain(x, y) === 'grass') blocked[x][y] = true; });
     const walkable = (x, y) => x >= 0 && y >= 0 && x < N && y < N && !blocked[x][y];
@@ -401,7 +416,7 @@
       const mr = () => (ms = (ms * 48271) % 2147483647) / 2147483647;
       for (let x = -2; x < N + 1; x += 2.2) for (const y of [0.6, 2.6]) peaks.push({ x: x + mr() * 1.2 + (y > 1 ? 1.1 : 0), y: y + mr() * 0.8, w: 170 + mr() * 90, h: 120 + mr() * 120 });
       peaks.sort((a, b) => (a.x + a.y) - (b.x + b.y));
-      peaks.forEach(m => {
+      if (!IMG.s_mountain) peaks.forEach(m => {
         const c = iso(m.x, m.y), top = { x: c.x + (mr() - 0.5) * 30, y: c.y - m.h };
         const L = { x: c.x - m.w / 2, y: c.y }, Rr = { x: c.x + m.w / 2, y: c.y }, F = { x: c.x + 8, y: c.y + m.w * 0.18 };
         poly([L, top, F], '#8DAE74'); poly([F, top, Rr], '#6F925E');
@@ -532,7 +547,20 @@
       world.appendChild(el);
       return el;
     }
+    function addScenery() {
+      SCENERY.forEach(c => {
+        const m = SCN[c.k], L = iso(c.x, c.y + c.n), R = iso(c.x + c.n, c.y);
+        const k = (R.x - L.x) / m.W;
+        const el = document.createElement('img');
+        el.className = 'ent deco scn'; el.src = IMG['s_' + c.k]; el.alt = '';
+        el.style.width = (m.W * k).toFixed(1) + 'px';
+        if (c.flip) el.style.transform = 'scaleX(-1)';
+        place(el, L.x, L.y - m.y * k, iso(c.x + c.n / 2, c.y + c.n / 2).y - 0.5);
+        world.appendChild(el);
+      });
+    }
     function addDecor() {
+      addScenery();
       LAMPS.forEach(([x, y]) => addSprite('street_lamp', x, y).classList.add('lamp'));
       BENCHES.forEach(([x, y]) => addSprite('bench', x, y));
       MAILBOXES.forEach(([x, y]) => addSprite('mailbox', x, y));
