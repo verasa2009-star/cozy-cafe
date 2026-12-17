@@ -141,6 +141,8 @@
       content: '穿著中'; position: absolute; top: -9px; right: -4px;
       background: var(--green); color: #FFF; font-size: 0.72rem; font-weight: 900; padding: 2px 8px; border-radius: 99px;
     }
+    .item.ride.wearing::after { content: '騎乘中'; }
+    .item.ride.walk.wearing::after { content: '目前狀態'; }
 
     .earn {
       background: #FFF; border: 3px dashed #D9C9EE; border-radius: 20px; padding: 10px 14px;
@@ -277,7 +279,7 @@
     const RIDES = [
       { id: null, en: 'Walk', zh: '走路', price: 0 },
       { id: 'v_bike', img: 'bike', en: 'Bike', zh: '腳踏車', price: 20 },
-      { id: 'v_scooter', img: 'scooter', en: 'Scooter', zh: '滑板車', price: 30 },
+      { id: 'v_scooter', img: 'scooter', en: 'Scooter', zh: '摩托車', price: 30 },
       { id: 'v_car', img: 'car', en: 'Car', zh: '汽車', price: 50 },
       { id: 'v_plane', img: 'plane', en: 'Airplane', zh: '飛機', price: 80 },
       { id: 'v_spaceship', img: 'spaceship', en: 'Spaceship', zh: '太空船', price: 120 },
@@ -372,7 +374,7 @@
         items.forEach(o => {
           const b = document.createElement('button');
           const owned = isOwned(o), wearing = isWearing(o);
-          b.className = 'item' + (isBag(o) ? ' bag' : '') + (isRide(o) ? ' ride' : '') + (owned ? ' owned' : '') + (wearing ? ' wearing' : '') + (trying === o ? ' trying' : '');
+          b.className = 'item' + (isBag(o) ? ' bag' : '') + (isRide(o) ? ' ride' + (!o.id ? ' walk' : '') : '') + (owned ? ' owned' : '') + (wearing ? ' wearing' : '') + (trying === o ? ' trying' : '');
           const pic = picOf(o) ? `<img class="pic" src="${picOf(o)}" alt="">` : `<div class="pic none">${isRide(o) ? '🚶' : '🚫'}</div>`;
           b.innerHTML = pic + `<span class="en">${o.en}</span><span class="zh">${o.zh}</span>` +
             `<span class="price">${owned ? (wearing ? (isRide(o) ? (o.id ? '✔ 騎著' : '✔ 走路') : isBag(o) ? '✔ 背著' : '✔ 穿著') : '已擁有') : '🪙 ' + o.price}</span>`;
