@@ -33,39 +33,24 @@
     .book { border: none; cursor: pointer; background: #2D8A6F; color: #FFF; border-radius: 99px; padding: 6px 16px;
       font-weight: 900; font-size: 1.05rem; box-shadow: 0 4px 0 #1F6E5A; font-family: inherit; }
     @keyframes bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
-    .games { width: 100%; max-width: 520px; display: flex; flex-direction: column; gap: 16px; }
-    .game {
-      display: flex;
-      align-items: center;
-      gap: 14px;
-      padding: 16px;
-      border-radius: 24px;
-      background: #FFF;
-      text-decoration: none;
-      color: inherit;
-      box-shadow: 0 6px 0 rgba(109, 76, 61, 0.15), 0 8px 20px rgba(109, 76, 61, 0.1);
-      border: 4px solid;
-      transition: transform 0.12s;
-    }
-    .game:active { transform: translateY(3px); }
-    .game.cafe { border-color: #F48C42; }
-    .game.restaurant { border-color: #E63946; }
-    .game.station { border-color: #2B6CB0; }
-    .game.hotel { border-color: #C0392B; }
-    .game.cinema { border-color: #7B1E2B; }
-    .game.town { border-color: #4CAF50; background: linear-gradient(90deg, #FFF 55%, #E6F7DC); }
-    .game.bakery { border-color: #C77B30; background: linear-gradient(90deg, #FFF 60%, #FFF1E2); }
-    .game.shop { border-color: #7B4FC9; background: linear-gradient(90deg, #FFF 60%, #F6EFFD); }
+    .town-card { display: block; width: 100%; max-width: 760px; border-radius: 28px; overflow: hidden; background: #FFF;
+      text-decoration: none; color: inherit; border: 5px solid #4CAF50;
+      box-shadow: 0 7px 0 rgba(46, 125, 50, 0.35), 0 12px 28px rgba(109, 76, 61, 0.18); transition: transform 0.12s; }
+    .town-card:active { transform: translateY(4px); }
+    .town-pic { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; animation: drift 14s ease-in-out infinite alternate; }
+    @keyframes drift { from { transform: scale(1.02) translateX(-0.8%); } to { transform: scale(1.06) translateX(0.8%); } }
+    .town-pic-wrap { overflow: hidden; }
+    .town-bar { display: flex; align-items: center; gap: 12px; padding: 14px 16px; background: linear-gradient(90deg, #FFF 50%, #E6F7DC); position: relative; }
+    .town-bar .name { font-size: 1.5rem; font-weight: 900; color: #2E7D32; }
+    .town-bar .desc { font-size: 0.9rem; color: #8C7362; font-weight: 700; margin-top: 2px; }
+    .enter { margin-left: auto; flex: none; background: #4CAF50; color: #FFF; font-weight: 900; font-size: 1.3rem;
+      border-radius: 99px; padding: 10px 20px; box-shadow: 0 5px 0 #2E7D32; animation: pulse 1.6s ease-in-out infinite; }
+    @keyframes pulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.07); } }
     .wallet {
       display: inline-flex; align-items: center; gap: 6px;
       background: #FFF; border: 3px solid #F4B400; border-radius: 99px; padding: 4px 16px;
       font-weight: 900; font-size: 1.2rem; text-decoration: none; color: inherit;
     }
-    .game .icon { font-size: 3rem; line-height: 1; }
-    .game .name { font-size: 1.35rem; font-weight: 900; }
-    .game .desc { font-size: 0.9rem; color: #8C7362; font-weight: 700; margin-top: 2px; }
-    .game .go { margin-left: auto; font-size: 1.8rem; }
-    .new { display: inline-block; background: #E63946; color: #FFF; font-size: 0.7rem; padding: 2px 8px; border-radius: 99px; vertical-align: middle; margin-left: 4px; }
     footer { margin-top: auto; padding-top: 24px; font-size: 0.7rem; color: #B09A8A; }
     .inapp-banner {
       width: 100%; max-width: 520px; margin-bottom: 14px; padding: 12px 14px;
@@ -87,78 +72,22 @@
     <div class="me-name" id="meName" onclick="editMe()"></div>
   </div>
   <h1>英語小店長</h1>
-  <p class="sub">選一間店，開始打工學英文吧！</p>
+  <p class="sub">走進快樂小鎮，開始打工學英文吧！</p>
   <div class="money-row">
     <div class="wallet wallet-badge"></div>
     <button class="book" onclick="Wallet.openBook()">📒 存摺</button>
   </div>
 
-  <div class="games">
-    <a class="game town" href="town/">
-      <span class="icon">🗺️</span>
+  <a class="town-card" href="town/">
+    <div class="town-pic-wrap"><img class="town-pic" src="images/hub_town.webp" alt="快樂小鎮全景"></div>
+    <div class="town-bar">
       <span>
-        <div class="name">快樂小鎮 <span class="new">NEW</span></div>
-        <div class="desc">在小鎮裡走來走去，走進每一棟房子學英文</div>
+        <div class="name">🗺️ 快樂小鎮</div>
+        <div class="desc">在小鎮裡走來走去，走進每一棟房子打工、學英文、買東西</div>
       </span>
-      <span class="go">▶️</span>
-    </a>
-    <a class="game cafe" href="cafe/">
-      <span class="icon">☕</span>
-      <span>
-        <div class="name">Cozy Café</div>
-        <div class="desc">咖啡廳：珍奶、牛奶、咖啡、可樂</div>
-      </span>
-      <span class="go">▶️</span>
-    </a>
-    <a class="game restaurant" href="restaurant/">
-      <span class="icon">🍝</span>
-      <span>
-        <div class="name">快樂小餐廳</div>
-        <div class="desc">餐廳：牛排、義大利麵、披薩、沙拉</div>
-      </span>
-      <span class="go">▶️</span>
-    </a>
-    <a class="game station" href="station/">
-      <span class="icon">🚉</span>
-      <span>
-        <div class="name">快樂火車站</div>
-        <div class="desc">火車站：幫迷路的旅客指路</div>
-      </span>
-      <span class="go">▶️</span>
-    </a>
-    <a class="game hotel" href="hotel/">
-      <span class="icon">🏨</span>
-      <span>
-        <div class="name">快樂大飯店</div>
-        <div class="desc">飯店：滑雪、健行、釣魚、浮潛</div>
-      </span>
-      <span class="go">▶️</span>
-    </a>
-    <a class="game cinema" href="cinema/">
-      <span class="icon">🎬</span>
-      <span>
-        <div class="name">快樂電影院 <span class="new">NEW</span></div>
-        <div class="desc">電影院：動作片、冒險片、喜劇片、劇情片、科幻片、奇幻片</div>
-      </span>
-      <span class="go">▶️</span>
-    </a>
-    <a class="game bakery" href="bakery/">
-      <span class="icon">🧁</span>
-      <span>
-        <div class="name">快樂麵包店</div>
-        <div class="desc">生日限量蛋糕：買了開派對、吹蠟燭！</div>
-      </span>
-      <span class="go">▶️</span>
-    </a>
-    <a class="game shop" href="shop/">
-      <span class="icon">🛍️</span>
-      <span>
-        <div class="name">快樂小商店</div>
-        <div class="desc">用打工賺的金幣買衣服、鞋子、包包</div>
-      </span>
-      <span class="go">▶️</span>
-    </a>
-  </div>
+      <span class="enter">進去 ▶</span>
+    </div>
+  </a>
 
   <footer>配音：ElevenLabs</footer>
 
