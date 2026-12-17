@@ -584,7 +584,19 @@
       background: #FF8FAB; color: #FFF; border: 4px solid #FFF; border-radius: 999px; padding: 14px 26px;
       font: 900 1.3rem inherit; font-family: inherit; box-shadow: 0 6px 0 rgba(0,0,0,0.25); animation: wiggle 0.8s ease-in-out infinite;
     }
-    .splash .hall-pic { width: 100%; max-width: 360px; max-height: 40vh; object-fit: cover; object-position: center 30%; border-radius: 18px; border: 4px solid #7B1E2B; box-shadow: 0 6px 16px rgba(0,0,0,0.2); }
+    /* 開場：整張電影院圖當主角，片名和小小的開始鍵放在圖的下方 */
+    .splash#stage-0 { flex: none; padding: 8px; }
+    .hall-wrap { position: relative; width: 100%; border-radius: 18px; overflow: hidden; border: 4px solid #7B1E2B; box-shadow: 0 6px 16px rgba(0,0,0,0.2); }
+    .hall-wrap .hall-pic { display: block; width: 100%; height: auto; max-height: calc(100vh - 190px); object-fit: cover; object-position: center top; cursor: pointer; }
+    .hall-bar {
+      position: absolute; left: 0; right: 0; bottom: 0; display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      padding: 28px 14px 12px; background: linear-gradient(180deg, transparent, rgba(40,10,20,0.85) 45%);
+    }
+    .hall-title { text-align: left; color: #FFE08A; line-height: 1.2; text-shadow: 0 2px 4px rgba(0,0,0,0.6); }
+    .hall-title b { display: block; font-size: 1.5rem; color: #FFF; }
+    .hall-title small { font-size: 0.8rem; font-weight: 900; letter-spacing: 2px; }
+    .hall-bar .play-btn { width: 66px; height: 66px; flex: none; box-shadow: 0 5px 0 #1E3A5F; }
+    .hall-bar .play-btn svg { width: 30px; height: 30px; margin-left: 5px; }
     .hidden { display: none !important; }
   </style>
 </head>
@@ -610,12 +622,15 @@
   <main>
     <!-- ========== 開始畫面 ========== -->
     <section class="card splash" id="stage-0">
-      <div class="station-sign">🎬 HAPPY CINEMA</div>
-      <img class="hall-pic" data-char="hall" alt="電影院售票中心">
-      <h1>快樂電影院</h1>
-      <button class="play-btn" onclick="startGame()" aria-label="開始">
-        <svg viewBox="0 0 64 64"><path d="M14 8 L56 32 L14 56 Z" fill="#FFF" stroke="#FFF" stroke-width="6" stroke-linejoin="round"/></svg>
-      </button>
+      <div class="hall-wrap">
+        <img class="hall-pic" data-char="hall" alt="電影院售票中心" onclick="startGame()">
+        <div class="hall-bar">
+          <div class="hall-title"><b>快樂電影院</b><small>🎬 HAPPY CINEMA</small></div>
+          <button class="play-btn" onclick="startGame()" aria-label="開始">
+            <svg viewBox="0 0 64 64"><path d="M14 8 L56 32 L14 56 Z" fill="#FFF" stroke="#FFF" stroke-width="6" stroke-linejoin="round"/></svg>
+          </button>
+        </div>
+      </div>
     </section>
 
     <!-- ========== 第 1 關：聽 ========== -->
