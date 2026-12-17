@@ -363,7 +363,7 @@
       bench: { y: 85, W: 240 },
       flower_bed: { y: 91, W: 240 },
       flower_bush: { y: 116, W: 240 },
-      fountain: { y: 71, W: 240 },
+      fountain: { y: 311, W: 480 },   // 廣場的大噴水池（Muse 畫的新圖）
       mailbox: { y: 136, W: 240 },
       street_lamp: { y: 193, W: 240 },
       tree_big: { y: 192, W: 240 },
@@ -826,7 +826,7 @@
       });
       // 綠洲的小水池
       { const el = document.createElement('div'); el.className = 'ent oasis'; const c = iso(OASIS.x + 0.5, OASIS.y + 0.5); place(el, c.x, c.y, 0.5); world.appendChild(el); }
-      if (hasDeco('fountain')) { addSprite('fountain', BIG_FOUNTAIN.x, BIG_FOUNTAIN.y, BIG_FOUNTAIN.n); return; }
+      if (hasDeco('fountain')) { addSprite('fountain', BIG_FOUNTAIN.x, BIG_FOUNTAIN.y, BIG_FOUNTAIN.n, 3.4); return; }
       const f = iso(PLAZA.x, PLAZA.y), el = document.createElement('div');
       el.className = 'ent tree'; el.textContent = '⛲'; el.style.fontSize = '120px';
       place(el, f.x, f.y + 10, f.y);
