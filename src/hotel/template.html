@@ -951,10 +951,15 @@
       goStage(1);
     }
 
+    // 「說」關卡可以說的字（說了這些以外奇怪的話會扣愛心）
+    const SPEAK_VOCAB = { 2: [...ACTS.map(a => a.en), 'do you want wanna would like to go try today tomorrow',
+      'ski skis sky skin skating skier high king hyking biking liking fish fission feeshing snork snore norkel snorkle snorkel'] };
+
     function goStage(n) {
       stopVoice();
       stopListening();
       currentStage = n;
+      Wallet.speakReset(n);
       for (let i = 0; i <= 4; i++) $('stage-' + i).classList.toggle('hidden', i !== n);
       refreshPills();
       if (n === 1) startPosters();
@@ -1284,7 +1289,9 @@
         for (const result of e.results) {
           for (const alt of result) texts.push(normalize(alt.transcript));
         }
-        onTexts(texts.filter(Boolean));
+        const said = texts.filter(Boolean);
+        if (Wallet.speakGuard(stage, said, fbEl)) return;   // 說了奇怪的話 → 扣愛心
+        onTexts(said);
       };
 
       rec.onerror = (e) => {

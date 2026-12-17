@@ -1084,10 +1084,15 @@
       goStage(1);
     }
 
+    // 「說」關卡可以說的字（說了這些以外奇怪的話會扣愛心）
+    const SPEAK_VOCAB = { 2: ['go turn walk take straight left right up down upstairs downstairs stairs stair and then first next on '
+      + 'the way to platform train station ahead there here it there\'s follow me come this that', 'strait street strike lift loft laughed write rite wright ride'] };
+
     function goStage(n) {
       stopVoice();
       stopListening();
       currentStage = n;
+      Wallet.speakReset(n);
       for (let i = 0; i <= 4; i++) $('stage-' + i).classList.toggle('hidden', i !== n);
       refreshPills();
       if (n === 1) startSigns();
@@ -1511,7 +1516,9 @@
         for (const result of e.results) {
           for (const alt of result) texts.push(normalize(alt.transcript));
         }
-        onTexts(texts.filter(Boolean));
+        const said = texts.filter(Boolean);
+        if (Wallet.speakGuard(stage, said, fbEl)) return;   // 說了奇怪的話 → 扣愛心
+        onTexts(said);
       };
 
       rec.onerror = (e) => {

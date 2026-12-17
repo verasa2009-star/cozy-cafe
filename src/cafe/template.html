@@ -1614,7 +1614,9 @@
         for (const result of e.results) {
           for (const alt of result) texts.push(normalize(alt.transcript));
         }
-        onTexts(texts.filter(Boolean));
+        const said = texts.filter(Boolean);
+        if (Wallet.speakGuard(stage, said, fbEl)) return;   // 說了奇怪的話 → 扣愛心
+        onTexts(said);
       };
 
       rec.onerror = (e) => {
@@ -1695,6 +1697,13 @@
       }, 900);
     }
 
+    // 「說」關卡可以說的字（說了這些以外奇怪的話會扣愛心）
+    const SPEAK_VOCAB = (() => {
+      const drinks = DRINKS.flatMap(d => [d.en, ...(d.alts || [])]);
+      const polite = 'would you like some a cup of glass can i get have want';
+      return { 1: [...drinks, polite], 3: [...drinks, polite] };
+    })();
+
     function goStage(n) {
       // 每一關都可以直接點進去玩；已經玩完的關卡，再點進去就重新玩一次
       stopListening();
@@ -1719,6 +1728,7 @@
       if (n !== 2) CB.target = null;
 
       currentStage = n;
+      Wallet.speakReset(n);
       for (let i = 0; i <= 5; i++) $('stage-' + i).classList.toggle('hidden', i !== n);
       refreshPills();
       showScene(n);

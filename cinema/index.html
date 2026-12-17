@@ -929,6 +929,7 @@
       }
       // 存錢或花錢，同時記在存摺上（同一天、同一件事會合併成一行）
       function add(n, what) {
+        if (n > 0) { const st = curStage(); if (st && SG.hearts[st] !== undefined) SG.earned[st] = (SG.earned[st] || 0) + n; }
         const d = data();
         const before = d.coins;
         d.coins = Math.max(0, d.coins + n);
@@ -1042,9 +1043,118 @@
         return true;
       }
 
+
+      /* =========================================================
+         「說」關卡的愛心：小朋友故意說奇怪的話（不是這一關句子裡的字）就扣一顆愛心，
+         五顆都沒了，這一關要重玩，並扣掉這一關賺的金幣。
+         遊戲要定義 SPEAK_VOCAB = { 關卡: ['這一關可以說的句子或字', …] }
+         ========================================================= */
+      const SG = { hearts: {}, earned: {}, el: {} };
+      const FILLER = ("a an the and or so um umm uh uhh er ah oh ooh okay ok yes yeah yep no nope please thank thanks you your "
+        + "hi hello hey sir madam mam maam miss mister excuse me i im i'm my it its is are was to of for some sorry wait what "
+        + "well hmm mm let lets let's see think").split(' ');
+      function curStage() { try { return typeof currentStage === 'number' ? currentStage : null; } catch (e) { return null; } }
+      function vocabOf(stage) {
+        try { return (typeof SPEAK_VOCAB !== 'undefined' && SPEAK_VOCAB[stage]) || null; } catch (e) { return null; }
+      }
+      function lev(a, b) {
+        const m = a.length, n = b.length, d = Array.from({ length: m + 1 }, (_, i) => [i]);
+        for (let j = 1; j <= n; j++) d[0][j] = j;
+        for (let i = 1; i <= m; i++) for (let j = 1; j <= n; j++)
+          d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+        return d[m][n];
+      }
+      // 回傳最像正常回答的那一個辨識結果裡，「不該出現的字」
+      function oddWords(texts, vocab) {
+        const allowed = new Set(FILLER);
+        vocab.join(' ').toLowerCase().split(/[^a-z']+/).forEach(w => { if (w) allowed.add(w); });
+        const list = [...allowed].filter(w => w.length >= 3);
+        const ok = w => w.length <= 2 || allowed.has(w) || list.some(a => {
+          if (w.length >= 4 && a.length >= 4 && (a.startsWith(w) || w.startsWith(a))) return true;
+          return 1 - lev(w, a) / Math.max(w.length, a.length) >= 0.7;   // 發音不準、聽錯一點點不算
+        });
+        let best = null;
+        texts.forEach(t => {
+          const odd = String(t).toLowerCase().split(/[^a-z']+/).filter(w => w && !ok(w));
+          if (best === null || odd.length < best.length) best = odd;
+        });
+        return best || [];
+      }
+      function heartsEl(stage) {
+        if (SG.el[stage] && document.body.contains(SG.el[stage])) return SG.el[stage];
+        const sec = document.getElementById('stage-' + stage);
+        if (!sec) return null;
+        const el = document.createElement('div');
+        el.className = 'sg-hearts';
+        el.setAttribute('aria-label', '愛心');
+        sec.insertBefore(el, sec.firstChild);
+        SG.el[stage] = el;
+        return el;
+      }
+      function drawHearts(stage, breakIdx) {
+        const el = heartsEl(stage); if (!el) return;
+        const h = SG.hearts[stage];
+        el.innerHTML = '<small>說英文愛心</small>' + [0, 1, 2, 3, 4].map(i =>
+          `<span class="${i >= h ? 'lost' : ''}${i === breakIdx ? ' breaking' : ''}">${i >= h ? '🤍' : '❤️'}</span>`).join('');
+      }
+      // 遊戲的 goStage() 每次進一關都會呼叫
+      function speakReset(stage) {
+        document.querySelector('.sg-over')?.remove();
+        if (!vocabOf(stage)) return;
+        SG.hearts[stage] = 5; SG.earned[stage] = 0;
+        drawHearts(stage);
+      }
+      function buzz() {
+        try {
+          const C = window.AudioContext || window.webkitAudioContext; if (!C) return;
+          const ac = buzz.ac || (buzz.ac = new C()), o = ac.createOscillator(), g = ac.createGain();
+          o.type = 'sawtooth'; o.frequency.setValueAtTime(220, ac.currentTime); o.frequency.linearRampToValueAtTime(140, ac.currentTime + 0.35);
+          g.gain.setValueAtTime(0.12, ac.currentTime); g.gain.exponentialRampToValueAtTime(0.001, ac.currentTime + 0.4);
+          o.connect(g).connect(ac.destination); o.start(); o.stop(ac.currentTime + 0.4);
+        } catch (e) {}
+      }
+      // 在 listenOnce 聽到話以後先檢查；說了奇怪的話回傳 true（遊戲就不用再判斷對錯）
+      function speakGuard(stage, texts, fbEl) {
+        const vocab = vocabOf(stage);
+        if (!vocab || !texts.length) return false;
+        if (SG.hearts[stage] === undefined) speakReset(stage);
+        const odd = oddWords(texts, vocab);
+        if (!odd.length) return false;
+        SG.hearts[stage] = Math.max(0, SG.hearts[stage] - 1);
+        const left = SG.hearts[stage];
+        drawHearts(stage, left);
+        buzz();
+        if (fbEl) fbEl.textContent = `🙉 我聽到奇怪的話「${odd.slice(0, 3).join(' ')}」！要好好說英文喔 💔` + (left ? ` 還有 ${left} 顆愛心` : '');
+        try { const b = document.querySelector('#stage-' + stage + ' .mic-btn, #micBtn' + stage); b && b.classList.add('nudge'); } catch (e) {}
+        if (left <= 0) setTimeout(() => speakOver(stage), 900);
+        return true;
+      }
+      function speakOver(stage) {
+        const lose = SG.earned[stage] || 0;
+        SG.earned[stage] = 0;
+        if (lose > 0) { try { if (typeof addStars === 'function') addStars(-lose); else add(-lose, '愛心用完了'); } catch (e) { add(-lose, '愛心用完了'); } }
+        const box = document.createElement('div');
+        box.className = 'sg-over';
+        box.innerHTML = `<div class="sg-card"><div class="sg-big">💔</div><div>愛心用完了！<br>說英文的時候不可以亂說話喔<br>這一關要重玩${lose > 0 ? `<br>扣掉這一關賺的 🪙 ${lose}` : ''}</div>
+          <button type="button">🔄 重玩這一關</button></div>`;
+        box.querySelector('button').onclick = () => { box.remove(); try { goStage(stage); } catch (e) { location.reload(); } };
+        document.body.appendChild(box);
+      }
       const css = document.createElement('style');
       css.textContent = `
         img.me { object-fit: contain; object-position: 50% 100%; }
+        .sg-hearts { display: flex; justify-content: flex-end; align-items: center; gap: 1px; font-size: 1.15rem; margin: 0 0 4px; }
+        .sg-hearts small { font-size: 0.7rem; color: #9A7B6A; font-weight: 800; margin-right: 4px; }
+        .sg-hearts span { display: inline-block; transition: all 0.3s; }
+        .sg-hearts span.lost { filter: grayscale(1); opacity: 0.35; }
+        .sg-hearts span.breaking { animation: sgBreak 0.9s ease; }
+        @keyframes sgBreak { 30% { transform: scale(1.6) rotate(-15deg); } 60% { transform: scale(0.7) rotate(10deg); } }
+        .sg-over { position: fixed; inset: 0; z-index: 400; background: rgba(40,20,30,0.55); display: flex; align-items: center; justify-content: center; padding: 20px; }
+        .sg-card { background: #FFF; border-radius: 24px; padding: 22px 20px; text-align: center; font-weight: 800; font-size: 1.1rem; color: #4A3428;
+          line-height: 1.6; max-width: 320px; box-shadow: 0 10px 30px rgba(0,0,0,0.3); }
+        .sg-big { font-size: 3rem; }
+        .sg-card button { margin-top: 12px; border: none; border-radius: 99px; background: #E63946; color: #FFF; font-weight: 900; font-size: 1.1rem;
+          padding: 10px 22px; font-family: inherit; box-shadow: 0 4px 0 rgba(0,0,0,0.25); cursor: pointer; }
         .wallet-badge { display: inline-flex; align-items: center; gap: 4px; cursor: pointer; text-decoration: none; color: inherit;
           padding-left: 6px !important; user-select: none; }
         .wallet-badge .wl-icon { width: 30px; height: 26px; flex-shrink: 0; filter: drop-shadow(0 2px 0 rgba(0,0,0,0.2)); }
@@ -1122,7 +1232,7 @@
       document.head.appendChild(css);
       if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', setupBadges);
       else setupBadges();
-      return { data, save, add, render, setupBadges, openBook, avatar, askProfile, ensureProfile, get coins() { return data().coins; } };
+      return { data, save, add, render, setupBadges, openBook, avatar, askProfile, ensureProfile, speakGuard, speakReset, oddWords, get coins() { return data().coins; } };
     })();
 
     const IMG = {
@@ -1397,10 +1507,15 @@
       goStage(1);
     }
 
+    // 「說」關卡可以說的字（說了這些以外奇怪的話會扣愛心）
+    const SPEAK_VOCAB = { 2: [...MOVIES.flatMap(m => [m.en, m.full, m.the]), 'do you want wanna would like to watch see a an movie film',
+      'actions akshan adventures venture comedies comity commodity comic kamede drummer drawma dramma science sci fi scifi sigh sky psy sai wifi fantastic fanta'] };
+
     function goStage(n) {
       stopVoice();
       stopListening();
       currentStage = n;
+      Wallet.speakReset(n);
       for (let i = 0; i <= 4; i++) $('stage-' + i).classList.toggle('hidden', i !== n);
       refreshPills();
       if (n === 1) startPosters();
@@ -1690,7 +1805,9 @@
         for (const result of e.results) {
           for (const alt of result) texts.push(normalize(alt.transcript));
         }
-        onTexts(texts.filter(Boolean));
+        const said = texts.filter(Boolean);
+        if (Wallet.speakGuard(stage, said, fbEl)) return;   // 說了奇怪的話 → 扣愛心
+        onTexts(said);
       };
 
       rec.onerror = (e) => {
