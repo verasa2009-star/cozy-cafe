@@ -196,6 +196,7 @@
       cinema:       { zh: '快樂電影院', en: 'Cinema',         ico: '🎬', c: '#7B1E2B', href: '../cinema/' },
       fire_station: { zh: '消防局',     en: 'Fire Station',   ico: '🚒', c: '#D62F2F' },
       police:       { zh: '警察局',     en: 'Police Station', ico: '👮', c: '#26408B' },
+      home:         { zh: '我的家',     en: 'My Home',        ico: '🏠', c: '#A0673A', home: true },
     };
     const ROWS = [
       ['farm', 'zoo', 'park', 'museum', 'airport'],
@@ -208,6 +209,9 @@
     ROWS.forEach((row, r) => row.forEach((id, c) => BUILDINGS.push(Object.assign({
       id, x: LOT_X[c], y: LOT_Y[r], wide: 3, wall: '#FFF6E5', roof: INFO[id].c, h: 70
     }, INFO[id]))));
+    // 小店長的家：森林邊的小木屋（2×2 格），門前有一條小土路接到左邊的大馬路
+    const HOME = { x: X0 - 4, y: CY + 13 };
+    BUILDINGS.push(Object.assign({ id: 'home', x: HOME.x, y: HOME.y, wide: 2, wall: '#FFF6E5', roof: INFO.home.c, h: 60 }, INFO.home));
     // Muse 畫的房子圖：記下圖上草地底座的左角、右角（圖片寬 W 時的座標），用來對準地圖的格子；
     // door = 門在左下那一面的哪裡（0 = 最左邊，1 = 最右邊，沒寫就是中間）
     const ART = {
@@ -236,6 +240,7 @@
       station: { L: [0, 306], R: [560, 306], W: 560 },
       toys: { L: [0, 376], R: [560, 373], W: 560 },
       zoo: { L: [0, 283], R: [560, 287], W: 560 },
+      home: { L: [0, 244], R: [420, 244], W: 420, door: 0.64 },
     };
     BUILDINGS.forEach(b => {
       b.w = b.wide || 2; b.d = b.wide || 2;      // 寬（x 方向）、深（y 方向）
@@ -258,6 +263,15 @@
       else if (t === 'beach') { if (r < 0.05) PROPS.push([x, y, '⛱️', 40, true]); else if (r < 0.11) PROPS.push([x, y, ['🐚', '🦀', '⭐'][Math.floor(r * 100) % 3], 20, false]); }
       else if (t === 'sea') { if (y >= Y1 + 5 && r < 0.025) PROPS.push([x, y, ['⛵', '🚤', '🐳', '🐬'][Math.floor(r * 1000) % 4], 44, true, 'bob']); }
     }
+    // 家門口的小土路，和家旁邊的空地（樹拿掉）
+    const homeB = BUILDINGS.find(b => b.id === 'home');
+    const HOME_PATH = [];
+    for (let x = homeB.door.x; x < X0; x++) HOME_PATH.push([x, homeB.door.y]);
+    const isHomePath = (x, y) => y === homeB.door.y && x >= homeB.door.x && x < X0;
+    [TREES, FLOWERS].forEach(list => { for (let i = list.length - 1; i >= 0; i--) {
+      const [x, y] = list[i];
+      if (x >= homeB.x - 1 && x < X0 && y >= homeB.y - 1 && y <= homeB.door.y + 1) list.splice(i, 1);
+    } });
     // Muse 畫的裝飾小物（每個都有一格草地底座）：圖片寬 W 時，底座左右角的 y
     const DECO = {
       bench: { y: 85, W: 240 },
@@ -337,6 +351,7 @@
       for (let x = 0; x < N; x++) for (let y = 0; y < N; y++) {
         const pts = [iso(x, y), iso(x + 1, y), iso(x + 1, y + 1), iso(x, y + 1)];
         if (isRoad(x, y)) { poly(pts, '#C9BBA8', '#B5A792'); continue; }
+        if (isHomePath(x, y)) { poly(pts, '#C8A574', '#B8925F'); continue; }
         const t = terrain(x, y), col = GROUND[t][(x + y) % 2];
         poly(pts, col, t === 'sea' ? null : 'rgba(255,255,255,0.12)');
       }
@@ -456,7 +471,7 @@
     function addBuildings() {
       BUILDINGS.forEach(b => {
         const el = document.createElement('div');
-        el.className = 'ent bld' + (b.href ? '' : ' soon');
+        el.className = 'ent bld' + (b.href || b.home ? '' : ' soon');
         el.dataset.id = b.id;
         el.style.setProperty('--c', b.c);
         // 之後有 Muse 畫的圖（images/town/<id>.webp）就用圖，沒有就畫方塊
@@ -554,7 +569,7 @@
 
     /* ---------- 小店長 ---------- */
     const me = { fx: 0, fy: 0, path: [], target: null, el: null, flip: false, away: false };
-    { const c = BUILDINGS.find(b => b.id === 'cafe'); me.fx = c.door.x + 0.5; me.fy = c.door.y + 0.5; }
+    me.fx = homeB.door.x + 0.5; me.fy = homeB.door.y + 0.5;   // 第一次來，從家門口出發
     try {
       const s = JSON.parse(localStorage.getItem('happyTown.townPos'));
       if (s && walkable(Math.floor(s.x), Math.floor(s.y))) { me.fx = s.x; me.fy = s.y; }
@@ -675,7 +690,8 @@
       const p = $('panel');
       p.style.setProperty('--c', b.c);
       p.innerHTML = `<div class="p-ico">${b.ico}</div><div class="p-txt"><div class="p-name">${b.zh}</div><div class="p-en">${b.en}</div></div>` +
-        (b.href ? `<button class="btn go" id="goIn">進去 ▶</button>` : `<button class="btn soon" disabled>🚧 即將開放</button>`) +
+        (b.href ? `<button class="btn go" id="goIn">進去 ▶</button>` :
+         b.home ? `<button class="btn soon" disabled>🛋️ 裝修<br>快要開放</button>` : `<button class="btn soon" disabled>🚧 即將開放</button>`) +
         `<button class="btn x" id="noIn">✕</button>`;
       p.classList.remove('hidden');
       $('garage').classList.add('hidden');
