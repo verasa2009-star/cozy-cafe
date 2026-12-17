@@ -48,5 +48,5 @@ python3 src/build.py
 - 錢存在這台裝置的瀏覽器裡（localStorage `happyTown.v1`）。
 - 火車站第 4 關（寫）：看路線，用字母卡拼出紙條上缺的字，拼對得到車站紀念章，集滿 6 個完成。
 - 快樂大飯店（大廳服務員）：skiing、hiking、fishing、snorkeling。第 1 關（聽）、第 2 關（說：看客人的想像泡泡，問 Do you want to go …?）、第 3 關（讀：讀客人的英文卡片，前 3 題寫活動名稱、後 3 題給線索，點對的門）、第 4 關（寫：拉弓射箭，依序射中字母拼出 4 個單字，最後領薪水）都已完成。
-- 快樂電影院（小銷售員）：Action 動作片、Adventure 冒險片、Comedy 喜劇片、Drama 劇情片、Sci-fi（Science fiction）科幻片、Fantasy 奇幻片。第 1 關（聽：點海報聽英文，再聽客人想看什麼、點對的海報賣票）、第 2 關（說：看客人頭上的泡泡，問 Do you want to watch …?）、第 3 關（讀：讀客人的英文卡片，前 3 題寫電影種類、後 3 題給線索）、第 4 關（寫：爆米花機跳出字母，照順序點對的字母拼出 6 個單字，最後領薪水）。海報用的是使用者畫的電影院圖（`images/cinema/hall.webp`，海報切成 `mv_<種類>.webp`）；還沒錄的配音（`audio/cinema/` 的 c_w_、c_q_、c_ask_、zh_c_intro）先用瀏覽器語音。
+- 快樂電影院（小銷售員）：Action 動作片、Adventure 冒險片、Comedy 喜劇片、Drama 劇情片、Sci-fi（Science fiction）科幻片、Fantasy 奇幻片。第 1 關（聽：點海報聽英文，再聽客人想看什麼、點對的海報賣票）、第 2 關（說：看客人頭上的泡泡，問 Do you want to watch …?）、第 3 關（讀：讀客人的英文卡片，前 3 題寫電影種類、後 3 題給線索）、第 4 關（寫：爆米花機隨機跳出字母，照順序點對的字母拼出 6 個單字；每個字客人等 15 秒，剩 5 秒會不耐煩，時間到客人生氣走掉少 1 顆愛心，5 顆愛心用完這一關重玩並扣掉這一關賺的錢；全部拼完領薪水）。海報用的是使用者畫的電影院圖（`images/cinema/hall.webp`，海報切成 `mv_<種類>.webp`）；還沒錄的配音（`audio/cinema/` 的 c_w_、c_q_、c_ask_、zh_c_intro）先用瀏覽器語音。
 - 共用程式：`src/wallet.js`（build 時注入各遊戲）。
