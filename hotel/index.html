@@ -1148,22 +1148,41 @@
       const ACC = {
         acc_hat:        { slot: 'head',  x: 50, y: -10, w: 66, z: 1 },
         acc_headband:   { slot: 'head',  x: 50, y: -2,  w: 64, z: 1 },
-        acc_sunglasses: { slot: 'eyes',  x: 50, y: 22,  w: 48, z: 1, noBack: true },
-        acc_scarf:      { slot: 'neck',  x: 50, y: 36,  w: 52, z: 1 },
+        acc_sunglasses: { slot: 'eyes',  x: 50, y: 24.5, w: 48, z: 1, noBack: true },
+        acc_scarf:      { slot: 'neck',  x: 50, y: 41,  w: 48, z: 1 },
         acc_shoes:      { slot: 'feet',  x: 50, y: 85,  w: 64, z: 1 },
         acc_backpack:   { slot: 'back',  x: 76, y: 34,  w: 44, z: 0, back: { x: 50, y: 34, w: 50, z: 1 } },
         acc_wings:      { slot: 'back',  x: 50, y: 14,  w: 150, z: 0, back: { x: 50, y: 14, w: 150, z: 1 } },
         acc_umbrella:   { slot: 'hand',  x: 70, y: -40, w: 80, z: 1, rot: 12 },
       };
+      // 每張小店長圖的頭在哪裡（圖片高度的 %）：top 頭頂、eye 眼睛、neck 脖子；hx 臉的中心（寬度 %）
+      // 上面 ACC 的位置是照 girl（top 3, eye 30, neck 43, hx 48）調的，別的圖照這個表移過去
+      const ANCHOR = {
+        girl: [3, 30, 43, 48], girl_pink: [3, 30, 43, 48], girl_mint: [3, 30, 43, 48], girl_strawberry: [3, 35, 47, 48],
+        boy: [3, 34, 46, 51], boy_blueberry: [2, 34, 45, 54], boy_caramel: [2, 32, 42, 50], boy_matcha: [2, 31, 41, 45],
+        girl_back: [3, 30, 46, 50], girl_pink_back: [3, 30, 44, 48], girl_mint_back: [2, 30, 44, 50], girl_strawberry_back: [3, 30, 47, 52],
+        boy_back: [2, 30, 47, 50], boy_blueberry_back: [2, 30, 47, 46], boy_caramel_back: [2, 30, 40, 46], boy_matcha_back: [2, 30, 44, 50],
+        girl_front_right: [3, 31, 45, 52], girl_pink_front_right: [3, 31, 45, 52], girl_mint_front_right: [3, 33, 46, 52], girl_strawberry_front_right: [3, 35, 50, 55],
+        boy_front_right: [2, 37, 50, 55], boy_blueberry_front_right: [3, 38, 50, 55], boy_caramel_front_right: [2, 32, 45, 55], boy_matcha_front_right: [2, 35, 48, 55],
+        girl_back_right: [2, 30, 47, 50], girl_pink_back_right: [2, 30, 46, 50], girl_mint_back_right: [2, 30, 46, 50], girl_strawberry_back_right: [2, 30, 47, 50],
+        boy_back_right: [2, 30, 45, 50], boy_blueberry_back_right: [2, 30, 47, 48], boy_caramel_back_right: [2, 30, 40, 48], boy_matcha_back_right: [2, 30, 44, 52],
+      };
+      const REF = [3, 30, 43, 48];
       // 回傳 { behind, front } 兩層 HTML：behind 放在小店長圖後面，front 放在前面
-      function accLayers(IMG, back, over) {
+      // key = 現在顯示的是哪一張小店長圖（例如 boy_matcha_back），沒給就用自己的正面／背面
+      function accLayers(IMG, back, over, key) {
         const a = Object.assign({}, data().acc || {}, over || {});
         const out = { behind: '', front: '' };
+        if (!key) key = avatar() + (back ? '_back' : '');
+        const A = ANCHOR[key] || ANCHOR[key.replace(/^(girl|boy)_(pink|mint|strawberry|blueberry|caramel|matcha)/, '$1')] || REF;
         Object.values(a).forEach(id => {
           const L = ACC[id]; if (!L || !IMG[id]) return;
           if (back && L.noBack) return;
           const P = back && L.back ? L.back : L;
-          out[P.z ? 'front' : 'behind'] += `<img class="acc-l" src="${IMG[id]}" alt="" style="position:absolute;left:${P.x}%;top:${P.y}%;width:${P.w}%;height:auto;max-width:none;transform:translateX(-50%)${L.rot ? ` rotate(${L.rot}deg)` : ''};pointer-events:none">`;
+          // 頭上的東西跟著頭頂、眼鏡跟著眼睛、圍巾跟著脖子移動
+          const dy = L.slot === 'head' || L.slot === 'hand' ? A[0] - REF[0] : L.slot === 'eyes' ? A[1] - REF[1] : L.slot === 'neck' || L.slot === 'back' ? A[2] - REF[2] : 0;
+          const dx = L.slot === 'head' || L.slot === 'eyes' || L.slot === 'neck' ? A[3] - REF[3] : 0;
+          out[P.z ? 'front' : 'behind'] += `<img class="acc-l" src="${IMG[id]}" alt="" style="position:absolute;left:${P.x + dx}%;top:${P.y + dy}%;width:${P.w}%;height:auto;max-width:none;transform:translateX(-50%)${L.rot ? ` rotate(${L.rot}deg)` : ''};pointer-events:none">`;
         });
         return out;
       }

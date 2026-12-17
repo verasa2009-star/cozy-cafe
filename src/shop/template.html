@@ -444,7 +444,7 @@
       pi.dataset.id = pt || '';
       // 配件（試戴中的也先戴上去看看）
       const ov = trying && isAcc(trying) ? { [accSlot(trying)]: trying.id } : null;
-      const L = Wallet.accLayers(IMG, false, ov);
+      const L = Wallet.accLayers(IMG, false, ov, show ? `${gender()}_${show}` : gender());
       $('accBehind').innerHTML = L.behind; $('accFront').innerHTML = L.front;
       if (twirl) { img.classList.remove('twirl'); void img.offsetWidth; img.classList.add('twirl'); }
       $('tryingTag').classList.toggle('hidden', !trying);

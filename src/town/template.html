@@ -800,6 +800,7 @@
       posMe();
     }
     // 往遠處走 → 換成背面圖；往前走 → 正面圖
+    let IMG_KEY = null;   // 圖片網址 → 名字（配件要知道現在是哪一張圖）
     function faceDir() {
       const f = me.el && me.el.querySelector('.kid-face');
       if (!f) return;
@@ -814,9 +815,10 @@
       // 配件跟著換方向：背面的時候眼鏡看不到、背包和翅膀在前面
       const isBack = want === f.dataset.back && want !== f.dataset.front || (want === f.dataset.bd && !!want);
       const ab = me.el.querySelector('.accs.behind'), af = me.el.querySelector('.accs.front');
-      if (ab && me.accBack !== isBack) {
-        me.accBack = isBack;
-        const L = Wallet.accLayers(IMG, isBack);
+      if (ab && me.accBack !== want) {
+        me.accBack = want;
+        if (!IMG_KEY) { IMG_KEY = {}; for (const k in IMG) IMG_KEY[IMG[k]] = k; }
+        const L = Wallet.accLayers(IMG, isBack, null, IMG_KEY[want]);
         ab.innerHTML = L.behind; af.innerHTML = L.front;
       }
       if (ab) { ab.classList.toggle('mir', mir); af.classList.toggle('mir', mir); }
