@@ -220,14 +220,15 @@
       id, x: LOT_X[c], y: LOT_Y[r], wide: 3, wall: '#FFF6E5', roof: INFO[id].c, h: 70
     }, INFO[id]))));
     // 小店長的家：森林邊的小木屋（2×2 格），門前有一條小土路接到左邊的大馬路
-    // 房子等級：1 小木屋 → 2 紅磚屋 → 3 大別墅（賺到錢可以升級）
+    // 房子等級：1 小木屋 → 2 紅磚屋 → 3 大別墅 → 4 豪華莊園（賺到錢可以升級）
     const HOME_LV = [
       null,
       { art: 'home',  x: X0 - 4, y: CY + 13, wide: 2, name: '小木屋' },
       { art: 'home2', x: X0 - 4, y: CY + 13, wide: 2, name: '紅磚屋', price: 100 },
       { art: 'home3', x: X0 - 5, y: CY + 12, wide: 3, name: '大別墅', price: 250 },
+      { art: 'home4', x: X0 - 5, y: CY + 11, wide: 4, name: '豪華莊園', price: 500 },
     ];
-    const homeLv = Math.min(3, Math.max(1, Wallet.data().homeLv || 1));
+    const homeLv = Math.min(HOME_LV.length - 1, Math.max(1, Wallet.data().homeLv || 1));
     { const H = HOME_LV[homeLv];
       BUILDINGS.push(Object.assign({ id: 'home', art: H.art, x: H.x, y: H.y, wide: H.wide, wall: '#FFF6E5', roof: INFO.home.c, h: 60 }, INFO.home)); }
     // Muse 畫的房子圖：記下圖上草地底座的左角、右角（圖片寬 W 時的座標），用來對準地圖的格子；
@@ -261,6 +262,7 @@
       home: { L: [0, 244], R: [420, 244], W: 420, door: 0.64 },
       home2: { L: [0, 262], R: [420, 262], W: 420, door: 0.55 },
       home3: { L: [0, 245], R: [560, 246], W: 560, door: 0.45 },
+      home4: { L: [0, 213], R: [640, 213], W: 640, door: 0.6 },
     };
     BUILDINGS.forEach(b => {
       b.w = b.wide || 2; b.d = b.wide || 2;      // 寬（x 方向）、深（y 方向）
@@ -714,7 +716,7 @@
       p.style.setProperty('--c', b.c);
       p.innerHTML = `<div class="p-ico">${b.ico}</div><div class="p-txt"><div class="p-name">${b.zh}</div><div class="p-en">${b.en}</div></div>` +
         (b.href ? `<button class="btn go" id="goIn">進去 ▶</button>` :
-         b.home ? (HOME_LV[homeLv + 1] ? `<button class="btn go up" id="homeUp">🔨 升級<br>🪙 ${HOME_LV[homeLv + 1].price}</button>` : `<button class="btn soon" disabled>⭐ 最高級<br>大別墅</button>`) : `<button class="btn soon" disabled>🚧 即將開放</button>`) +
+         b.home ? (HOME_LV[homeLv + 1] ? `<button class="btn go up" id="homeUp">🔨 升級<br>🪙 ${HOME_LV[homeLv + 1].price}</button>` : `<button class="btn soon" disabled>⭐ 最高級<br>${HOME_LV[homeLv].name}</button>`) : `<button class="btn soon" disabled>🚧 即將開放</button>`) +
         `<button class="btn x" id="noIn">✕</button>`;
       p.classList.remove('hidden');
       $('garage').classList.add('hidden');
