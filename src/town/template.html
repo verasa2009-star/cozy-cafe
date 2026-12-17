@@ -57,12 +57,28 @@
     .pet.hop .pbody { animation: petHop 0.5s ease-out; }
     @keyframes petRun { from { transform: translateY(0) rotate(-3deg); } to { transform: translateY(-5px) rotate(3deg); } }
     @keyframes petFly { from { transform: translateY(0); } to { transform: translateY(-7px); } }
+    .pet.shake .pbody { animation: petNo 0.5s ease-in-out; }
+    @keyframes petNo { 20%, 60% { transform: rotate(-12deg); } 40%, 80% { transform: rotate(12deg); } }
     @keyframes petHop { 40% { transform: translateY(-22px) scale(1.1); } 100% { transform: none; } }
     .walker .body { position: relative; transform-origin: 50% 100%; }
     .walker.walking .body { animation: bob 0.32s ease-in-out infinite alternate; }
     .walker.riding.walking .body { animation: ride 0.2s ease-in-out infinite alternate; }
     .walker.flip .body > .face { transform: scaleX(-1); }
-    .walker .body > .kid-face { transform: none !important; }
+    .walker .body > .kid-face { transform: none !important; position: relative; z-index: 1; }
+    .walker .body { isolation: isolate; }
+    .walker .accs { position: absolute; left: 0; top: 0; width: 100%; height: 100%; pointer-events: none; }
+    .walker .accs.behind { z-index: 0; } .walker .accs.front { z-index: 2; }
+    .walker .accs.mir { transform: scaleX(-1); }
+    .feed .food-btn { flex: none; width: 76px; border: 3px solid #FBE3C8; border-radius: 14px; background: #FFF8EF; padding: 4px 2px; cursor: pointer; font-family: inherit; position: relative; }
+    .feed .food-btn img { display: block; width: 56px; height: 50px; object-fit: contain; margin: 0 auto; }
+    .feed .food-btn b { display: block; font-size: 0.72rem; color: #4A3428; }
+    .feed .food-btn i { position: absolute; right: 2px; top: 2px; background: #E08A2E; color: #FFF; font-style: normal; font-weight: 900; font-size: 0.72rem; border-radius: 99px; padding: 0 6px; }
+    .pet .say { position: absolute; left: 50%; bottom: 100%; transform: translate(-50%, -8px); white-space: nowrap; background: #FFF; border: 3px solid #E08A2E; border-radius: 14px;
+      padding: 3px 10px; font-weight: 900; font-size: 0.85rem; color: #4A3428; animation: pop 0.25s ease-out; }
+    .heart { position: absolute; font-size: 18px; pointer-events: none; animation: heartUp 1.2s ease-out forwards; }
+    @keyframes heartUp { to { transform: translate(var(--hx), -60px) scale(1.4); opacity: 0; } }
+    .food-drop { position: absolute; width: 40px; pointer-events: none; animation: foodDrop 0.7s ease-in forwards; }
+    @keyframes foodDrop { from { transform: translate(-50%, -120px) scale(1.3); } 80% { transform: translate(-50%, -6px) scale(1); opacity: 1; } to { transform: translate(-50%, 0) scale(0.4); opacity: 0; } }
     .walker .body > .kid-face.mir { transform: scaleX(-1) !important; }
     .deco.crab { animation: crabWalk 3.2s ease-in-out infinite alternate; }
     @keyframes crabWalk { 0%, 20% { translate: -8px 0; } 80%, 100% { translate: 8px 0; } }
@@ -82,7 +98,7 @@
       background: #FFF; border: 2px solid #4A3428; border-radius: 14px; padding: 3px 10px; font-weight: 900; white-space: nowrap;
       font-size: 0.9rem; animation: pop 0.25s ease; }
     @keyframes pop { from { transform: translate(-50%, 4px) scale(0.5); opacity: 0; } }
-    .npc { pointer-events: auto; cursor: pointer; }
+    .npc, .pet .pbody { pointer-events: auto; cursor: pointer; }
 
     .dest { width: 34px; height: 17px; border: 3px solid #FFF; border-radius: 50%; transform: translate(-50%, -50%);
       animation: dest 0.8s ease-out infinite; }
@@ -152,6 +168,7 @@
     <button class="fab" id="meBtn" aria-label="回到小店長身邊">📍</button>
     <button class="fab" id="nightBtn" aria-label="白天／晚上">🌙</button>
     <div class="garage hidden" id="garage"></div>
+    <div class="garage feed hidden" id="feed"></div>
     <div class="panel hidden" id="panel"></div>
   </div>
 
@@ -763,7 +780,9 @@
       if (!ride) {
         const base = IMG[Wallet.avatar()] ? Wallet.avatar() : g;
         const back = IMG[base + '_back'], fd = IMG[base + '_front_right'], bd = IMG[base + '_back_right'];
-        inner = `<img class="face kid-face" src="${me.away && back ? back : kid}" data-front="${kid}" data-back="${back || kid}" data-fd="${fd || ''}" data-bd="${bd || ''}" style="height:${KID_H}px" alt="小店長">`;
+        inner = `<img class="face kid-face" src="${me.away && back ? back : kid}" data-front="${kid}" data-back="${back || kid}" data-fd="${fd || ''}" data-bd="${bd || ''}" style="height:${KID_H}px" alt="小店長">` +
+          `<div class="accs behind"></div><div class="accs front"></div>`;
+        me.accBack = null;
       } else if (ride.id === 'v_bike' && g === 'girl' && IMG.ride_girl_bike && !W.wearing) {
         inner = `<img class="face" src="${IMG.ride_girl_bike}" style="height:${KID_H + 10}px" alt="小店長騎腳踏車">`;
       } else {
@@ -792,6 +811,15 @@
       else { want = me.away ? f.dataset.back : f.dataset.front; mir = me.flip; }
       if (f.getAttribute('src') !== want) f.setAttribute('src', want);
       f.classList.toggle('mir', mir);
+      // 配件跟著換方向：背面的時候眼鏡看不到、背包和翅膀在前面
+      const isBack = want === f.dataset.back && want !== f.dataset.front || (want === f.dataset.bd && !!want);
+      const ab = me.el.querySelector('.accs.behind'), af = me.el.querySelector('.accs.front');
+      if (ab && me.accBack !== isBack) {
+        me.accBack = isBack;
+        const L = Wallet.accLayers(IMG, isBack);
+        ab.innerHTML = L.behind; af.innerHTML = L.front;
+      }
+      if (ab) { ab.classList.toggle('mir', mir); af.classList.toggle('mir', mir); }
     }
     function posMe() {
       const c = iso(me.fx, me.fy);
@@ -800,10 +828,70 @@
     }
     /* ---------- 寵物：跟在小店長後面跑 ---------- */
     const PET_INFO = {
-      pet_bird: { en: 'bird', h: 44, fly: true }, pet_goldfish: { en: 'goldfish', h: 44, fly: true },
-      pet_turtle: { en: 'turtle', h: 38 }, pet_hamster: { en: 'hamster', h: 42 }, pet_rabbit: { en: 'rabbit', h: 56 },
-      pet_cat: { en: 'cat', h: 52 }, pet_dog: { en: 'dog', h: 54 },
+      pet_bird: { en: 'bird', zh: '小黃鳥', h: 44, fly: true, likes: ['fruit_basket', 'donut', 'cake', 'bubble_tea', 'ice_cream_pink'] },
+      pet_goldfish: { en: 'goldfish', zh: '金魚', h: 44, fly: true, likes: ['bubble_tea', 'donut', 'fruit_basket', 'ice_cream_blue_mint', 'cake'] },
+      pet_turtle: { en: 'turtle', zh: '小烏龜', h: 38, likes: ['fruit_basket', 'sushi', 'pizza', 'ice_cream_blue_mint', 'cake'] },
+      pet_hamster: { en: 'hamster', zh: '倉鼠', h: 42, likes: ['fruit_basket', 'donut', 'burger', 'cake', 'bubble_tea'] },
+      pet_rabbit: { en: 'rabbit', zh: '小兔子', h: 56, likes: ['fruit_basket', 'cake', 'ice_cream_pink', 'donut', 'bubble_tea'] },
+      pet_cat: { en: 'cat', zh: '小貓', h: 52, likes: ['sushi', 'ice_cream_blue_mint', 'ice_cream_pink', 'cake', 'pizza'] },
+      pet_dog: { en: 'dog', zh: '小狗', h: 54, likes: ['burger', 'pizza', 'cake', 'donut', 'ice_cream_pink'] },
     };
+    // 寵物零食（在快樂小商店買的，吃掉就少一份）
+    const FOOD_INFO = {
+      food_fruit_basket: { en: 'fruit', zh: '水果' }, food_donut: { en: 'donuts', zh: '甜甜圈' },
+      food_ice_cream_pink: { en: 'strawberry ice cream', zh: '草莓冰淇淋' }, food_ice_cream_blue_mint: { en: 'mint ice cream', zh: '薄荷冰淇淋' },
+      food_cake: { en: 'cake', zh: '蛋糕' }, food_bubble_tea: { en: 'bubble tea', zh: '珍珠奶茶' },
+      food_burger: { en: 'burgers', zh: '漢堡' }, food_pizza: { en: 'pizza', zh: '披薩' }, food_sushi: { en: 'sushi', zh: '壽司' },
+    };
+    const FEED_KEY = 'happyTown.petFed', FULL = 5;   // 一天最多吃 5 次，再餵就說吃飽了
+    function fedToday() {
+      try { const f = JSON.parse(localStorage.getItem(FEED_KEY)); if (f && f.day === new Date().toDateString()) return f.n; } catch (e) {}
+      return 0;
+    }
+    function openFeed() {
+      const g = $('feed'), info = PET_INFO[pet.id], food = W.food || {};
+      const have = Object.keys(FOOD_INFO).filter(k => food[k] > 0 && IMG[k]);
+      $('garage').classList.add('hidden');
+      g.innerHTML = `<h3>🍖 餵${info.zh}吃東西 <small style="color:#8A7060">（今天吃了 ${fedToday()}/${FULL}）</small></h3>` +
+        (have.length ? `<div class="g-row">${have.map(k => `<button class="food-btn" data-k="${k}"><i>${food[k]}</i><img src="${IMG[k]}" alt=""><b>${FOOD_INFO[k].zh}</b></button>`).join('')}</div>`
+          : `<div class="tip">還沒有寵物零食喔！到 <a href="../shop/#food">🛍️ 快樂小商店</a> 買一些吧</div>`) +
+        `<div class="tip">💡 每隻寵物喜歡吃的東西不一樣，試試看牠喜歡什麼！</div>`;
+      g.classList.remove('hidden');
+      g.querySelectorAll('.food-btn').forEach(b => b.onclick = e => { e.stopPropagation(); feedPet(b.dataset.k); });
+    }
+    function petSay(text) {
+      if (!pet.el) return;
+      let b = pet.el.querySelector('.say');
+      if (!b) { b = document.createElement('div'); b.className = 'say'; pet.el.appendChild(b); }
+      b.textContent = text;
+      clearTimeout(pet.sayT); pet.sayT = setTimeout(() => b.remove(), 2600);
+    }
+    function feedPet(k) {
+      const info = PET_INFO[pet.id], f = FOOD_INFO[k];
+      if (fedToday() >= FULL) { petSay("I'm full! 😴"); speak("I'm full!"); return; }
+      if (!info.likes.includes(k.replace('food_', ''))) {   // 不喜歡：搖頭，不會吃掉
+        pet.el.classList.remove('shake'); void pet.el.offsetWidth; pet.el.classList.add('shake');
+        petSay(`No, thank you! 🙅`); speak(`No, thank you. I don't like ${f.en}.`);
+        return;
+      }
+      W.food[k]--; Wallet.save();
+      try { localStorage.setItem(FEED_KEY, JSON.stringify({ day: new Date().toDateString(), n: fedToday() + 1 })); } catch (e) {}
+      const c = iso(pet.fx, pet.fy), drop = document.createElement('img');
+      drop.className = 'food-drop'; drop.src = IMG[k];
+      drop.style.left = c.x + 'px'; drop.style.top = (c.y - PET_INFO[pet.id].h * 0.6) + 'px'; drop.style.zIndex = 99999;
+      world.appendChild(drop); setTimeout(() => drop.remove(), 750);
+      setTimeout(() => {
+        petHop();
+        for (let i = 0; i < 5; i++) {
+          const h = document.createElement('div'); h.className = 'heart'; h.textContent = '💖';
+          h.style.left = (c.x - 10 + Math.random() * 20) + 'px'; h.style.top = (c.y - info.h - 10) + 'px'; h.style.zIndex = 99999;
+          h.style.setProperty('--hx', (Math.random() * 50 - 25) + 'px'); h.style.animationDelay = (i * 0.1) + 's';
+          world.appendChild(h); setTimeout(() => h.remove(), 1700);
+        }
+        petSay(`Yummy! I love ${f.en}! 😋`); speak(`Yummy! I love ${f.en}!`);
+        openFeed();
+      }, 650);
+    }
     const pet = { id: W.pet && W.owned.includes(W.pet) && IMG[W.pet] && PET_INFO[W.pet] ? W.pet : null, fx: 0, fy: 0, el: null, trail: [] };
     function drawPet() {
       if (!pet.id) return;
@@ -1093,7 +1181,7 @@
     /* ---------- 點地面 / 拖曳看地圖 ---------- */
     let down = null;
     view.addEventListener('pointerdown', e => {
-      if (e.target.closest('.panel, .garage, .fab, .hint')) return;
+      if (e.target.closest('.panel, .garage, .feed, .fab, .hint')) return;
       down = { x: e.clientX, y: e.clientY, cx: camX, cy: camY, drag: false, t: e.target };
     });
     view.addEventListener('pointermove', e => {
@@ -1108,6 +1196,7 @@
       if (d.drag) return;
       hideHint();
       $('garage').classList.add('hidden');
+      $('feed').classList.add('hidden');
       const bEl = d.t.closest && d.t.closest('.bld');
       if (bEl) {
         const b = BUILDINGS.find(b => b.id === bEl.dataset.id);
@@ -1118,7 +1207,7 @@
         return;
       }
       if (d.t.closest && d.t.closest('.npc')) return;
-      if (d.t.closest && d.t.closest('.pet')) { petHop(); speak('My ' + PET_INFO[pet.id].en + '!'); return; }
+      if (d.t.closest && d.t.closest('.pet')) { petHop(); speak('My ' + PET_INFO[pet.id].en + '!'); openFeed(); return; }
       const r = view.getBoundingClientRect();
       const g = unIso(e.clientX - r.left + camX, e.clientY - r.top + camY);
       let tx = Math.floor(g.gx), ty = Math.floor(g.gy);

@@ -74,6 +74,11 @@
     @keyframes ridePop { from { transform: translateX(-140%); opacity: 0; } to { transform: translateX(-50%); opacity: 1; } }
     .item.ride .pic, .item.pet .pic { aspect-ratio: 1; padding: 10px; object-fit: contain; }
     .item.pet .pic.none { font-size: 3rem; }
+    .kidwrap { position: relative; height: 94%; z-index: 1; isolation: isolate; }
+    .kidwrap #me { height: 100%; max-width: none; display: block; position: relative; z-index: 1; }
+    .acc-layer { position: absolute; inset: 0; pointer-events: none; }
+    .acc-layer.behind { z-index: 0; } .acc-layer.front { z-index: 2; }
+    .item .have { display: block; margin-top: 4px; font-size: 0.8rem; font-weight: 900; color: var(--green); }
     .item.pet.wearing::after { content: '帶著'; }
     .item.pet.walk.wearing::after { content: '目前狀態'; }
     .mirror img.pet-on {
@@ -195,7 +200,7 @@
       <section class="mirror">
         <button class="book-btn" onclick="Wallet.openBook()">📒 存摺</button>
         <div class="trying-tag hidden" id="tryingTag">👀 試穿中</div>
-        <img id="me" alt="我的小店長">
+        <div class="kidwrap" id="kidwrap"><div class="acc-layer behind" id="accBehind"></div><img id="me" alt="我的小店長"><div class="acc-layer front" id="accFront"></div></div>
         <img id="meBag" class="bag-on hidden" alt="">
         <img id="meRide" class="ride-on hidden" alt="">
         <img id="mePet" class="pet-on hidden" alt="">
@@ -224,6 +229,14 @@
     <h2 class="shelf-title" id="pets">🐾 寵物店</h2>
     <p class="shelf-tip">買了以後，在 <a href="../town/">🗺️ 快樂小鎮</a> 牠會跟在你後面到處跑！</p>
     <div class="grid" id="petGrid"></div>
+
+    <h2 class="shelf-title">🎀 配件架</h2>
+    <p class="shelf-tip">帽子、眼鏡、圍巾、翅膀…可以一起戴！在小鎮走路的時候也看得到</p>
+    <div class="grid" id="accGrid"></div>
+
+    <h2 class="shelf-title">🍖 寵物零食</h2>
+    <p class="shelf-tip">一次買一份。到 <a href="../town/">🗺️ 快樂小鎮</a> 點你的寵物，就可以餵牠吃！</p>
+    <div class="grid" id="foodGrid"></div>
 
     <section class="earn">
       <h3>🪙 怎麼賺金幣？</h3>
@@ -314,6 +327,31 @@
       { id: 'pet_dog', en: 'Dog', zh: '小狗', price: 250 },
     ];
     PETS.forEach(r => { r.kind = 'pet'; });
+    // 配件：可以同時戴好幾樣（同一個位置只能戴一樣），小鎮走路時也看得到
+    const ACCS = [
+      { id: 'acc_hat', en: 'Cap', say: 'a cap', zh: '棒球帽', price: 50 },
+      { id: 'acc_headband', en: 'Headband', say: 'a headband', zh: '花朵髮箍', price: 40 },
+      { id: 'acc_sunglasses', en: 'Sunglasses', say: 'sunglasses', zh: '太陽眼鏡', price: 60 },
+      { id: 'acc_scarf', en: 'Scarf', say: 'a scarf', zh: '圍巾', price: 60 },
+      { id: 'acc_shoes', en: 'Sneakers', say: 'sneakers', zh: '球鞋', price: 80 },
+      { id: 'acc_backpack', en: 'Backpack', say: 'a backpack', zh: '後背包', price: 90 },
+      { id: 'acc_umbrella', en: 'Umbrella', say: 'an umbrella', zh: '彩虹雨傘', price: 100 },
+      { id: 'acc_wings', en: 'Wings', say: 'wings', zh: '天使翅膀', price: 200 },
+    ];
+    ACCS.forEach(r => { r.kind = 'acc'; });
+    // 寵物零食：一次買一份，在小鎮點寵物就可以餵牠（吃掉就沒了）
+    const FOODS = [
+      { id: 'food_fruit_basket', en: 'Fruit', say: 'fruit', zh: '水果籃', price: 5 },
+      { id: 'food_donut', en: 'Donut', say: 'a donut', zh: '甜甜圈', price: 6 },
+      { id: 'food_ice_cream_pink', en: 'Strawberry ice cream', say: 'strawberry ice cream', zh: '草莓冰淇淋', price: 6 },
+      { id: 'food_ice_cream_blue_mint', en: 'Mint ice cream', say: 'mint ice cream', zh: '薄荷冰淇淋', price: 6 },
+      { id: 'food_cake', en: 'Cake', say: 'cake', zh: '草莓蛋糕', price: 8 },
+      { id: 'food_bubble_tea', en: 'Bubble tea', say: 'bubble tea', zh: '珍珠奶茶', price: 8 },
+      { id: 'food_burger', en: 'Burger', say: 'a burger', zh: '漢堡', price: 10 },
+      { id: 'food_pizza', en: 'Pizza', say: 'pizza', zh: '披薩', price: 10 },
+      { id: 'food_sushi', en: 'Sushi', say: 'sushi', zh: '壽司', price: 12 },
+    ];
+    FOODS.forEach(r => { r.kind = 'food'; });
     // 交通工具還沒有錄音，先用瀏覽器唸英文
     function sayEn(text) {
       try {
@@ -366,14 +404,18 @@
     const isBag = o => o.kind === 'bag';
     const isRide = o => o.kind === 'ride';
     const isPet = o => o.kind === 'pet';
-    const picOf = o => isPet(o) ? (o.id ? IMG[o.id] : '') : isRide(o) ? (o.id ? IMG[o.img] : '') : o.id ? IMG[o.id] : (isBag(o) ? '' : IMG[gender()]);
-    const isOwned = o => !o.id || W.owned.includes(o.id);
-    const isWearing = o => isPet(o) ? (W.pet || null) === o.id : isRide(o) ? (W.ride || null) === o.id : isBag(o) ? (W.bag || null) === o.id : (W.wearing || null) === o.id;
+    const isAcc = o => o.kind === 'acc';
+    const isFood = o => o.kind === 'food';
+    const accSlot = o => Wallet.ACC[o.id].slot;
+    const foodN = o => (W.food || {})[o.id] || 0;
+    const picOf = o => isAcc(o) || isFood(o) ? IMG[o.id] : isPet(o) ? (o.id ? IMG[o.id] : '') : isRide(o) ? (o.id ? IMG[o.img] : '') : o.id ? IMG[o.id] : (isBag(o) ? '' : IMG[gender()]);
+    const isOwned = o => !isFood(o) && (!o.id || W.owned.includes(o.id));
+    const isWearing = o => isFood(o) ? false : isAcc(o) ? (W.acc || {})[accSlot(o)] === o.id : isPet(o) ? (W.pet || null) === o.id : isRide(o) ? (W.ride || null) === o.id : isBag(o) ? (W.bag || null) === o.id : (W.wearing || null) === o.id;
     const sayName = o => o.id ? 'i_' + o.id : (isBag(o) ? null : 'i_uniform');
     const askWear = o => isBag(o) ? 'zh_bag' : 'zh_wear';
 
     function drawMe(twirl) {
-      const show = trying && !isBag(trying) && !isRide(trying) && !isPet(trying) ? trying.id : W.wearing;
+      const show = trying && !trying.kind ? trying.id : W.wearing;
       const img = $('me');
       img.src = show ? IMG[`${gender()}_${show}`] : IMG[gender()];
       const bag = trying && isBag(trying) ? trying.id : W.bag;
@@ -400,22 +442,27 @@
         pi.classList.remove('pop'); void pi.offsetWidth; pi.classList.add('pop');
       }
       pi.dataset.id = pt || '';
+      // 配件（試戴中的也先戴上去看看）
+      const ov = trying && isAcc(trying) ? { [accSlot(trying)]: trying.id } : null;
+      const L = Wallet.accLayers(IMG, false, ov);
+      $('accBehind').innerHTML = L.behind; $('accFront').innerHTML = L.front;
       if (twirl) { img.classList.remove('twirl'); void img.offsetWidth; img.classList.add('twirl'); }
       $('tryingTag').classList.toggle('hidden', !trying);
       $('nameTag').textContent = '👑 ' + (W.name || '小店長');
     }
 
     function renderGrid() {
-      [['grid', list()], ['bagGrid', BAGS[gender()]], ['rideGrid', RIDES], ['petGrid', PETS]].forEach(([id, items]) => {
+      [['grid', list()], ['bagGrid', BAGS[gender()]], ['rideGrid', RIDES], ['petGrid', PETS], ['accGrid', ACCS], ['foodGrid', FOODS]].forEach(([id, items]) => {
         const g = $(id);
         g.innerHTML = '';
         items.forEach(o => {
           const b = document.createElement('button');
           const owned = isOwned(o), wearing = isWearing(o);
-          b.className = 'item' + (isBag(o) ? ' bag' : '') + (isPet(o) ? ' pet' + (!o.id ? ' walk' : '') : '') + (isRide(o) ? ' ride' + (!o.id ? ' walk' : '') : '') + (owned ? ' owned' : '') + (wearing ? ' wearing' : '') + (trying === o ? ' trying' : '');
+          b.className = 'item' + (isAcc(o) || isFood(o) ? ' ride' : '') + (isBag(o) ? ' bag' : '') + (isPet(o) ? ' pet' + (!o.id ? ' walk' : '') : '') + (isRide(o) ? ' ride' + (!o.id ? ' walk' : '') : '') + (owned ? ' owned' : '') + (wearing ? ' wearing' : '') + (trying === o ? ' trying' : '');
           const pic = picOf(o) ? `<img class="pic" src="${picOf(o)}" alt="">` : `<div class="pic none">${isRide(o) ? '🚶' : isPet(o) ? '🐾' : '🚫'}</div>`;
           b.innerHTML = pic + `<span class="en">${o.en}</span><span class="zh">${o.zh}</span>` +
-            `<span class="price">${owned ? (wearing ? (isPet(o) ? (o.id ? '✔ 帶著' : '✔ 不帶') : isRide(o) ? (o.id ? '✔ 騎著' : '✔ 走路') : isBag(o) ? '✔ 背著' : '✔ 穿著') : '已擁有') : '🪙 ' + o.price}</span>`;
+            (isFood(o) ? `<span class="price">🪙 ${o.price}</span>${foodN(o) ? `<span class="have">有 ${foodN(o)} 份</span>` : ''}` :
+            `<span class="price">${owned ? (wearing ? (isAcc(o) ? '✔ 戴著' : isPet(o) ? (o.id ? '✔ 帶著' : '✔ 不帶') : isRide(o) ? (o.id ? '✔ 騎著' : '✔ 走路') : isBag(o) ? '✔ 背著' : '✔ 穿著') : '已擁有') : '🪙 ' + o.price}</span>`);
           b.onclick = () => pick(o);
           g.appendChild(b);
         });
@@ -426,7 +473,11 @@
     function pick(o) {
       tap();
       const name = sayName(o);
-      if (isPet(o)) {
+      if (isAcc(o) || isFood(o)) {
+        if (cur) { cur.pause(); cur = null; }
+        sayEn(o.say);
+        trying = o;
+      } else if (isPet(o)) {
         if (cur) { cur.pause(); cur = null; }
         sayEn(o.id ? 'a ' + o.en.toLowerCase() : 'no pet');
         trying = isWearing(o) ? null : o;
@@ -457,7 +508,8 @@
       $('barShort').textContent = !owned && short > 0 ? `還差 🪙 ${short}` : '';
       const btn = $('barBtn');
       btn.className = 'btn ' + (owned ? 'wear' : 'buy' + (short > 0 ? ' poor' : ''));
-      btn.textContent = owned ? isPet(o) ? (o.id ? '🐾 帶著牠' : '🏠 讓牠在家休息') : (isRide(o) ? (o.id ? '🛞 騎上' : '🚶 下來走路') : isBag(o) ? (o.id ? '👜 背上' : '👜 拿下來') : '👕 換上') : `購買 🪙 ${o.price}`;
+      if (isFood(o)) $('barZh').textContent = o.zh + (foodN(o) ? ` · 有 ${foodN(o)} 份` : ' · 餵寵物吃');
+      btn.textContent = owned && isAcc(o) ? (isWearing(o) ? '🙌 拿下來' : '✨ 戴上') : owned ? isPet(o) ? (o.id ? '🐾 帶著牠' : '🏠 讓牠在家休息') : (isRide(o) ? (o.id ? '🛞 騎上' : '🚶 下來走路') : isBag(o) ? (o.id ? '👜 背上' : '👜 拿下來') : '👕 換上') : `購買 🪙 ${o.price}`;
     }
 
     function barAction() {
@@ -472,23 +524,34 @@
         return;
       }
       Wallet.add(-o.price, '買 ' + o.zh);
+      if (isFood(o)) {   // 食物：可以一直買，數量加一
+        W.food = W.food || {}; W.food[o.id] = foodN(o) + 1; Wallet.save();
+        kaching(); sayEn(o.say + '!');
+        renderGrid(); renderBar();
+        return;
+      }
       W.owned.push(o.id);
       Wallet.save();
       kaching();
       confetti();
-      if (isPet(o)) { W.pet = o.id; Wallet.save(); sayEn('My ' + o.en.toLowerCase() + '!'); trying = null; drawMe(true); }
+      if (isAcc(o)) { W.acc = Object.assign({}, W.acc, { [accSlot(o)]: o.id }); Wallet.save(); sayEn('I love my ' + o.en.toLowerCase() + '!'); trying = null; drawMe(true); }
+      else if (isPet(o)) { W.pet = o.id; Wallet.save(); sayEn('My ' + o.en.toLowerCase() + '!'); trying = null; drawMe(true); }
       else play(isRide(o) ? ['zh_shop_buy'] : ['zh_shop_buy', askWear(o)]);   // 買到了！好好看喔！要換上這件衣服／背上它嗎？
       renderGrid();
       renderBar();
     }
 
     function wear(o) {
-      if (isPet(o)) W.pet = o.id; else if (isRide(o)) W.ride = o.id; else if (isBag(o)) W.bag = o.id; else W.wearing = o.id;
+      if (isAcc(o)) {
+        W.acc = Object.assign({}, W.acc);
+        if (W.acc[accSlot(o)] === o.id) delete W.acc[accSlot(o)]; else W.acc[accSlot(o)] = o.id;
+      } else if (isPet(o)) W.pet = o.id; else if (isRide(o)) W.ride = o.id; else if (isBag(o)) W.bag = o.id; else W.wearing = o.id;
       Wallet.save();
       trying = null;
       kaching();
       confetti();
-      if (isPet(o)) sayEn(o.id ? 'Let\'s go, ' + o.en.toLowerCase() + '!' : 'Bye bye!');
+      if (isAcc(o)) sayEn(o.say);
+      else if (isPet(o)) sayEn(o.id ? 'Let\'s go, ' + o.en.toLowerCase() + '!' : 'Bye bye!');
       else if (isRide(o)) sayEn(o.id ? 'Let\'s go!' : 'walk'); else play([sayName(o)]);
       drawMe(true);
       renderGrid();

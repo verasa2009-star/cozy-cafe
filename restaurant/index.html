@@ -1380,7 +1380,30 @@
       document.head.appendChild(css);
       if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', setupBadges);
       else setupBadges();
-      return { data, save, add, render, setupBadges, openBook, avatar, askProfile, ensureProfile, speakGuard, speakReset, oddWords, get coins() { return data().coins; } };
+      /* ---------- 配件：疊在小店長圖上（位置是小店長圖片寬高的百分比，x 是中心點） ---------- */
+      const ACC = {
+        acc_hat:        { slot: 'head',  x: 50, y: -10, w: 66, z: 1 },
+        acc_headband:   { slot: 'head',  x: 50, y: -2,  w: 64, z: 1 },
+        acc_sunglasses: { slot: 'eyes',  x: 50, y: 22,  w: 48, z: 1, noBack: true },
+        acc_scarf:      { slot: 'neck',  x: 50, y: 36,  w: 52, z: 1 },
+        acc_shoes:      { slot: 'feet',  x: 50, y: 85,  w: 64, z: 1 },
+        acc_backpack:   { slot: 'back',  x: 76, y: 34,  w: 44, z: 0, back: { x: 50, y: 34, w: 50, z: 1 } },
+        acc_wings:      { slot: 'back',  x: 50, y: 14,  w: 150, z: 0, back: { x: 50, y: 14, w: 150, z: 1 } },
+        acc_umbrella:   { slot: 'hand',  x: 70, y: -40, w: 80, z: 1, rot: 12 },
+      };
+      // 回傳 { behind, front } 兩層 HTML：behind 放在小店長圖後面，front 放在前面
+      function accLayers(IMG, back, over) {
+        const a = Object.assign({}, data().acc || {}, over || {});
+        const out = { behind: '', front: '' };
+        Object.values(a).forEach(id => {
+          const L = ACC[id]; if (!L || !IMG[id]) return;
+          if (back && L.noBack) return;
+          const P = back && L.back ? L.back : L;
+          out[P.z ? 'front' : 'behind'] += `<img class="acc-l" src="${IMG[id]}" alt="" style="position:absolute;left:${P.x}%;top:${P.y}%;width:${P.w}%;height:auto;max-width:none;transform:translateX(-50%)${L.rot ? ` rotate(${L.rot}deg)` : ''};pointer-events:none">`;
+        });
+        return out;
+      }
+      return { data, save, add, render, setupBadges, openBook, avatar, askProfile, ensureProfile, speakGuard, speakReset, oddWords, ACC, accLayers, get coins() { return data().coins; } };
     })();
 
     const IMG = {

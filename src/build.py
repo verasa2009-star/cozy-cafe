@@ -51,7 +51,9 @@ GAMES = {
                   + [k + d for k in KIDS for d in ('_front_right', '_back_right')]   # 斜角走路（圖是面向左，往右走時翻過來）
                   + ['vehicles/' + p.stem for p in sorted((root / 'images' / 'vehicles').glob('*.webp'))]
                   + ['town/' + p.stem for p in sorted((root / 'images' / 'town').glob('*.webp'))]
-                  + ['pets/' + p.stem for p in sorted((root / 'images' / 'pets').glob('*.webp'))],   # 寵物：跟在小店長後面
+                  + ['pets/' + p.stem for p in sorted((root / 'images' / 'pets').glob('*.webp'))]   # 寵物：跟在小店長後面
+                  + ['acc/' + p.stem for p in sorted((root / 'images' / 'acc').glob('*.webp'))]   # 配件：小店長戴
+                  + ['food/' + p.stem for p in sorted((root / 'images' / 'food').glob('*.webp'))],   # 寵物零食
         'audio': [],
     },
     'bakery': {
@@ -62,7 +64,9 @@ GAMES = {
     'shop': {
         'images': KIDS + ['kids/pink', 'kids/mint', 'kids/strawberry', 'kids/caramel', 'kids/blueberry', 'kids/matcha'] + BAGS
                   + ['vehicles/' + v for v in ['bike', 'scooter', 'car', 'plane', 'spaceship']]
-                  + ['pets/' + p.stem for p in sorted((root / 'images' / 'pets').glob('*.webp'))],
+                  + ['pets/' + p.stem for p in sorted((root / 'images' / 'pets').glob('*.webp'))]
+                  + ['acc/' + p.stem for p in sorted((root / 'images' / 'acc').glob('*.webp'))]   # 配件：小店長戴
+                  + ['food/' + p.stem for p in sorted((root / 'images' / 'food').glob('*.webp'))],   # 寵物零食
         'audio': [('shop', None)],
     },
 }
