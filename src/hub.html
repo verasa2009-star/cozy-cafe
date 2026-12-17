@@ -93,6 +93,8 @@
 
   <script>
 /*WALLET*/
+    // 從別的頁面按「上一頁」回來時，重新載入（不要顯示舊的畫面）
+    window.addEventListener('pageshow', e => { if (e.persisted) location.reload(); });
     // 首頁顯示玩家自己的小店長；第一次來要先寫名字、選男生或女生
     const KID = n => `images/kids/${n}.webp`;
     function showMe() {
