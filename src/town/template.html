@@ -28,6 +28,9 @@
     .bld { pointer-events: auto; cursor: pointer; }
     .bld svg { display: block; overflow: visible; }
     .bld.pick svg { animation: bldPick 0.5s ease; }
+    .bld > img, .bld > svg { transition: opacity 0.3s; }
+    .bld.fade > img, .bld.fade > svg { opacity: 0.45; }
+    .bld.fade .bld-label { opacity: 0.35; }
     @keyframes bldPick { 40% { transform: translateY(-8px); } }
     .bld-label { position: absolute; left: 50%; transform: translateX(-50%); white-space: nowrap;
       background: #FFF; border: 3px solid var(--c); border-radius: 99px; padding: 2px 10px 3px;
@@ -76,6 +79,8 @@
     .btn { border: none; border-radius: 99px; font-weight: 900; font-size: 1.05rem; padding: 10px 18px; cursor: pointer;
       font-family: inherit; }
     .btn.go { background: var(--c, #F48C42); color: #FFF; box-shadow: 0 4px 0 rgba(0,0,0,0.25); }
+    .btn.soon { background: #EEE; color: #999; font-size: 0.9rem; padding: 10px 12px; }
+    .bld.soon .bld-label { opacity: 0.85; border-style: dashed; }
     .btn.x { background: #EEE; color: #666; padding: 10px 13px; }
 
     .fab { position: absolute; z-index: 25; width: 56px; height: 56px; border-radius: 50%; border: 3px solid #FFF;
@@ -127,7 +132,7 @@
        小鎮地圖（2.5D 等角視角）
        地圖是 N×N 的格子，每一格在畫面上是一個菱形（TW 寬、TH 高）
        ========================================================= */
-    const N = 16, TW = 92, TH = 46;
+    const N = 25, TW = 92, TH = 46;
     const PAD_TOP = 190, PAD_SIDE = 40, CLIFF = 46;
     const WORLD_W = N * TW + PAD_SIDE * 2;
     const WORLD_H = N * TH + PAD_TOP + CLIFF + 40;
@@ -140,41 +145,98 @@
       return { gx: (a + b) / 2, gy: (b - a) / 2 };
     };
 
-    /* ---------- 小鎮的配置 ---------- */
-    const ROADS_Y = [5, 12], ROADS_X = [7];
+    /* ---------- 小鎮的配置 ----------
+       5 排房子，每排 5 棟；每棟佔 3×3 格，門開在左下那一面，正對前面的馬路。
+       從後面到前面：郊外 → 公共服務 → 吃的 → 商店 → 火車站那一排 */
+    const LOT_X = [1, 5, 9, 15, 19], LOT_Y = [1, 6, 11, 16, 21];
+    const ROADS_Y = LOT_Y.map(y => y + 3), ROADS_X = [13];
     const isRoad = (x, y) => ROADS_Y.includes(y) || ROADS_X.includes(x);
-    // 每一棟建築物佔 2×2 格，門開在左下那一面，正對前面的馬路
-    const BUILDINGS = [
-      { id: 'cafe',       x: 1,  y: 2,  zh: '快樂咖啡廳', en: 'Café',          ico: '☕', href: '../cafe/',       c: '#F48C42', wall: '#FFE3C8', roof: '#F48C42', h: 70, wide: 3 },
-      { id: 'restaurant', x: 8,  y: 2,  wide: 3,  zh: '快樂餐廳',   en: 'Restaurant',    ico: '🍝', href: '../restaurant/', c: '#E63946', wall: '#FFF1E6', roof: '#E63946', h: 74 },
-      { id: 'shop',       x: 12, y: 2, wide: 3,  zh: '服裝店',     en: 'Shop',          ico: '🛍️', href: '../shop/',       c: '#7B4FC9', wall: '#F4ECFF', roof: '#9B6FE0', h: 64 },
-      { id: 'station',    x: 2,  y: 9,  wide: 3, zh: '快樂火車站', en: 'Train Station', ico: '🚉', href: '../station/',    c: '#2B6CB0', wall: '#E3F0FB', roof: '#2B6CB0', h: 66 },
-      { id: 'hotel',      x: 9,  y: 9,  zh: '快樂飯店',   en: 'Hotel',         ico: '🏨', href: '../hotel/',      c: '#C0392B', wall: '#FFF6E5', roof: '#C0392B', h: 120, wide: 3 },
-      { id: 'cinema',     x: 13, y: 9, wide: 3, zh: '快樂電影院', en: 'Cinema',        ico: '🎬', href: '../cinema/',     c: '#7B1E2B', wall: '#3A2A3F', roof: '#7B1E2B', h: 80 },
+    const INFO = {
+      farm:         { zh: '農場',       en: 'Farm',           ico: '🐄', c: '#B5652B' },
+      zoo:          { zh: '動物園',     en: 'Zoo',            ico: '🦁', c: '#3F8E3A' },
+      park:         { zh: '公園',       en: 'Park',           ico: '🌳', c: '#4CAF50' },
+      airport:      { zh: '機場',       en: 'Airport',        ico: '✈️', c: '#2B8BD6' },
+      harbor:       { zh: '港口',       en: 'Harbor',         ico: '⚓', c: '#2B6CB0' },
+      school:       { zh: '學校',       en: 'School',         ico: '🏫', c: '#E0703A' },
+      library:      { zh: '圖書館',     en: 'Library',        ico: '📚', c: '#6B8E3A' },
+      museum:       { zh: '博物館',     en: 'Museum',         ico: '🏛️', c: '#B08A3E' },
+      hospital:     { zh: '醫院',       en: 'Hospital',       ico: '🏥', c: '#3BA9A0' },
+      post_office:  { zh: '郵局',       en: 'Post Office',    ico: '📮', c: '#D64545' },
+      cafe:         { zh: '快樂咖啡廳', en: 'Café',           ico: '☕', c: '#F48C42', href: '../cafe/' },
+      restaurant:   { zh: '快樂餐廳',   en: 'Restaurant',     ico: '🍝', c: '#E63946', href: '../restaurant/' },
+      bakery:       { zh: '麵包店',     en: 'Bakery',         ico: '🥐', c: '#C77B30' },
+      ice_cream:    { zh: '冰淇淋店',   en: 'Ice Cream Shop', ico: '🍦', c: '#E879A6' },
+      market:       { zh: '市場',       en: 'Market',         ico: '🥕', c: '#4E9A3A' },
+      shop:         { zh: '服裝店',     en: 'Clothes Shop',   ico: '🛍️', c: '#7B4FC9', href: '../shop/' },
+      toys:         { zh: '玩具店',     en: 'Toy Shop',       ico: '🧸', c: '#E86A8E' },
+      pet_shop:     { zh: '寵物店',     en: 'Pet Shop',       ico: '🐶', c: '#E08A2E' },
+      flower_shop:  { zh: '花店',       en: 'Flower Shop',    ico: '💐', c: '#9B6FE0' },
+      bank:         { zh: '銀行',       en: 'Bank',           ico: '🏦', c: '#2E9E78' },
+      station:      { zh: '快樂火車站', en: 'Train Station',  ico: '🚉', c: '#2B6CB0', href: '../station/' },
+      hotel:        { zh: '快樂飯店',   en: 'Hotel',          ico: '🏨', c: '#C0392B', href: '../hotel/' },
+      cinema:       { zh: '快樂電影院', en: 'Cinema',         ico: '🎬', c: '#7B1E2B', href: '../cinema/' },
+      fire_station: { zh: '消防局',     en: 'Fire Station',   ico: '🚒', c: '#D62F2F' },
+      police:       { zh: '警察局',     en: 'Police Station', ico: '👮', c: '#26408B' },
+    };
+    const ROWS = [
+      ['farm', 'zoo', 'park', 'airport', 'harbor'],
+      ['school', 'library', 'museum', 'hospital', 'post_office'],
+      ['cafe', 'restaurant', 'bakery', 'ice_cream', 'market'],
+      ['shop', 'toys', 'pet_shop', 'flower_shop', 'bank'],
+      ['station', 'hotel', 'cinema', 'fire_station', 'police'],
     ];
-    // Muse 畫的房子圖：記下圖上草地底座的左角、右角（圖片寬 720 時的座標），用來對準地圖的格子；
-    // door = 門在左下那一面的哪裡（0 = 最左邊，1 = 最右邊）
+    const BUILDINGS = [];
+    ROWS.forEach((row, r) => row.forEach((id, c) => BUILDINGS.push(Object.assign({
+      id, x: LOT_X[c], y: LOT_Y[r], wide: 3, wall: '#FFF6E5', roof: INFO[id].c, h: 70
+    }, INFO[id]))));
+    // Muse 畫的房子圖：記下圖上草地底座的左角、右角（圖片寬 W 時的座標），用來對準地圖的格子；
+    // door = 門在左下那一面的哪裡（0 = 最左邊，1 = 最右邊，沒寫就是中間）
     const ART = {
-      cafe:   { L: [1.5, 455], R: [718, 453.5], W: 720, door: 0.68 },
-      cinema: { L: [2, 443.5], R: [717, 444.5], W: 720, door: 0.7 },
-      shop:   { L: [2, 464.5], R: [717, 462], W: 720, door: 0.45 },
-      hotel:      { L: [2, 564.1], R: [717, 563], W: 720, door: 0.68 },
-      station:    { L: [1, 406], R: [718, 404], W: 720, door: 0.46 },
-      restaurant: { L: [2, 434.5], R: [717, 433.8], W: 720, door: 0.55 },
+      airport: { L: [0, 260], R: [560, 260], W: 560 },
+      bakery: { L: [0, 371], R: [560, 368], W: 560 },
+      bank: { L: [0, 345], R: [560, 344], W: 560 },
+      cafe: { L: [0, 348], R: [560, 346], W: 560, door: 0.68 },
+      cinema: { L: [0, 338], R: [560, 338], W: 560, door: 0.7 },
+      farm: { L: [0, 255], R: [560, 254], W: 560 },
+      fire_station: { L: [0, 410], R: [560, 410], W: 560 },
+      flower_shop: { L: [0, 350], R: [560, 352], W: 560 },
+      harbor: { L: [0, 291], R: [560, 292], W: 560 },
+      hospital: { L: [0, 269], R: [560, 269], W: 560 },
+      hotel: { L: [0, 435], R: [560, 433], W: 560, door: 0.68 },
+      ice_cream: { L: [0, 393], R: [560, 393], W: 560, door: 0.7 },
+      library: { L: [0, 351], R: [560, 351], W: 560 },
+      market: { L: [0, 325], R: [560, 326], W: 560 },
+      museum: { L: [0, 346], R: [560, 345], W: 560 },
+      park: { L: [0, 210], R: [560, 210], W: 560 },
+      pet_shop: { L: [0, 335], R: [560, 335], W: 560 },
+      police: { L: [0, 291], R: [560, 291], W: 560 },
+      post_office: { L: [0, 321], R: [560, 320], W: 560 },
+      restaurant: { L: [0, 331], R: [560, 331], W: 560 },
+      school: { L: [0, 316], R: [560, 316], W: 560 },
+      shop: { L: [0, 354], R: [560, 354], W: 560 },
+      station: { L: [0, 306], R: [560, 306], W: 560 },
+      toys: { L: [0, 376], R: [560, 373], W: 560 },
+      zoo: { L: [0, 283], R: [560, 287], W: 560 },
     };
     BUILDINGS.forEach(b => {
       b.w = b.wide || 2; b.d = b.wide || 2;      // 寬（x 方向）、深（y 方向）
-      const dt = IMG['b_' + b.id] && ART[b.id] ? ART[b.id].door : 0.5;
+      const dt = IMG['b_' + b.id] && ART[b.id] && ART[b.id].door !== undefined ? ART[b.id].door : 0.5;
       b.door = { x: b.x + Math.min(b.w - 1, Math.floor(b.w * dt)), y: b.y + b.d };   // 門前那一格（在馬路上）
     });
 
-    const TREES = [
-      [0, 0], [1, 0], [4, 0], [6, 1], [0, 2], [5, 2], [8, 1], [11, 0], [15, 0],
-      [0, 7], [4, 7], [9, 7], [11, 7], [14, 7], [15, 8], [0, 10],
-      [0, 14], [3, 15], [5, 14], [9, 15], [11, 14], [14, 15], [15, 13], [6, 10]
-    ];
-    const FLOWERS = [[1, 6], [3, 6], [5, 6], [9, 6], [12, 6], [14, 6], [1, 13], [4, 13], [10, 13], [13, 13], [8, 8], [6, 8]];
-    const FOUNTAIN = { x: 4, y: 8 };  // 小鎮中間的噴水池（擋路）
+    // 樹和花：種在房子之間的草地上（固定的亂數，每次打開都一樣）
+    let seed = 7;
+    const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+    const inLot = (x, y) => BUILDINGS.some(b => x >= b.x && x < b.x + b.w && y >= b.y && y < b.y + b.d);
+    const FOUNTAIN = { x: 23, y: 12 };  // 右邊空地的噴水池（擋路）
+    const TREES = [], FLOWERS = [];
+    for (let x = 0; x < N; x++) for (let y = 0; y < N; y++) {
+      if (isRoad(x, y) || inLot(x, y) || (x === FOUNTAIN.x && y === FOUNTAIN.y)) continue;
+      if (x === 14 || x === 12) { if (rnd() < 0.25) FLOWERS.push([x, y]); continue; }  // 大馬路兩邊留給人走
+      const r = rnd();
+      if (r < (x >= 22 ? 0.45 : 0.3)) TREES.push([x, y]);
+      else if (r < 0.45) FLOWERS.push([x, y]);
+    }
 
     /* ---------- 哪些格子可以走 ---------- */
     const blocked = Array.from({ length: N }, () => Array(N).fill(false));
@@ -188,7 +250,7 @@
     const world = $('world'), view = $('view');
     world.style.width = WORLD_W + 'px'; world.style.height = WORLD_H + 'px';
     function drawGround() {
-      const cv = $('ground'), dpr = Math.min(2, window.devicePixelRatio || 1);
+      const cv = $('ground'), dpr = Math.min(1.5, window.devicePixelRatio || 1);
       cv.width = WORLD_W * dpr; cv.height = WORLD_H * dpr;
       cv.style.width = WORLD_W + 'px'; cv.style.height = WORLD_H + 'px';
       const g = cv.getContext('2d');
@@ -295,7 +357,7 @@
     function addBuildings() {
       BUILDINGS.forEach(b => {
         const el = document.createElement('div');
-        el.className = 'ent bld';
+        el.className = 'ent bld' + (b.href ? '' : ' soon');
         el.dataset.id = b.id;
         el.style.setProperty('--c', b.c);
         // 之後有 Muse 畫的圖（images/town/<id>.webp）就用圖，沒有就畫方塊
@@ -362,7 +424,7 @@
     let ride = vehOf(W.ride && W.owned.includes(W.ride) ? W.ride : null);
 
     /* ---------- 小店長 ---------- */
-    const me = { fx: 7.5, fy: 12.5, path: [], target: null, el: null, flip: false };
+    const me = { fx: 3.5, fy: 14.5, path: [], target: null, el: null, flip: false };
     try {
       const s = JSON.parse(localStorage.getItem('happyTown.townPos'));
       if (s && walkable(Math.floor(s.x), Math.floor(s.y))) { me.fx = s.x; me.fy = s.y; }
@@ -393,7 +455,22 @@
     function posMe() {
       const c = iso(me.fx, me.fy);
       place(me.el, c.x, c.y, c.y + 1);
+      fadeCovering(c);
     }
+    // 小店長走到房子後面被擋住時，前面那棟房子變半透明，才看得到自己
+    let bldRects = null;
+    function fadeCovering(c) {
+      if (!bldRects) {
+        if (!BUILDINGS.every(b => bldEls[b.id] && bldEls[b.id].offsetHeight > 20)) return;
+        bldRects = BUILDINGS.map(b => { const e = bldEls[b.id]; return { e, z: +e.style.zIndex, l: e.offsetLeft, t: e.offsetTop, r: e.offsetLeft + e.offsetWidth, bt: e.offsetTop + e.offsetHeight }; });
+      }
+      const mz = Math.round((c.y + 1) * 10), l = c.x - 24, r = c.x + 24, t = c.y - 70, bt = c.y - 4;
+      bldRects.forEach(R => {
+        const cover = R.z > mz && R.l < r && R.r > l && R.t < bt && R.bt - 30 > t;
+        if (R.e.classList.contains('fade') !== cover) R.e.classList.toggle('fade', cover);
+      });
+    }
+    window.addEventListener('load', () => { bldRects = null; posMe(); });
 
     /* ---------- 找路（BFS，可以斜著走，但不能穿過牆角） ---------- */
     const DIRS = [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [1, -1], [-1, 1], [-1, -1]];
@@ -459,11 +536,14 @@
     function openPanel(b) {
       const p = $('panel');
       p.style.setProperty('--c', b.c);
-      p.innerHTML = `<div class="p-ico">${b.ico}</div><div class="p-txt"><div class="p-name">${b.zh}</div><div class="p-en">${b.en}</div></div>
-        <button class="btn go" id="goIn">進去 ▶</button><button class="btn x" id="noIn">✕</button>`;
+      p.innerHTML = `<div class="p-ico">${b.ico}</div><div class="p-txt"><div class="p-name">${b.zh}</div><div class="p-en">${b.en}</div></div>` +
+        (b.href ? `<button class="btn go" id="goIn">進去 ▶</button>` : `<button class="btn soon" disabled>🚧 即將開放</button>`) +
+        `<button class="btn x" id="noIn">✕</button>`;
       p.classList.remove('hidden');
       $('garage').classList.add('hidden');
       speak(b.en);
+      $('noIn').onclick = closePanel;
+      if (!b.href) return;
       $('goIn').onclick = () => {
         chime();
         try { localStorage.setItem('happyTown.townPos', JSON.stringify({ x: me.fx, y: me.fy })); } catch (e) {}
