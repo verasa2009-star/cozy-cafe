@@ -150,19 +150,23 @@
       { id: 'shop',       x: 12, y: 3,  zh: '服裝店',     en: 'Shop',          ico: '🛍️', href: '../shop/',       c: '#7B4FC9', wall: '#F4ECFF', roof: '#9B6FE0', h: 64 },
       { id: 'station',    x: 2,  y: 10, zh: '快樂火車站', en: 'Train Station', ico: '🚉', href: '../station/',    c: '#2B6CB0', wall: '#E3F0FB', roof: '#2B6CB0', h: 66 },
       { id: 'hotel',      x: 9,  y: 9,  zh: '快樂飯店',   en: 'Hotel',         ico: '🏨', href: '../hotel/',      c: '#C0392B', wall: '#FFF6E5', roof: '#C0392B', h: 120, wide: 3 },
-      { id: 'cinema',     x: 13, y: 10, zh: '快樂電影院', en: 'Cinema',        ico: '🎬', href: '../cinema/',     c: '#7B1E2B', wall: '#3A2A3F', roof: '#7B1E2B', h: 80 },
+      { id: 'cinema',     x: 13, y: 9, wide: 3, zh: '快樂電影院', en: 'Cinema',        ico: '🎬', href: '../cinema/',     c: '#7B1E2B', wall: '#3A2A3F', roof: '#7B1E2B', h: 80 },
     ];
+    // Muse 畫的房子圖：記下圖上草地底座的左角、右角（圖片寬 720 時的座標），用來對準地圖的格子；
+    // door = 門在左下那一面的哪裡（0 = 最左邊，1 = 最右邊）
+    const ART = {
+      cafe:   { L: [1.5, 455], R: [718, 453.5], W: 720, door: 0.68 },
+      cinema: { L: [2, 443.5], R: [717, 444.5], W: 720, door: 0.7 },
+    };
     BUILDINGS.forEach(b => {
       b.w = b.wide || 2; b.d = b.wide || 2;      // 寬（x 方向）、深（y 方向）
-      b.door = { x: b.x + Math.floor(b.w / 2), y: b.y + b.d };   // 門前那一格（在馬路上）
+      const dt = IMG['b_' + b.id] && ART[b.id] ? ART[b.id].door : 0.5;
+      b.door = { x: b.x + Math.min(b.w - 1, Math.floor(b.w * dt)), y: b.y + b.d };   // 門前那一格（在馬路上）
     });
-    // Muse 畫的房子圖：記下圖上草地底座的左角、右角（圖片寬 720 時的座標），用來對準地圖的格子
-    const ART = {
-      cafe: { L: [1.5, 455], R: [718, 453.5], W: 720 },
-    };
+
     const TREES = [
       [0, 0], [1, 0], [4, 0], [6, 1], [0, 2], [5, 2], [8, 1], [11, 0], [14, 1], [15, 3], [15, 0],
-      [0, 7], [2, 8], [4, 7], [9, 7], [11, 7], [14, 7], [15, 8], [5, 9], [0, 10], [15, 10],
+      [0, 7], [2, 8], [4, 7], [9, 7], [11, 7], [14, 7], [15, 8], [5, 9], [0, 10],
       [0, 14], [3, 15], [5, 14], [9, 15], [11, 14], [14, 15], [15, 13], [6, 10]
     ];
     const FLOWERS = [[1, 6], [3, 6], [5, 6], [9, 6], [12, 6], [14, 6], [1, 13], [4, 13], [10, 13], [13, 13], [8, 8], [6, 8]];
