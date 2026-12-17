@@ -153,6 +153,8 @@
     const IMG = /*IMAGES*/;
     const AUDIO = /*AUDIO*/;
     const $ = id => document.getElementById(id);
+    // 按手機「上一頁」回來時，瀏覽器會直接拿舊畫面出來（沒有剛買的寵物、金幣也是舊的）→ 重新載入
+    window.addEventListener('pageshow', e => { if (e.persisted) location.reload(); });
 
     /* =========================================================
        生日限量蛋糕：每個只能買一次。價錢跟商店一樣訂得高一點

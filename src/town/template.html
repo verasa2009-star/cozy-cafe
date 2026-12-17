@@ -160,6 +160,8 @@
     const IMG = /*IMAGES*/;
     const AUDIO = /*AUDIO*/;
     const $ = id => document.getElementById(id);
+    // 按手機「上一頁」回來時，瀏覽器會直接拿舊畫面出來（沒有剛買的寵物、金幣也是舊的）→ 重新載入
+    window.addEventListener('pageshow', e => { if (e.persisted) location.reload(); });
 
     /* =========================================================
        小鎮地圖（2.5D 等角視角）
@@ -798,9 +800,9 @@
     }
     /* ---------- 寵物：跟在小店長後面跑 ---------- */
     const PET_INFO = {
-      pet_bird: { en: 'bird', h: 34, fly: true }, pet_goldfish: { en: 'goldfish', h: 34, fly: true },
-      pet_turtle: { en: 'turtle', h: 28 }, pet_hamster: { en: 'hamster', h: 32 }, pet_rabbit: { en: 'rabbit', h: 44 },
-      pet_cat: { en: 'cat', h: 40 }, pet_dog: { en: 'dog', h: 42 },
+      pet_bird: { en: 'bird', h: 44, fly: true }, pet_goldfish: { en: 'goldfish', h: 44, fly: true },
+      pet_turtle: { en: 'turtle', h: 38 }, pet_hamster: { en: 'hamster', h: 42 }, pet_rabbit: { en: 'rabbit', h: 56 },
+      pet_cat: { en: 'cat', h: 52 }, pet_dog: { en: 'dog', h: 54 },
     };
     const pet = { id: W.pet && W.owned.includes(W.pet) && IMG[W.pet] && PET_INFO[W.pet] ? W.pet : null, fx: 0, fy: 0, el: null, trail: [] };
     function drawPet() {
@@ -827,7 +829,7 @@
       if (!pet.el) return;
       const t = pet.trail, last = t[t.length - 1];
       if (!last || Math.hypot(last.x - me.fx, last.y - me.fy) > 0.08) { t.push({ x: me.fx, y: me.fy }); if (t.length > 60) t.shift(); }
-      const gap = ride ? 1.4 : 0.9;
+      const gap = ride ? 1.3 : 0.7;
       let tx = pet.fx, ty = pet.fy, acc = 0;
       for (let i = t.length - 1; i > 0; i--) {
         acc += Math.hypot(t[i].x - t[i - 1].x, t[i].y - t[i - 1].y);
