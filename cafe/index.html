@@ -907,6 +907,21 @@
     .splash .people img { height: 54px; width: auto; animation: bob 2.6s ease-in-out infinite; }
     .splash .people img:nth-child(2n) { animation-delay: 0.4s; }
 
+    /* 開場：主題圖當主角，片名和小小的開始鍵放在圖的下方 */
+    .splash#stage-0 { flex: none; padding: 8px; gap: 0; }
+    .hero { position: relative; width: 100%; border-radius: 18px; overflow: hidden; border: 4px solid #8B4F3A; box-shadow: 0 6px 16px rgba(0,0,0,0.2); cursor: pointer; }
+    .hero-pic { position: relative; overflow: hidden; }
+    .hero-pic > img.bg { display: block; width: 100%; height: auto; }
+    .hero-bar {
+      position: absolute; left: 0; right: 0; bottom: 0; display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      padding: 26px 14px 10px; background: linear-gradient(180deg, transparent, rgba(30,20,15,0.82) 45%); z-index: 5;
+    }
+    .hero-title { text-align: left; color: #FFE08A; line-height: 1.2; text-shadow: 0 2px 4px rgba(0,0,0,0.6); }
+    .hero-title b { display: block; font-size: 1.5rem; color: #FFF; }
+    .hero-title small { font-size: 0.8rem; font-weight: 900; letter-spacing: 2px; }
+    .hero-bar .play-btn { width: 66px; height: 66px; flex: none; }
+    .hero-bar .play-btn svg { width: 30px; height: 30px; margin-left: 5px; }
+    .hero .storefront { max-width: none; }
     .hidden { display: none !important; }
   </style>
 </head>
@@ -951,21 +966,19 @@
   <main>
     <!-- ========== 開始畫面 ========== -->
     <section class="card splash" id="stage-0">
-      <div class="storefront" id="storefront">
-        <img data-img="storefront" alt="Cozy Café 店門口">
-        <div class="sign">Cozy Café</div>
-        <div class="board" id="storeBoard"></div>
+      <div class="hero" onclick="startGame()">
+        <div class="storefront" id="storefront">
+          <img data-img="storefront" alt="Cozy Café 店門口">
+          <div class="sign">Cozy Café</div>
+          <div class="board" id="storeBoard"></div>
+        </div>
+        <div class="hero-bar">
+          <div class="hero-title"><b>快樂咖啡廳</b><small>☕ COZY CAFÉ</small></div>
+          <button class="play-btn" aria-label="開始">
+            <svg viewBox="0 0 64 64"><path d="M14 8 L56 32 L14 56 Z" fill="#FFF" stroke="#FFF" stroke-width="6" stroke-linejoin="round"/></svg>
+          </button>
+        </div>
       </div>
-      <div class="people">
-        <img data-char="frog" alt="">
-        <img data-char="chick" alt="">
-        <img data-char="penguin" alt="企鵝店長">
-        <img data-char="koala" alt="">
-        <img data-char="pig" alt="">
-      </div>
-      <button class="play-btn" onclick="startGame()" aria-label="開始">
-        <svg viewBox="0 0 64 64"><path d="M14 8 L56 32 L14 56 Z" fill="#FFF" stroke="#FFF" stroke-width="6" stroke-linejoin="round"/></svg>
-      </button>
     </section>
 
     <!-- ========== 第 1 關：認單字 ========== -->

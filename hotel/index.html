@@ -503,6 +503,22 @@
       background: #FF8FAB; color: #FFF; border: 4px solid #FFF; border-radius: 999px; padding: 14px 26px;
       font: 900 1.3rem inherit; font-family: inherit; box-shadow: 0 6px 0 rgba(0,0,0,0.25); animation: wiggle 0.8s ease-in-out infinite;
     }
+    /* 開場：主題圖當主角，片名和小小的開始鍵放在圖的下方 */
+    .splash#stage-0 { flex: none; padding: 8px; gap: 0; }
+    .hero { position: relative; width: 100%; border-radius: 18px; overflow: hidden; border: 4px solid #C98E5B; box-shadow: 0 6px 16px rgba(0,0,0,0.2); cursor: pointer; }
+    .hero-pic { position: relative; overflow: hidden; }
+    .hero-pic > img.bg { display: block; width: 100%; height: auto; }
+    .hero-bar {
+      position: absolute; left: 0; right: 0; bottom: 0; display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      padding: 26px 14px 10px; background: linear-gradient(180deg, transparent, rgba(30,20,15,0.82) 45%); z-index: 5;
+    }
+    .hero-title { text-align: left; color: #FFE08A; line-height: 1.2; text-shadow: 0 2px 4px rgba(0,0,0,0.6); }
+    .hero-title b { display: block; font-size: 1.5rem; color: #FFF; }
+    .hero-title small { font-size: 0.8rem; font-weight: 900; letter-spacing: 2px; }
+    .hero-bar .play-btn { width: 66px; height: 66px; flex: none; }
+    .hero-bar .play-btn svg { width: 30px; height: 30px; margin-left: 5px; }
+    .hero-acts { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; padding: 8px; background: #FBEBD8; }
+    .hero-acts img { width: 100%; aspect-ratio: 1; object-fit: contain; background: #FFF; border-radius: 10px; border: 2px solid #E3C49F; }
     .hidden { display: none !important; }
   </style>
 </head>
@@ -528,19 +544,18 @@
   <main>
     <!-- ========== 開始畫面 ========== -->
     <section class="card splash" id="stage-0">
-      <div class="station-sign">🏨 HAPPY HOTEL</div>
-      <div class="train-line">⛷️ 🥾 🎣 🤿</div>
-      <div class="crew">
-        <img data-char="frog" alt="">
-        <img data-char="chick" alt="">
-        <img data-char="penguin" class="boss" alt="大廳服務員">
-        <img data-char="koala" alt="">
-        <img data-char="pig" alt="">
+      <div class="hero" onclick="startGame()">
+        <div class="hero-pic">
+          <img class="bg" data-char="lobby" alt="快樂大飯店大廳">
+          <div class="hero-bar">
+          <div class="hero-title"><b>快樂大飯店</b><small>🏨 HAPPY HOTEL</small></div>
+          <button class="play-btn" aria-label="開始">
+            <svg viewBox="0 0 64 64"><path d="M14 8 L56 32 L14 56 Z" fill="#FFF" stroke="#FFF" stroke-width="6" stroke-linejoin="round"/></svg>
+          </button>
+        </div>
+        </div>
+        <div class="hero-acts"><img data-char="act_skiing" alt="Skiing"><img data-char="act_hiking" alt="Hiking"><img data-char="act_fishing" alt="Fishing"><img data-char="act_snorkeling" alt="Snorkeling"></div>
       </div>
-      <h1>快樂大飯店</h1>
-      <button class="play-btn" onclick="startGame()" aria-label="開始">
-        <svg viewBox="0 0 64 64"><path d="M14 8 L56 32 L14 56 Z" fill="#FFF" stroke="#FFF" stroke-width="6" stroke-linejoin="round"/></svg>
-      </button>
     </section>
 
     <!-- ========== 第 1 關：聽 ========== -->
