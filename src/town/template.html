@@ -184,7 +184,7 @@
        小鎮地圖（2.5D 等角視角）
        地圖是 N×N 的格子，每一格在畫面上是一個菱形（TW 寬、TH 高）
        ========================================================= */
-    const N = 43, TW = 92, TH = 46;
+    const N = 49, TW = 92, TH = 46;
     const PAD_TOP = 300, PAD_SIDE = 40, CLIFF = 46;
     const WORLD_W = N * TW + PAD_SIDE * 2;
     const WORLD_H = N * TH + PAD_TOP + CLIFF + 40;
@@ -201,20 +201,30 @@
        5 排房子，每排 5 棟；每棟佔 3×3 格，門開在左下那一面，正對前面的馬路。
        從後面到前面：郊外 → 公共服務 → 吃的 → 商店 → 火車站那一排 */
     // 小鎮在地圖中間；後面（畫面上方）是山，前面是海，左邊是森林，右邊是沙漠
-    const CX = 7, CY = 7;                                   // 小鎮左上角
-    const LOT_X = [0, 5, 10, 15, 20].map(v => v + CX);      // 房子和房子中間空 2 格
-    const LOT_Y = [0, 6, 12, 18, 24].map(v => v + CY);
+    // 照 Muse 畫的小鎮全景圖：房子之間空 4 格種花草、挖池塘，正中間是圓形噴水池廣場，右邊有一條河
+    const CX = 7, CY = 7, SP = 7;                           // 小鎮左上角；每 7 格一棟房子
+    const LOT_X = [0, 1, 2, 3, 4].map(c => CX + c * SP);
+    const LOT_Y = [0, 1, 2, 3, 4].map(r => CY + r * SP);
     const ROADS_Y = [CY - 2, ...LOT_Y.map(y => y + 3)];      // 最後面一條環狀路 + 每排房子門口的路
-    const ROADS_X = [CX - 1, CX + 13, CX + 24];             // 左、中、右三條直的路
-    const X0 = CX - 1, X1 = CX + 24, Y0 = CY - 2, Y1 = CY + 27;   // 小鎮的範圍
-    const isRoad = (x, y) => x >= X0 && x <= X1 && y >= Y0 && y <= Y1 && (ROADS_Y.includes(y) || ROADS_X.includes(x));
+    const ROADS_X = [CX - 1, CX + 11, CX + 19, CX + 31];    // 左、中間兩條（夾著廣場）、右邊的直路
+    const X0 = CX - 1, X1 = CX + 31, Y0 = CY - 2, Y1 = CY + 31;   // 小鎮的範圍
+    const PLAZA = { x: CX + 15.5, y: CY + 14.5, r: 3.8 };   // 圓形廣場（中心、半徑，格子座標）
+    const inPlaza = (x, y) => Math.hypot(x + 0.5 - PLAZA.x, y + 0.5 - PLAZA.y) <= PLAZA.r;
+    const BIG_FOUNTAIN = { x: CX + 14, y: CY + 13, n: 3 };  // 廣場中間的大噴水池（3×3 格）
+    const inFountain = (x, y) => x >= BIG_FOUNTAIN.x && x < BIG_FOUNTAIN.x + 3 && y >= BIG_FOUNTAIN.y && y < BIG_FOUNTAIN.y + 3;
+    const RIVER_X = X1 + 2;                                 // 河（2 格寬），從山上流到海裡
+    const BRIDGES_Y = [ROADS_Y[2], ROADS_Y[4]];             // 有橋的兩條路
+    const isBridgeRoad = (x, y) => BRIDGES_Y.includes(y) && x > X1 && x <= RIVER_X + 2;
+    const isRoad = (x, y) => (x >= X0 && x <= X1 && y >= Y0 && y <= Y1 && (ROADS_Y.includes(y) || ROADS_X.includes(x)))
+      || inPlaza(x, y) || isBridgeRoad(x, y);
     // 地形：mtn 山、forest 森林、desert 沙漠、beach 沙灘、sea 海、grass 小鎮草地
     function terrain(x, y) {
       if (y >= Y1 + 3) return 'sea';
+      if (x >= RIVER_X && x < RIVER_X + 2) return 'river';
       if (y >= Y1 + 1) return 'beach';
       if (y < Y0) return 'mtn';
       if (x < X0) return 'forest';
-      if (x > X1 + 1) return 'desert';
+      if (x > RIVER_X + 1) return 'desert';
       return 'grass';
     }
     const INFO = {
@@ -248,14 +258,16 @@
     const ROWS = [
       ['farm', 'zoo', 'park', 'museum', 'airport'],
       ['school', 'library', 'hospital', 'post_office', 'police'],
-      ['cafe', 'restaurant', 'bakery', 'ice_cream', 'market'],
+      ['cafe', 'restaurant', null, 'bakery', 'ice_cream'],     // 正中間是廣場
       ['shop', 'toys', 'pet_shop', 'flower_shop', 'bank'],
-      ['station', 'hotel', 'cinema', 'fire_station', 'harbor'],
+      ['station', 'hotel', 'cinema', 'fire_station', 'market'],
     ];
     const BUILDINGS = [];
-    ROWS.forEach((row, r) => row.forEach((id, c) => BUILDINGS.push(Object.assign({
+    ROWS.forEach((row, r) => row.forEach((id, c) => id && BUILDINGS.push(Object.assign({
       id, x: LOT_X[c], y: LOT_Y[r], wide: 3, wall: '#FFF6E5', roof: INFO[id].c, h: 70
     }, INFO[id]))));
+    // 港口：左下角的海邊，前面就是碼頭（門前一條小土路接到左邊的大馬路）
+    BUILDINGS.push(Object.assign({ id: 'harbor', x: 1, y: Y1 - 5, wide: 3, wall: '#FFF6E5', roof: INFO.harbor.c, h: 70 }, INFO.harbor));
     // 小店長的家：森林邊的小木屋（2×2 格），門前有一條小土路接到左邊的大馬路
     // 房子等級：1 小木屋 → 2 紅磚屋 → 3 大別墅 → 4 豪華莊園（賺到錢可以升級）
     const HOME_LV = [
@@ -312,12 +324,23 @@
     let seed = 7;
     const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
     const inLot = (x, y) => BUILDINGS.some(b => x >= b.x && x < b.x + b.w && y >= b.y && y < b.y + b.d);
-    const FOUNTAIN = { x: CX + 14, y: CY + 10 };  // 中間大馬路旁的噴水池（擋路）
+    // 池塘（2×2 格）：種在房子和房子中間的草地上
+    const PONDS = [[CX + 4, CY + 4], [CX + 24, CY + 4], [CX + 4, CY + 11], [CX + 26, CY + 25]];
+    // Muse 畫的地標（有草地底座）：風車、遊樂場、燈塔 [圖, x, y, 佔幾格]
+    const LANDMARKS = [['windmill', CX + 25, CY, 2, 2.9], ['playground', CX + 3, CY + 18, 3, 3.3], ['lighthouse', 0, Y1 - 1, 2, 2.7]].filter(([k]) => IMG['d_' + k]);
+    const inLandmark = (x, y) => LANDMARKS.some(([, lx, ly, n]) => x >= lx && x < lx + n && y >= ly && y < ly + n);
+    const inPond = (x, y) => PONDS.some(([px, py]) => x >= px && x < px + 2 && y >= py && y < py + 2);
+    // 房子旁邊（包括斜角）那一圈草地：種花圃，像花園一樣
+    const nearLot = (x, y) => BUILDINGS.some(b => b.id !== 'home' && x >= b.x - 1 && x <= b.x + b.w && y >= b.y - 1 && y <= b.y + b.d);
     const TREES = [], FLOWERS = [], CACTI = [], PROPS = [];
     for (let x = 0; x < N; x++) for (let y = 0; y < N; y++) {
-      if (isRoad(x, y) || inLot(x, y) || (x === FOUNTAIN.x && y === FOUNTAIN.y)) continue;
+      if (isRoad(x, y) || inLot(x, y) || inFountain(x, y) || inPond(x, y) || inLandmark(x, y)) continue;
       const t = terrain(x, y), r = rnd();
-      if (t === 'grass') { if (r < 0.22) TREES.push([x, y]); else if (r < 0.36) FLOWERS.push([x, y]); }
+      if (t === 'grass') {
+        if (nearLot(x, y)) { if (r < 0.3) FLOWERS.push([x, y]); }
+        else if (PONDS.some(([px, py]) => x >= px - 1 && x <= px + 2 && y >= py - 1 && y <= py + 2)) { if (r < 0.35) FLOWERS.push([x, y]); }
+        else if (r < 0.08) TREES.push([x, y]); else if (r < 0.15) FLOWERS.push([x, y]);
+      }
       else if (t === 'forest') { if (r < 0.62) TREES.push([x, y]); else if (r < 0.7) FLOWERS.push([x, y]); }
       else if (t === 'desert') { if (r < 0.07) CACTI.push([x, y]); else if (r < 0.085) PROPS.push([x, y, '🐪', 46, true]); else if (r < 0.095) PROPS.push([x, y, '🦂', 22, false]); }
       else if (t === 'beach') { if (r < 0.05) PROPS.push([x, y, '⛱️', 40, true]); else if (r < 0.11) PROPS.push([x, y, ['🐚', '🦀', '⭐'][Math.floor(r * 100) % 3], 20, false]); }
@@ -325,12 +348,15 @@
     }
     // 家門口的小土路，和家旁邊的空地（樹拿掉）
     const homeB = BUILDINGS.find(b => b.id === 'home');
-    const HOME_PATH = [];
-    for (let x = homeB.door.x; x < X0; x++) HOME_PATH.push([x, homeB.door.y]);
-    const isHomePath = (x, y) => y === homeB.door.y && x >= homeB.door.x && x < X0;
+    // 港口也一樣：門前小土路接到大馬路，旁邊的樹拿掉
+    const harborB = BUILDINGS.find(b => b.id === 'harbor');
+    const PATH_T = new Set();
+    [homeB, harborB].forEach(b => { for (let x = b.door.x; x < X0; x++) PATH_T.add(x + ',' + b.door.y); });
+    const isHomePath = (x, y) => PATH_T.has(x + ',' + y);
     [TREES, FLOWERS].forEach(list => { for (let i = list.length - 1; i >= 0; i--) {
       const [x, y] = list[i];
       if (x >= homeB.x - 1 && x < X0 && y >= homeB.y - 1 && y <= homeB.door.y + 1) list.splice(i, 1);
+      else if (x >= harborB.x - 1 && x < X0 && y >= harborB.y - 1 && y <= Y1) list.splice(i, 1);
     } });
     // Muse 畫的裝飾小物（每個都有一格草地底座）：圖片寬 W 時，底座左右角的 y
     const DECO = {
@@ -342,15 +368,25 @@
       street_lamp: { y: 193, W: 240 },
       tree_big: { y: 192, W: 240 },
       tree_small: { y: 135, W: 240 },
+      windmill: { y: 339, W: 480 },
+      playground: { y: 184, W: 480 },
+      lighthouse: { y: 318, W: 480 },
     };
     const hasDeco = k => !!IMG['d_' + k];
     // 路燈：每條橫的馬路前面那一排草地，每隔 4 格一盞
     const LAMPS = [], BENCHES = [], MAILBOXES = [];
     if (hasDeco('street_lamp')) ROADS_Y.forEach(ry => {
-      for (let x = X0 + 2; x < X1; x += 4) if (terrain(x, ry + 1) === 'grass' && !isRoad(x, ry + 1) && !inLot(x, ry + 1)) LAMPS.push([x, ry + 1]);
+      for (let x = X0 + 2; x < X1; x += 4) if (terrain(x, ry + 1) === 'grass' && !isRoad(x, ry + 1) && !inLot(x, ry + 1) && !inPond(x, ry + 1) && !inLandmark(x, ry + 1)) LAMPS.push([x, ry + 1]);
+    });
+    // 廣場四個角的路燈
+    if (hasDeco('street_lamp')) [[-4, -4], [3, -4], [-4, 3], [3, 3]].forEach(([dx, dy]) => {
+      const x = Math.floor(PLAZA.x) + dx, y = Math.floor(PLAZA.y) + dy;
+      if (!isRoad(x, y) && !inLot(x, y)) LAMPS.push([x, y]);
     });
     if (hasDeco('bench')) {
-      BENCHES.push([FOUNTAIN.x, FOUNTAIN.y + 1], [FOUNTAIN.x, FOUNTAIN.y - 1]);
+      // 廣場旁邊和池塘旁邊的椅子
+      [[-3, -4], [2, -4]].forEach(([dx, dy]) => { const x = Math.floor(PLAZA.x) + dx, y = Math.floor(PLAZA.y) + dy; if (!isRoad(x, y)) BENCHES.push([x, y]); });
+      PONDS.forEach(([px, py]) => { if (!isRoad(px + 2, py + 1) && !inLot(px + 2, py + 1)) BENCHES.push([px + 2, py + 1]); });
       const pk = BUILDINGS.find(b => b.id === 'park'); if (pk) BENCHES.push([pk.x + pk.w, pk.y + 1]);
     }
     if (hasDeco('mailbox')) { const po = BUILDINGS.find(b => b.id === 'post_office'); if (po) MAILBOXES.push([po.x + po.w, po.y + po.d - 1]); }
@@ -359,7 +395,7 @@
       [TREES, FLOWERS].forEach(list => { for (let i = list.length - 1; i >= 0; i--) if (taken.has(list[i][0] + ',' + list[i][1])) list.splice(i, 1); });
     }
     // 沙漠裡的綠洲
-    const OASIS = { x: X1 + 7, y: CY + 12 };
+    const OASIS = { x: RIVER_X + 5, y: CY + 12 };
     PROPS.push([OASIS.x, OASIS.y - 1, '🌴', 52, true], [OASIS.x + 1, OASIS.y + 1, '🌴', 46, true]);
 
     // Muse 畫的大風景塊（一塊佔好幾格）：後面整排山、左邊森林、前面幾處海灘
@@ -390,7 +426,7 @@
         FOOT.push({ x, y: 2.9 + r2() * 1.6, big: r2() < 0.55, k: 0.8 + r2() * 0.45 });
     }
     for (const list of [TREES, FLOWERS]) for (let i = list.length - 1; i >= 0; i--) if (list[i][1] < Y0) list.splice(i, 1);
-    if (IMG.s_forest) [[Y0, 6], [Y0 + 6, 6], [Y0 + 19, 6], [Y0 + 25, 5]].forEach(([y, n], i) => SCENERY.push({ k: 'forest', x: 0, y, n, flip: i % 2 === 1 }));
+    if (IMG.s_forest) [[Y0, 6], [Y0 + 6, 6], [Y0 + 19, 6], [Y0 + 25, 3]].forEach(([y, n], i) => SCENERY.push({ k: 'forest', x: 0, y, n, flip: i % 2 === 1 }));
     // 海邊：一整條連在一起的沙灘＋淺海（顏色照 Muse 海邊圖），地圖前緣就是海邊；外面的平面海不畫
     const COAST_END = Y1 + 5;
     for (let i = PROPS.length - 1; i >= 0; i--) if (PROPS[i][1] >= COAST_END || PROPS[i][2] === '⛱️') PROPS.splice(i, 1);
@@ -398,7 +434,7 @@
     const PALMS = [];
     if (IMG.p_palm) for (let x = 1; x < N - 1; x += 4) {
       const px = x + Math.floor(rnd() * 2), py = Y1 + 1 + (rnd() < 0.5 ? 0 : 1);
-      if (!PROPS.some(p => p[0] === px && p[1] === py)) PALMS.push([px, py, rnd() < 0.5]);
+      if (terrain(px, py) === 'beach' && !PROPS.some(p => p[0] === px && p[1] === py)) PALMS.push([px, py, rnd() < 0.5]);
     }
     // 沙灘上的東西（Muse 畫的）：海灘傘、救生員椅、碼頭、石頭、螃蟹
     // [圖, x, y, 寬(幾格), 圖片多高的地方踩在地上, 擋路, 動畫]
@@ -410,10 +446,10 @@
         used.add(x + ',' + y); BEACH.push([k, x, y, w, foot, block, anim]);
         for (let i = PROPS.length - 1; i >= 0; i--) if (PROPS[i][0] === x && PROPS[i][1] === y) PROPS.splice(i, 1);
       };
-      [[3, 1], [12, 1], [21, 1], [33, 1], [39, 1]].forEach(([x, dy]) => put('umbrella', x, Y1 + 1 + dy, 1.45, 0.86, true));
-      [[16, 1], [35, 0]].forEach(([x, dy]) => put('lifeguard', x, Y1 + 1 + dy, 1.15, 0.97, true));
-      [8, 31].forEach(x => put('pier', x, Y1 + 3, 1.9, 0.5, true));
-      [[1, 3], [24, 3], [41, 3], [26, 1]].forEach(([x, dy]) => put('rock', x, Y1 + 1 + dy, dy > 1 ? 0.8 : 0.55, 0.8, true));
+      [[9, 1], [15, 1], [24, 1], [33, 1], [38, 1]].forEach(([x, dy]) => put('umbrella', x, Y1 + 1 + dy, 1.45, 0.86, true));
+      [[19, 1], [35, 0]].forEach(([x, dy]) => put('lifeguard', x, Y1 + 1 + dy, 1.15, 0.97, true));
+      [2, 29].forEach(x => put('pier', x, Y1 + 3, 1.9, 0.5, true));
+      [[6, 3], [26, 3], [45, 3], [28, 1]].forEach(([x, dy]) => put('rock', x, Y1 + 1 + dy, dy > 1 ? 0.8 : 0.55, 0.8, true));
       [[6, 1], [18, 0], [27, 1], [37, 1]].forEach(([x, dy]) => put('crab', x, Y1 + 1 + dy, 0.42, 0.9, false, 'crab'));
       for (let i = PROPS.length - 1; i >= 0; i--) if (PROPS[i][2] === '🦀') PROPS.splice(i, 1);
     }
@@ -424,12 +460,12 @@
     const blocked = Array.from({ length: N }, () => Array(N).fill(false));
     BUILDINGS.forEach(b => { for (let i = 0; i < b.w; i++) for (let j = 0; j < b.d; j++) blocked[b.x + i][b.y + j] = true; });
     TREES.forEach(([x, y]) => { if (!isRoad(x, y)) blocked[x][y] = true; });
-    blocked[FOUNTAIN.x][FOUNTAIN.y] = true;
+    for (let x = 0; x < N; x++) for (let y = 0; y < N; y++) if (inFountain(x, y) || inPond(x, y) || inLandmark(x, y)) blocked[x][y] = true;
     CACTI.forEach(([x, y]) => { blocked[x][y] = true; });
     PROPS.forEach(([x, y, , , block]) => { if (block) blocked[x][y] = true; });
     for (let x = 0; x < N; x++) for (let y = 0; y < N; y++) {
       const t = terrain(x, y);
-      if (t === 'sea' || t === 'mtn') blocked[x][y] = true;       // 海和山不能走
+      if (t === 'sea' || t === 'mtn' || (t === 'river' && !isRoad(x, y))) blocked[x][y] = true;   // 海、山、河不能走（橋可以）
     }
     blocked[OASIS.x][OASIS.y] = true;
     PALMS.forEach(([x, y]) => { blocked[x][y] = true; });
@@ -471,6 +507,10 @@
       };
       for (let x = 0; x < N; x++) for (let y = 0; y < COAST_END; y++) {
         const pts = [iso(x, y), iso(x + 1, y), iso(x + 1, y + 1), iso(x, y + 1)];
+        if (terrain(x, y) === 'river') {
+          if (isRoad(x, y)) continue;            // 橋：等一下再畫
+          poly(pts, (x + y) % 2 ? '#6CC6DE' : '#66C0DA', null); continue;
+        }
         if (isRoad(x, y)) { poly(pts, '#C9BBA8', '#B5A792'); continue; }
         if (isHomePath(x, y)) { poly(pts, '#C8A574', '#B8925F'); continue; }
         const t = terrain(x, y);
@@ -506,7 +546,7 @@
       { const a = iso(0, COAST_END), b = iso(N, COAST_END); g.beginPath(); g.moveTo(a.x, a.y); g.lineTo(b.x, b.y); g.stroke(); }
       // 沙漠的沙丘紋路
       g.strokeStyle = 'rgba(190,150,80,0.35)'; g.lineWidth = 2;
-      for (let x = X1 + 2; x < N; x++) for (let y = Y0; y <= Y1; y++) {
+      for (let x = RIVER_X + 2; x < N; x++) for (let y = Y0; y <= Y1; y++) {
         if ((x * 5 + y * 11) % 7) continue;
         const c = iso(x + 0.5, y + 0.5);
         g.beginPath(); g.moveTo(c.x - 22, c.y + 4); g.quadraticCurveTo(c.x, c.y - 8, c.x + 22, c.y + 4); g.stroke();
@@ -535,16 +575,58 @@
       ROADS_X.forEach(x => ROADS_Y.forEach(y => {
         poly([iso(x, y), iso(x + 1, y), iso(x + 1, y + 1), iso(x, y + 1)], '#BFB09B');
       }));
+      // 圓形廣場：石板地＋一圈一圈的花紋
+      { const c = iso(PLAZA.x, PLAZA.y), rx = PLAZA.r * TW / Math.SQRT2 * 0.98, ry = PLAZA.r * TH / Math.SQRT2 * 0.98;
+        const ell = (k, fill, stroke, lw) => { g.beginPath(); g.ellipse(c.x, c.y, rx * k, ry * k, 0, 0, Math.PI * 2); if (fill) { g.fillStyle = fill; g.fill(); } if (stroke) { g.strokeStyle = stroke; g.lineWidth = lw || 3; g.stroke(); } };
+        ell(1.04, '#B89F7E'); ell(1, '#E9DCC4', '#C9B494', 4); ell(0.78, null, '#D6C4A6', 3); ell(0.56, '#F2E7D3', '#CDB894', 3);
+        g.strokeStyle = 'rgba(180,155,120,0.45)'; g.lineWidth = 2;
+        for (let a = 0; a < Math.PI * 2; a += Math.PI / 12) { g.beginPath(); g.moveTo(c.x + Math.cos(a) * rx * 0.58, c.y + Math.sin(a) * ry * 0.58); g.lineTo(c.x + Math.cos(a) * rx * 0.98, c.y + Math.sin(a) * ry * 0.98); g.stroke(); }
+        // 廣場邊的一圈小花
+        const fc = ['#FF8FB1', '#FFD166', '#C39BEB', '#FFFFFF'];
+        for (let a = 0; a < Math.PI * 2; a += Math.PI / 20) {
+          if (Math.abs(Math.sin(a)) < 0.25 || Math.abs(Math.cos(a)) < 0.25) continue;   // 四條路的入口不種
+          g.fillStyle = fc[Math.round(a * 10) % 4]; g.beginPath(); g.arc(c.x + Math.cos(a) * rx * 1.02, c.y + Math.sin(a) * ry * 1.02, 4, 0, Math.PI * 2); g.fill();
+        } }
+      // 河：兩邊的河岸、水流的白線
+      { const top = 0, bot = Y1 + 3;
+        g.strokeStyle = '#7BAE5A'; g.lineWidth = 5;
+        [RIVER_X, RIVER_X + 2].forEach(x => { const a = iso(x, top), b = iso(x, bot); g.beginPath(); g.moveTo(a.x, a.y); g.lineTo(b.x, b.y); g.stroke(); });
+        g.strokeStyle = 'rgba(255,255,255,0.6)'; g.lineWidth = 2.5; g.lineCap = 'round';
+        for (let y = 0.6; y < bot; y += 1.3) {
+          const xo = RIVER_X + 0.5 + ((y * 7) % 10) / 10, a = iso(xo, y), b = iso(xo, y + 0.6);
+          g.beginPath(); g.moveTo(a.x, a.y); g.quadraticCurveTo((a.x + b.x) / 2 + 6, (a.y + b.y) / 2, b.x, b.y); g.stroke();
+        } }
+      // 木橋
+      BRIDGES_Y.forEach(y => {
+        const x0 = RIVER_X - 0.15, x1 = RIVER_X + 2.15;
+        poly([iso(x0, y - 0.05), iso(x1, y - 0.05), iso(x1, y + 1.05), iso(x0, y + 1.05)], '#C99560', '#8A5E34');
+        g.strokeStyle = 'rgba(110,70,35,0.55)'; g.lineWidth = 2;
+        for (let x = x0 + 0.25; x < x1; x += 0.25) { const a = iso(x, y - 0.05), b = iso(x, y + 1.05); g.beginPath(); g.moveTo(a.x, a.y); g.lineTo(b.x, b.y); g.stroke(); }
+        g.strokeStyle = '#7A4E2A'; g.lineWidth = 4;
+        [y - 0.02, y + 1.02].forEach(yy => { const a = iso(x0, yy), b = iso(x1, yy); g.beginPath(); g.moveTo(a.x, a.y - 12); g.lineTo(b.x, b.y - 12); g.stroke();
+          for (let x = x0; x <= x1 + 0.01; x += (x1 - x0) / 4) { const p = iso(x, yy); g.beginPath(); g.moveTo(p.x, p.y); g.lineTo(p.x, p.y - 14); g.stroke(); } });
+      });
+      // 池塘：圓圓的水池，石頭邊、荷葉
+      PONDS.forEach(([px, py]) => {
+        const c = iso(px + 1, py + 1), rx = TW * 0.92, ry = TH * 0.92;
+        g.fillStyle = '#9C9A8E'; g.beginPath(); g.ellipse(c.x, c.y + 3, rx + 6, ry + 5, 0, 0, Math.PI * 2); g.fill();
+        g.fillStyle = '#5DBFD8'; g.beginPath(); g.ellipse(c.x, c.y, rx, ry, 0, 0, Math.PI * 2); g.fill();
+        g.fillStyle = '#86D6E6'; g.beginPath(); g.ellipse(c.x - rx * 0.2, c.y - ry * 0.25, rx * 0.5, ry * 0.4, 0, 0, Math.PI * 2); g.fill();
+        [[-0.45, 0.2], [0.35, -0.3], [0.2, 0.4]].forEach(([dx, dy], i) => {
+          g.fillStyle = '#5FA34A'; g.beginPath(); g.ellipse(c.x + dx * rx, c.y + dy * ry, 11, 6, 0, 0.3, Math.PI * 2 - 0.3); g.lineTo(c.x + dx * rx, c.y + dy * ry); g.fill();
+          if (i === 1) { g.fillStyle = '#FF9EC0'; g.beginPath(); g.arc(c.x + dx * rx, c.y + dy * ry - 3, 4, 0, Math.PI * 2); g.fill(); }
+        });
+      });
       // 每一棟房子門口的小路（地墊）
       BUILDINGS.forEach(b => {
         const d = b.door;
         poly([iso(d.x + 0.2, d.y + 0.05), iso(d.x + 0.8, d.y + 0.05), iso(d.x + 0.8, d.y + 0.45), iso(d.x + 0.2, d.y + 0.45)], b.c);
       });
-      // 噴水池
-      const f = FOUNTAIN, c = iso(f.x + 0.5, f.y + 0.5);
-      if (!hasDeco('fountain')) g.fillStyle = '#9AA5B1'; else return;
-      g.fillStyle = '#9AA5B1'; g.beginPath(); g.ellipse(c.x, c.y, TW * 0.46, TH * 0.46, 0, 0, Math.PI * 2); g.fill();
-      g.fillStyle = '#5BC0EB'; g.beginPath(); g.ellipse(c.x, c.y - 2, TW * 0.36, TH * 0.34, 0, 0, Math.PI * 2); g.fill();
+      // 噴水池（沒有 Muse 的圖時，畫一個簡單的水池）
+      if (hasDeco('fountain')) return;
+      const c = iso(PLAZA.x, PLAZA.y);
+      g.fillStyle = '#9AA5B1'; g.beginPath(); g.ellipse(c.x, c.y, TW * 1.3, TH * 1.3, 0, 0, Math.PI * 2); g.fill();
+      g.fillStyle = '#5BC0EB'; g.beginPath(); g.ellipse(c.x, c.y - 2, TW * 1.1, TH * 1.05, 0, 0, Math.PI * 2); g.fill();
     }
 
     /* ---------- 會排前後順序的東西（建築物、樹、人物） ---------- */
@@ -639,12 +721,12 @@
       });
     }
     // 把一個裝飾小物的圖放在 (x, y) 那一格，草地底座剛好對齊格子
-    function addSprite(name, x, y) {
-      const m = DECO[name], k = TW / m.W, L = iso(x, y + 1);
+    function addSprite(name, x, y, n = 1, sz = n) {     // n = 佔幾格（大噴水池是 3×3），sz = 畫多大（幾格寬）
+      const m = DECO[name], k = TW * sz / m.W, c = iso(x + n / 2, y + n / 2);
       const el = document.createElement('img');
       el.className = 'ent deco'; el.src = IMG['d_' + name]; el.alt = '';
-      el.style.width = TW + 'px';
-      place(el, L.x, L.y - m.y * k, iso(x + 0.5, y + 0.5).y);
+      el.style.width = TW * sz + 'px';
+      place(el, c.x - TW * sz / 2, c.y - m.y * k, c.y);
       world.appendChild(el);
       return el;
     }
@@ -706,6 +788,7 @@
     function addDecor() {
       addScenery();
       LAMPS.forEach(([x, y]) => addSprite('street_lamp', x, y).classList.add('lamp'));
+      LANDMARKS.forEach(([k, x, y, n, sz]) => addSprite(k, x, y, n, sz));
       BENCHES.forEach(([x, y]) => addSprite('bench', x, y));
       MAILBOXES.forEach(([x, y]) => addSprite('mailbox', x, y));
       TREES.forEach(([x, y], i) => {
@@ -743,9 +826,9 @@
       });
       // 綠洲的小水池
       { const el = document.createElement('div'); el.className = 'ent oasis'; const c = iso(OASIS.x + 0.5, OASIS.y + 0.5); place(el, c.x, c.y, 0.5); world.appendChild(el); }
-      if (hasDeco('fountain')) { addSprite('fountain', FOUNTAIN.x, FOUNTAIN.y); return; }
-      const f = iso(FOUNTAIN.x + 0.5, FOUNTAIN.y + 0.5), el = document.createElement('div');
-      el.className = 'ent tree'; el.textContent = '⛲'; el.style.fontSize = '44px';
+      if (hasDeco('fountain')) { addSprite('fountain', BIG_FOUNTAIN.x, BIG_FOUNTAIN.y, BIG_FOUNTAIN.n); return; }
+      const f = iso(PLAZA.x, PLAZA.y), el = document.createElement('div');
+      el.className = 'ent tree'; el.textContent = '⛲'; el.style.fontSize = '120px';
       place(el, f.x, f.y + 10, f.y);
       world.appendChild(el);
     }
