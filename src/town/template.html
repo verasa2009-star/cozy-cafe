@@ -30,7 +30,7 @@
     .bld.pick svg { animation: bldPick 0.5s ease; }
     .bld > img, .bld > svg { transition: opacity 0.3s; }
     .bld.fade > img, .bld.fade > svg { opacity: 0.45; }
-    .bld.fade .bld-label { opacity: 0.35; }
+    .bld.fade .bld-label, .bld.soon.fade .bld-label { opacity: 0.2; }
     @keyframes bldPick { 40% { transform: translateY(-8px); } }
     .bld-label { position: absolute; left: 50%; transform: translateX(-50%); white-space: nowrap;
       background: #FFF; border: 3px solid var(--c); border-radius: 99px; padding: 2px 10px 3px;
@@ -424,7 +424,7 @@
     let ride = vehOf(W.ride && W.owned.includes(W.ride) ? W.ride : null);
 
     /* ---------- 小店長 ---------- */
-    const me = { fx: 3.5, fy: 14.5, path: [], target: null, el: null, flip: false };
+    const me = { fx: 3.5, fy: 14.5, path: [], target: null, el: null, flip: false, away: false };
     try {
       const s = JSON.parse(localStorage.getItem('happyTown.townPos'));
       if (s && walkable(Math.floor(s.x), Math.floor(s.y))) { me.fx = s.x; me.fy = s.y; }
@@ -436,7 +436,8 @@
       const kid = IMG[Wallet.avatar()] || IMG[g];
       let inner;
       if (!ride) {
-        inner = `<img class="face" src="${kid}" style="height:${KID_H}px" alt="小店長">`;
+        const back = IMG[(IMG[Wallet.avatar()] ? Wallet.avatar() : g) + '_back'];
+        inner = `<img class="face kid-face" src="${me.away && back ? back : kid}" data-front="${kid}" data-back="${back || kid}" style="height:${KID_H}px" alt="小店長">`;
       } else if (ride.id === 'v_bike' && g === 'girl' && IMG.ride_girl_bike && !W.wearing) {
         inner = `<img class="face" src="${IMG.ride_girl_bike}" style="height:${KID_H + 10}px" alt="小店長騎腳踏車">`;
       } else {
@@ -451,6 +452,13 @@
       me.el.classList.toggle('flying', !!(ride && ride.fly));
       me.el.classList.toggle('flip', me.flip);
       posMe();
+    }
+    // 往遠處走 → 換成背面圖；往前走 → 正面圖
+    function faceDir() {
+      const f = me.el && me.el.querySelector('.kid-face');
+      if (!f) return;
+      const want = me.away ? f.dataset.back : f.dataset.front;
+      if (f.getAttribute('src') !== want) f.setAttribute('src', want);
     }
     function posMe() {
       const c = iso(me.fx, me.fy);
@@ -627,6 +635,8 @@
       const mv = speed * dt;
       const sdx = dx - dy;                    // 在畫面上往右（+）還是往左（−）
       if (Math.abs(sdx) > 0.01) ent.flip = sdx < 0;
+      const sdy = dx + dy;                    // 在畫面上往下（+，朝向我們）還是往上（−，往遠處走）
+      if (Math.abs(sdy) > 0.01) ent.away = sdy < 0;
       if (dist <= mv) { ent.fx = nx.x; ent.fy = nx.y; ent.path.shift(); }
       else { ent.fx += dx / dist * mv; ent.fy += dy / dist * mv; }
       ent.el.classList.toggle('flip', ent.flip);
@@ -653,6 +663,7 @@
       if (me.path.length) {
         me.el.classList.add('walking');
         step(me, dt, ride ? ride.speed : 3.2);
+        faceDir();
         posMe();
         if (now - lastTick > (ride ? 180 : 300)) { lastTick = now; if (!ride) tick(); }
         if (!me.path.length) arrive();
