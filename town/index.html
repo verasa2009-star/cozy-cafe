@@ -822,7 +822,10 @@
     const SCENERY = [];
     if (IMG.s_mountain) { let x = 0; [5, 5, 5, 5, 5, 5, 5, 4, 4].forEach((n, i) => { SCENERY.push({ k: 'mountain', x, y: Y0 - n, n, flip: i % 2 === 1 }); x += n; }); }
     if (IMG.s_forest) [[Y0, 6], [Y0 + 6, 6], [Y0 + 19, 6], [Y0 + 25, 5]].forEach(([y, n], i) => SCENERY.push({ k: 'forest', x: 0, y, n, flip: i % 2 === 1 }));
-    if (IMG.s_seaside) [2, 14, 26, 37].forEach(x => SCENERY.push({ k: 'seaside', x, y: Y1 + 1, n: 4, flip: true }));
+    // 海邊：沿著整條海岸一塊接一塊，外面的平面海就不畫了（地圖的前緣就是海邊這一排）
+    const COAST_END = IMG.s_seaside ? Y1 + 5 : N;
+    if (IMG.s_seaside) [0, 4, 8, 12, 16, 20, 24, 28, 32, 36, 39].forEach(x => SCENERY.push({ k: 'seaside', x, y: Y1 + 1, n: 4, flip: true }));
+    for (let i = PROPS.length - 1; i >= 0; i--) if (PROPS[i][1] >= COAST_END) PROPS.splice(i, 1);
     const inScenery = (x, y) => SCENERY.some(c => x >= c.x && x < c.x + c.n && y >= c.y && y < c.y + c.n);
     [TREES, FLOWERS, CACTI, PROPS].forEach(list => { for (let i = list.length - 1; i >= 0; i--) if (inScenery(list[i][0], list[i][1])) list.splice(i, 1); });
 
@@ -861,11 +864,11 @@
       // 懸崖（地圖的厚度）：海那一邊是深藍色的海水，沙漠那一邊是沙色
       const CLIFF_C = { sea: ['#2E86C1', '#2471A3'], beach: ['#D9B979', '#C9A266'], desert: ['#D2AE6A', '#BF9A57'],
                         forest: ['#8A5E34', '#6E4A28'], mtn: ['#8A8F96', '#6F757C'], grass: ['#A0703F', '#7E5530'] };
-      for (let x = 0; x < N; x++) {     // 左前方的邊（y = N）
+      if (COAST_END === N) for (let x = 0; x < N; x++) {     // 左前方的邊（y = N）
         const a = iso(x, N), b = iso(x + 1, N), c = CLIFF_C[terrain(x, N - 1)][0];
         poly([a, b, { x: b.x, y: b.y + CLIFF }, { x: a.x, y: a.y + CLIFF }], c);
       }
-      for (let y = 0; y < N; y++) {     // 右前方的邊（x = N）
+      for (let y = 0; y < COAST_END; y++) {     // 右前方的邊（x = N）
         const a = iso(N, y), b = iso(N, y + 1), c = CLIFF_C[terrain(N - 1, y)][1];
         poly([a, b, { x: b.x, y: b.y + CLIFF }, { x: a.x, y: a.y + CLIFF }], c);
       }
@@ -873,7 +876,7 @@
         grass: ['#8FD16A', '#86C962'], forest: ['#5FA34A', '#579A43'], desert: ['#EED7A0', '#E8CF93'],
         beach: ['#F6E7BE', '#F1DFB0'], sea: ['#4FB3E8', '#48AADF'], mtn: ['#9CC07E', '#93B775']
       };
-      for (let x = 0; x < N; x++) for (let y = 0; y < N; y++) {
+      for (let x = 0; x < N; x++) for (let y = 0; y < COAST_END; y++) {
         const pts = [iso(x, y), iso(x + 1, y), iso(x + 1, y + 1), iso(x, y + 1)];
         if (isRoad(x, y)) { poly(pts, '#C9BBA8', '#B5A792'); continue; }
         if (isHomePath(x, y)) { poly(pts, '#C8A574', '#B8925F'); continue; }
@@ -882,7 +885,7 @@
       }
       // 海浪：一條條白色的浪花
       g.strokeStyle = 'rgba(255,255,255,0.55)'; g.lineWidth = 2.5; g.lineCap = 'round';
-      for (let x = 0; x < N; x += 2) for (let y = Y1 + 3; y < N; y++) {
+      for (let x = 0; x < N; x += 2) for (let y = Y1 + 3; y < COAST_END; y++) {
         if ((x * 7 + y * 3) % 5) continue;
         const c = iso(x + 0.5, y + 0.5);
         g.beginPath(); g.moveTo(c.x - 16, c.y); g.quadraticCurveTo(c.x - 8, c.y - 6, c.x, c.y); g.quadraticCurveTo(c.x + 8, c.y + 6, c.x + 16, c.y); g.stroke();
