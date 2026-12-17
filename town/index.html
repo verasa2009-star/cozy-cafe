@@ -38,6 +38,10 @@
 
     .tree { font-size: 40px; line-height: 1; transform: translate(-50%, -88%); filter: drop-shadow(2px 4px 0 rgba(0,0,0,0.15)); }
     .tree.small { font-size: 28px; }
+    .tree.bob { animation: boatBob 2.4s ease-in-out infinite alternate; }
+    @keyframes boatBob { from { transform: translate(-50%, -88%) rotate(-4deg); } to { transform: translate(-50%, -80%) rotate(4deg); } }
+    .oasis { width: 120px; height: 60px; border-radius: 50%; transform: translate(-50%, -50%);
+      background: radial-gradient(ellipse, #5BC0EB 55%, #8FD16A 57%, #8FD16A 70%, transparent 72%); }
 
     /* 小店長（玩家） */
     .walker { transform: translate(-50%, -100%); }
@@ -603,8 +607,8 @@
        小鎮地圖（2.5D 等角視角）
        地圖是 N×N 的格子，每一格在畫面上是一個菱形（TW 寬、TH 高）
        ========================================================= */
-    const N = 25, TW = 92, TH = 46;
-    const PAD_TOP = 190, PAD_SIDE = 40, CLIFF = 46;
+    const N = 43, TW = 92, TH = 46;
+    const PAD_TOP = 300, PAD_SIDE = 40, CLIFF = 46;
     const WORLD_W = N * TW + PAD_SIDE * 2;
     const WORLD_H = N * TH + PAD_TOP + CLIFF + 40;
     const OX = WORLD_W / 2, OY = PAD_TOP;
@@ -619,9 +623,23 @@
     /* ---------- 小鎮的配置 ----------
        5 排房子，每排 5 棟；每棟佔 3×3 格，門開在左下那一面，正對前面的馬路。
        從後面到前面：郊外 → 公共服務 → 吃的 → 商店 → 火車站那一排 */
-    const LOT_X = [1, 5, 9, 15, 19], LOT_Y = [1, 6, 11, 16, 21];
-    const ROADS_Y = LOT_Y.map(y => y + 3), ROADS_X = [13];
-    const isRoad = (x, y) => ROADS_Y.includes(y) || ROADS_X.includes(x);
+    // 小鎮在地圖中間；後面（畫面上方）是山，前面是海，左邊是森林，右邊是沙漠
+    const CX = 7, CY = 7;                                   // 小鎮左上角
+    const LOT_X = [0, 5, 10, 15, 20].map(v => v + CX);      // 房子和房子中間空 2 格
+    const LOT_Y = [0, 6, 12, 18, 24].map(v => v + CY);
+    const ROADS_Y = [CY - 2, ...LOT_Y.map(y => y + 3)];      // 最後面一條環狀路 + 每排房子門口的路
+    const ROADS_X = [CX - 1, CX + 13, CX + 24];             // 左、中、右三條直的路
+    const X0 = CX - 1, X1 = CX + 24, Y0 = CY - 2, Y1 = CY + 27;   // 小鎮的範圍
+    const isRoad = (x, y) => x >= X0 && x <= X1 && y >= Y0 && y <= Y1 && (ROADS_Y.includes(y) || ROADS_X.includes(x));
+    // 地形：mtn 山、forest 森林、desert 沙漠、beach 沙灘、sea 海、grass 小鎮草地
+    function terrain(x, y) {
+      if (y >= Y1 + 3) return 'sea';
+      if (y >= Y1 + 1) return 'beach';
+      if (y < Y0) return 'mtn';
+      if (x < X0) return 'forest';
+      if (x > X1 + 1) return 'desert';
+      return 'grass';
+    }
     const INFO = {
       farm:         { zh: '農場',       en: 'Farm',           ico: '🐄', c: '#B5652B' },
       zoo:          { zh: '動物園',     en: 'Zoo',            ico: '🦁', c: '#3F8E3A' },
@@ -650,11 +668,11 @@
       police:       { zh: '警察局',     en: 'Police Station', ico: '👮', c: '#26408B' },
     };
     const ROWS = [
-      ['farm', 'zoo', 'park', 'airport', 'harbor'],
-      ['school', 'library', 'museum', 'hospital', 'post_office'],
+      ['farm', 'zoo', 'park', 'museum', 'airport'],
+      ['school', 'library', 'hospital', 'post_office', 'police'],
       ['cafe', 'restaurant', 'bakery', 'ice_cream', 'market'],
       ['shop', 'toys', 'pet_shop', 'flower_shop', 'bank'],
-      ['station', 'hotel', 'cinema', 'fire_station', 'police'],
+      ['station', 'hotel', 'cinema', 'fire_station', 'harbor'],
     ];
     const BUILDINGS = [];
     ROWS.forEach((row, r) => row.forEach((id, c) => BUILDINGS.push(Object.assign({
@@ -699,21 +717,33 @@
     let seed = 7;
     const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
     const inLot = (x, y) => BUILDINGS.some(b => x >= b.x && x < b.x + b.w && y >= b.y && y < b.y + b.d);
-    const FOUNTAIN = { x: 23, y: 12 };  // 右邊空地的噴水池（擋路）
-    const TREES = [], FLOWERS = [];
+    const FOUNTAIN = { x: CX + 14, y: CY + 10 };  // 中間大馬路旁的噴水池（擋路）
+    const TREES = [], FLOWERS = [], CACTI = [], PROPS = [];
     for (let x = 0; x < N; x++) for (let y = 0; y < N; y++) {
       if (isRoad(x, y) || inLot(x, y) || (x === FOUNTAIN.x && y === FOUNTAIN.y)) continue;
-      if (x === 14 || x === 12) { if (rnd() < 0.25) FLOWERS.push([x, y]); continue; }  // 大馬路兩邊留給人走
-      const r = rnd();
-      if (r < (x >= 22 ? 0.45 : 0.3)) TREES.push([x, y]);
-      else if (r < 0.45) FLOWERS.push([x, y]);
+      const t = terrain(x, y), r = rnd();
+      if (t === 'grass') { if (r < 0.22) TREES.push([x, y]); else if (r < 0.36) FLOWERS.push([x, y]); }
+      else if (t === 'forest') { if (r < 0.62) TREES.push([x, y]); else if (r < 0.7) FLOWERS.push([x, y]); }
+      else if (t === 'desert') { if (r < 0.07) CACTI.push([x, y]); else if (r < 0.085) PROPS.push([x, y, '🐪', 46, true]); else if (r < 0.095) PROPS.push([x, y, '🦂', 22, false]); }
+      else if (t === 'beach') { if (r < 0.05) PROPS.push([x, y, '⛱️', 40, true]); else if (r < 0.11) PROPS.push([x, y, ['🐚', '🦀', '⭐'][Math.floor(r * 100) % 3], 20, false]); }
+      else if (t === 'sea') { if (y >= Y1 + 5 && r < 0.025) PROPS.push([x, y, ['⛵', '🚤', '🐳', '🐬'][Math.floor(r * 1000) % 4], 44, true, 'bob']); }
     }
+    // 沙漠裡的綠洲
+    const OASIS = { x: X1 + 7, y: CY + 12 };
+    PROPS.push([OASIS.x, OASIS.y - 1, '🌴', 52, true], [OASIS.x + 1, OASIS.y + 1, '🌴', 46, true]);
 
     /* ---------- 哪些格子可以走 ---------- */
     const blocked = Array.from({ length: N }, () => Array(N).fill(false));
     BUILDINGS.forEach(b => { for (let i = 0; i < b.w; i++) for (let j = 0; j < b.d; j++) blocked[b.x + i][b.y + j] = true; });
     TREES.forEach(([x, y]) => { if (!isRoad(x, y)) blocked[x][y] = true; });
     blocked[FOUNTAIN.x][FOUNTAIN.y] = true;
+    CACTI.forEach(([x, y]) => { blocked[x][y] = true; });
+    PROPS.forEach(([x, y, , , block]) => { if (block) blocked[x][y] = true; });
+    for (let x = 0; x < N; x++) for (let y = 0; y < N; y++) {
+      const t = terrain(x, y);
+      if (t === 'sea' || t === 'mtn') blocked[x][y] = true;       // 海和山不能走
+    }
+    blocked[OASIS.x][OASIS.y] = true;
     const walkable = (x, y) => x >= 0 && y >= 0 && x < N && y < N && !blocked[x][y];
     BUILDINGS.forEach(b => { if (!walkable(b.door.x, b.door.y)) console.warn('door blocked', b.id); });
 
@@ -721,7 +751,7 @@
     const world = $('world'), view = $('view');
     world.style.width = WORLD_W + 'px'; world.style.height = WORLD_H + 'px';
     function drawGround() {
-      const cv = $('ground'), dpr = Math.min(1.5, window.devicePixelRatio || 1);
+      const cv = $('ground'), dpr = 1;   // 地圖很大，畫布用 1 倍就好（手機記憶體才夠）
       cv.width = WORLD_W * dpr; cv.height = WORLD_H * dpr;
       cv.style.width = WORLD_W + 'px'; cv.style.height = WORLD_H + 'px';
       const g = cv.getContext('2d');
@@ -731,24 +761,63 @@
         g.fillStyle = fill; g.fill();
         if (stroke) { g.strokeStyle = stroke; g.lineWidth = 1; g.stroke(); }
       };
-      // 懸崖（地圖的厚度）
-      const L = iso(0, N), B = iso(N, N), R = iso(N, 0);
-      poly([L, B, { x: B.x, y: B.y + CLIFF }, { x: L.x, y: L.y + CLIFF }], '#A0703F');
-      poly([B, R, { x: R.x, y: R.y + CLIFF }, { x: B.x, y: B.y + CLIFF }], '#7E5530');
-      poly([L, B, { x: B.x, y: B.y + 12 }, { x: L.x, y: L.y + 12 }], '#6FAE45');
-      poly([B, R, { x: R.x, y: R.y + 12 }, { x: B.x, y: B.y + 12 }], '#5C9638');
+      // 懸崖（地圖的厚度）：海那一邊是深藍色的海水，沙漠那一邊是沙色
+      const CLIFF_C = { sea: ['#2E86C1', '#2471A3'], beach: ['#D9B979', '#C9A266'], desert: ['#D2AE6A', '#BF9A57'],
+                        forest: ['#8A5E34', '#6E4A28'], mtn: ['#8A8F96', '#6F757C'], grass: ['#A0703F', '#7E5530'] };
+      for (let x = 0; x < N; x++) {     // 左前方的邊（y = N）
+        const a = iso(x, N), b = iso(x + 1, N), c = CLIFF_C[terrain(x, N - 1)][0];
+        poly([a, b, { x: b.x, y: b.y + CLIFF }, { x: a.x, y: a.y + CLIFF }], c);
+      }
+      for (let y = 0; y < N; y++) {     // 右前方的邊（x = N）
+        const a = iso(N, y), b = iso(N, y + 1), c = CLIFF_C[terrain(N - 1, y)][1];
+        poly([a, b, { x: b.x, y: b.y + CLIFF }, { x: a.x, y: a.y + CLIFF }], c);
+      }
+      const GROUND = {
+        grass: ['#8FD16A', '#86C962'], forest: ['#5FA34A', '#579A43'], desert: ['#EED7A0', '#E8CF93'],
+        beach: ['#F6E7BE', '#F1DFB0'], sea: ['#4FB3E8', '#48AADF'], mtn: ['#9CC07E', '#93B775']
+      };
       for (let x = 0; x < N; x++) for (let y = 0; y < N; y++) {
         const pts = [iso(x, y), iso(x + 1, y), iso(x + 1, y + 1), iso(x, y + 1)];
-        if (isRoad(x, y)) {
-          poly(pts, '#C9BBA8', '#B5A792');
-        } else {
-          poly(pts, (x + y) % 2 ? '#8FD16A' : '#86C962', 'rgba(255,255,255,0.12)');
-        }
+        if (isRoad(x, y)) { poly(pts, '#C9BBA8', '#B5A792'); continue; }
+        const t = terrain(x, y), col = GROUND[t][(x + y) % 2];
+        poly(pts, col, t === 'sea' ? null : 'rgba(255,255,255,0.12)');
       }
+      // 海浪：一條條白色的浪花
+      g.strokeStyle = 'rgba(255,255,255,0.55)'; g.lineWidth = 2.5; g.lineCap = 'round';
+      for (let x = 0; x < N; x += 2) for (let y = Y1 + 3; y < N; y++) {
+        if ((x * 7 + y * 3) % 5) continue;
+        const c = iso(x + 0.5, y + 0.5);
+        g.beginPath(); g.moveTo(c.x - 16, c.y); g.quadraticCurveTo(c.x - 8, c.y - 6, c.x, c.y); g.quadraticCurveTo(c.x + 8, c.y + 6, c.x + 16, c.y); g.stroke();
+      }
+      // 海和沙灘交界的白色浪花
+      g.strokeStyle = 'rgba(255,255,255,0.85)'; g.lineWidth = 4;
+      { const a = iso(0, Y1 + 3), b = iso(N, Y1 + 3); g.beginPath(); g.moveTo(a.x, a.y); g.lineTo(b.x, b.y); g.stroke(); }
+      // 沙漠的沙丘紋路
+      g.strokeStyle = 'rgba(190,150,80,0.35)'; g.lineWidth = 2;
+      for (let x = X1 + 2; x < N; x++) for (let y = Y0; y <= Y1; y++) {
+        if ((x * 5 + y * 11) % 7) continue;
+        const c = iso(x + 0.5, y + 0.5);
+        g.beginPath(); g.moveTo(c.x - 22, c.y + 4); g.quadraticCurveTo(c.x, c.y - 8, c.x + 22, c.y + 4); g.stroke();
+      }
+      // 後面的山：一座一座畫，後面的先畫
+      const peaks = [];
+      let ms = 3;
+      const mr = () => (ms = (ms * 48271) % 2147483647) / 2147483647;
+      for (let x = -2; x < N + 1; x += 2.2) for (const y of [0.6, 2.6]) peaks.push({ x: x + mr() * 1.2 + (y > 1 ? 1.1 : 0), y: y + mr() * 0.8, w: 170 + mr() * 90, h: 120 + mr() * 120 });
+      peaks.sort((a, b) => (a.x + a.y) - (b.x + b.y));
+      peaks.forEach(m => {
+        const c = iso(m.x, m.y), top = { x: c.x + (mr() - 0.5) * 30, y: c.y - m.h };
+        const L = { x: c.x - m.w / 2, y: c.y }, Rr = { x: c.x + m.w / 2, y: c.y }, F = { x: c.x + 8, y: c.y + m.w * 0.18 };
+        poly([L, top, F], '#8DAE74'); poly([F, top, Rr], '#6F925E');
+        const k = 0.3, mid = (p) => ({ x: top.x + (p.x - top.x) * k, y: top.y + (p.y - top.y) * k });
+        if (m.h > 150) { poly([mid(L), top, mid(F)], '#FFFFFF'); poly([mid(F), top, mid(Rr)], '#DDE7F0'); }
+        g.strokeStyle = 'rgba(60,80,50,0.35)'; g.lineWidth = 1.5;
+        g.beginPath(); g.moveTo(top.x, top.y); g.lineTo(F.x, F.y); g.stroke();
+      });
       // 馬路中間的虛線
       g.strokeStyle = '#FFF'; g.lineWidth = 3; g.setLineDash([10, 12]);
-      ROADS_Y.forEach(y => { const a = iso(0, y + 0.5), b = iso(N, y + 0.5); g.beginPath(); g.moveTo(a.x, a.y); g.lineTo(b.x, b.y); g.stroke(); });
-      ROADS_X.forEach(x => { const a = iso(x + 0.5, 0), b = iso(x + 0.5, N); g.beginPath(); g.moveTo(a.x, a.y); g.lineTo(b.x, b.y); g.stroke(); });
+      ROADS_Y.forEach(y => { const a = iso(X0 + 1, y + 0.5), b = iso(X1, y + 0.5); g.beginPath(); g.moveTo(a.x, a.y); g.lineTo(b.x, b.y); g.stroke(); });
+      ROADS_X.forEach(x => { const a = iso(x + 0.5, Y0 + 1), b = iso(x + 0.5, Y1); g.beginPath(); g.moveTo(a.x, a.y); g.lineTo(b.x, b.y); g.stroke(); });
       g.setLineDash([]);
       // 斑馬線：十字路口
       ROADS_X.forEach(x => ROADS_Y.forEach(y => {
@@ -859,7 +928,8 @@
         if (isRoad(x, y)) return;
         const el = document.createElement('div');
         el.className = 'ent tree' + (i % 3 === 2 ? ' small' : '');
-        el.textContent = ['🌳', '🌲', '🌳', '🌴'][i % 4];
+        el.textContent = terrain(x, y) === 'forest' ? ['🌲', '🌳', '🌲', '🌲'][i % 4] : ['🌳', '🌲', '🌳', '🌴'][i % 4];
+        if (terrain(x, y) === 'forest' && i % 3 !== 2) el.style.fontSize = (44 + (i % 5) * 4) + 'px';
         const c = iso(x + 0.5, y + 0.5);
         place(el, c.x, c.y + 6, c.y);
         world.appendChild(el);
@@ -874,6 +944,18 @@
         place(el, c.x, c.y, c.y - 20);
         world.appendChild(el);
       });
+      CACTI.forEach(([x, y], i) => {
+        const el = document.createElement('div');
+        el.className = 'ent tree'; el.textContent = '🌵'; el.style.fontSize = (32 + (i % 3) * 6) + 'px';
+        const c = iso(x + 0.5, y + 0.5); place(el, c.x, c.y + 6, c.y); world.appendChild(el);
+      });
+      PROPS.forEach(([x, y, emo, size, , anim]) => {
+        const el = document.createElement('div');
+        el.className = 'ent tree' + (anim ? ' ' + anim : ''); el.textContent = emo; el.style.fontSize = size + 'px';
+        const c = iso(x + 0.5, y + 0.5); place(el, c.x, c.y + 6, c.y); world.appendChild(el);
+      });
+      // 綠洲的小水池
+      { const el = document.createElement('div'); el.className = 'ent oasis'; const c = iso(OASIS.x + 0.5, OASIS.y + 0.5); place(el, c.x, c.y, 0.5); world.appendChild(el); }
       const f = iso(FOUNTAIN.x + 0.5, FOUNTAIN.y + 0.5), el = document.createElement('div');
       el.className = 'ent tree'; el.textContent = '⛲'; el.style.fontSize = '44px';
       place(el, f.x, f.y + 10, f.y);
@@ -895,7 +977,8 @@
     let ride = vehOf(W.ride && W.owned.includes(W.ride) ? W.ride : null);
 
     /* ---------- 小店長 ---------- */
-    const me = { fx: 3.5, fy: 14.5, path: [], target: null, el: null, flip: false, away: false };
+    const me = { fx: 0, fy: 0, path: [], target: null, el: null, flip: false, away: false };
+    { const c = BUILDINGS.find(b => b.id === 'cafe'); me.fx = c.door.x + 0.5; me.fy = c.door.y + 0.5; }
     try {
       const s = JSON.parse(localStorage.getItem('happyTown.townPos'));
       if (s && walkable(Math.floor(s.x), Math.floor(s.y))) { me.fx = s.x; me.fy = s.y; }
