@@ -517,8 +517,12 @@
     .hero-title small { font-size: 0.8rem; font-weight: 900; letter-spacing: 2px; }
     .hero-bar .play-btn { width: 66px; height: 66px; flex: none; }
     .hero-bar .play-btn svg { width: 30px; height: 30px; margin-left: 5px; }
-    .hero-acts { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; padding: 8px; background: #FBEBD8; }
-    .hero-acts img { width: 100%; aspect-ratio: 1; object-fit: contain; background: #FFF; border-radius: 10px; border: 2px solid #E3C49F; }
+    .hero-acts { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; padding: 10px; background: #FBEBD8; }
+    .hero-act { background: #FFF; border-radius: 16px; border: 3px solid #E3C49F; padding: 6px 6px 8px; text-align: center; box-shadow: 0 3px 0 #E3C49F; }
+    .hero-act:active { transform: translateY(2px); box-shadow: none; }
+    .hero-act img { width: 100%; aspect-ratio: 1; object-fit: contain; display: block; }
+    .hero-act b { display: block; font-size: clamp(1.05rem, 5.6vw, 1.45rem); font-weight: 900; color: #7A4A22; letter-spacing: 0.5px; margin-top: 2px; }
+    .hero-act small { display: block; font-size: 0.85rem; font-weight: 800; color: #A0785A; }
     .hidden { display: none !important; }
   </style>
 </head>
@@ -554,7 +558,7 @@
           </button>
         </div>
         </div>
-        <div class="hero-acts"><img data-char="act_skiing" alt="Skiing"><img data-char="act_hiking" alt="Hiking"><img data-char="act_fishing" alt="Fishing"><img data-char="act_snorkeling" alt="Snorkeling"></div>
+        <div class="hero-acts"><div class="hero-act" onclick="event.stopPropagation(); say([{k: 'h_w_skiing', t: 'Skiing'}])"><img data-char="act_skiing" alt="Skiing"><b>Skiing</b><small>滑雪</small></div><div class="hero-act" onclick="event.stopPropagation(); say([{k: 'h_w_hiking', t: 'Hiking'}])"><img data-char="act_hiking" alt="Hiking"><b>Hiking</b><small>健行</small></div><div class="hero-act" onclick="event.stopPropagation(); say([{k: 'h_w_fishing', t: 'Fishing'}])"><img data-char="act_fishing" alt="Fishing"><b>Fishing</b><small>釣魚</small></div><div class="hero-act" onclick="event.stopPropagation(); say([{k: 'h_w_snorkeling', t: 'Snorkeling'}])"><img data-char="act_snorkeling" alt="Snorkeling"><b>Snorkeling</b><small>浮潛</small></div></div>
       </div>
     </section>
 
