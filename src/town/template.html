@@ -146,9 +146,9 @@
     // 每一棟建築物佔 2×2 格，門開在左下那一面，正對前面的馬路
     const BUILDINGS = [
       { id: 'cafe',       x: 1,  y: 2,  zh: '快樂咖啡廳', en: 'Café',          ico: '☕', href: '../cafe/',       c: '#F48C42', wall: '#FFE3C8', roof: '#F48C42', h: 70, wide: 3 },
-      { id: 'restaurant', x: 9,  y: 3,  zh: '快樂餐廳',   en: 'Restaurant',    ico: '🍝', href: '../restaurant/', c: '#E63946', wall: '#FFF1E6', roof: '#E63946', h: 74 },
+      { id: 'restaurant', x: 8,  y: 2,  wide: 3,  zh: '快樂餐廳',   en: 'Restaurant',    ico: '🍝', href: '../restaurant/', c: '#E63946', wall: '#FFF1E6', roof: '#E63946', h: 74 },
       { id: 'shop',       x: 12, y: 2, wide: 3,  zh: '服裝店',     en: 'Shop',          ico: '🛍️', href: '../shop/',       c: '#7B4FC9', wall: '#F4ECFF', roof: '#9B6FE0', h: 64 },
-      { id: 'station',    x: 2,  y: 10, zh: '快樂火車站', en: 'Train Station', ico: '🚉', href: '../station/',    c: '#2B6CB0', wall: '#E3F0FB', roof: '#2B6CB0', h: 66 },
+      { id: 'station',    x: 2,  y: 9,  wide: 3, zh: '快樂火車站', en: 'Train Station', ico: '🚉', href: '../station/',    c: '#2B6CB0', wall: '#E3F0FB', roof: '#2B6CB0', h: 66 },
       { id: 'hotel',      x: 9,  y: 9,  zh: '快樂飯店',   en: 'Hotel',         ico: '🏨', href: '../hotel/',      c: '#C0392B', wall: '#FFF6E5', roof: '#C0392B', h: 120, wide: 3 },
       { id: 'cinema',     x: 13, y: 9, wide: 3, zh: '快樂電影院', en: 'Cinema',        ico: '🎬', href: '../cinema/',     c: '#7B1E2B', wall: '#3A2A3F', roof: '#7B1E2B', h: 80 },
     ];
@@ -158,6 +158,9 @@
       cafe:   { L: [1.5, 455], R: [718, 453.5], W: 720, door: 0.68 },
       cinema: { L: [2, 443.5], R: [717, 444.5], W: 720, door: 0.7 },
       shop:   { L: [2, 464.5], R: [717, 462], W: 720, door: 0.45 },
+      hotel:      { L: [2, 564.1], R: [717, 563], W: 720, door: 0.68 },
+      station:    { L: [1, 406], R: [718, 404], W: 720, door: 0.46 },
+      restaurant: { L: [2, 434.5], R: [717, 433.8], W: 720, door: 0.55 },
     };
     BUILDINGS.forEach(b => {
       b.w = b.wide || 2; b.d = b.wide || 2;      // 寬（x 方向）、深（y 方向）
@@ -167,7 +170,7 @@
 
     const TREES = [
       [0, 0], [1, 0], [4, 0], [6, 1], [0, 2], [5, 2], [8, 1], [11, 0], [15, 0],
-      [0, 7], [2, 8], [4, 7], [9, 7], [11, 7], [14, 7], [15, 8], [5, 9], [0, 10],
+      [0, 7], [4, 7], [9, 7], [11, 7], [14, 7], [15, 8], [0, 10],
       [0, 14], [3, 15], [5, 14], [9, 15], [11, 14], [14, 15], [15, 13], [6, 10]
     ];
     const FLOWERS = [[1, 6], [3, 6], [5, 6], [9, 6], [12, 6], [14, 6], [1, 13], [4, 13], [10, 13], [13, 13], [8, 8], [6, 8]];
