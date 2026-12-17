@@ -54,6 +54,11 @@ GAMES = {
                   + ['pets/' + p.stem for p in sorted((root / 'images' / 'pets').glob('*.webp'))],   # 寵物：跟在小店長後面
         'audio': [],
     },
+    'bakery': {
+        # 麵包店：生日限量蛋糕（每個有點蠟燭、吹熄兩張圖）
+        'images': KIDS + ['bakery/' + p.stem for p in sorted((root / 'images' / 'bakery').glob('*.webp'))],
+        'audio': [],
+    },
     'shop': {
         'images': KIDS + ['kids/pink', 'kids/mint', 'kids/strawberry', 'kids/caramel', 'kids/blueberry', 'kids/matcha'] + BAGS
                   + ['vehicles/' + v for v in ['bike', 'scooter', 'car', 'plane', 'spaceship']]

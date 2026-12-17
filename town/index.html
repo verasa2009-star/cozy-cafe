@@ -727,7 +727,7 @@
       post_office:  { zh: '郵局',       en: 'Post Office',    ico: '📮', c: '#D64545' },
       cafe:         { zh: '快樂咖啡廳', en: 'Café',           ico: '☕', c: '#F48C42', href: '../cafe/' },
       restaurant:   { zh: '快樂餐廳',   en: 'Restaurant',     ico: '🍝', c: '#E63946', href: '../restaurant/' },
-      bakery:       { zh: '麵包店',     en: 'Bakery',         ico: '🥐', c: '#C77B30' },
+      bakery:       { zh: '快樂麵包店', en: 'Bakery',         ico: '🥐', c: '#C77B30', href: '../bakery/' },
       ice_cream:    { zh: '冰淇淋店',   en: 'Ice Cream Shop', ico: '🍦', c: '#E879A6' },
       market:       { zh: '市場',       en: 'Market',         ico: '🥕', c: '#4E9A3A' },
       shop:         { zh: '快樂小商店', en: 'Shop',   ico: '🛍️', c: '#7B4FC9', href: '../shop/' },
@@ -1443,11 +1443,13 @@
       p.innerHTML = `<div class="p-ico">${b.ico}</div><div class="p-txt"><div class="p-name">${b.zh}</div><div class="p-en">${b.en}</div></div>` +
         (b.href ? `<button class="btn go" id="goIn">進去 ▶</button>` :
          b.home ? (HOME_LV[homeLv + 1] ? `<button class="btn go up" id="homeUp">🔨 升級<br>🪙 ${HOME_LV[homeLv + 1].price}</button>` : `<button class="btn soon" disabled>⭐ 最高級<br>${HOME_LV[homeLv].name}</button>`) : `<button class="btn soon" disabled>🚧 即將開放</button>`) +
+        (b.home && W.owned.some(id => /^cake_/.test(id)) ? `<button class="btn go" id="partyGo">🎂 生日派對</button>` : '') +
         `<button class="btn x" id="noIn">✕</button>`;
       p.classList.remove('hidden');
       $('garage').classList.add('hidden');
       speak(b.en);
       $('noIn').onclick = closePanel;
+      if ($('partyGo')) $('partyGo').onclick = () => { try { localStorage.setItem('happyTown.townPos', JSON.stringify({ x: me.fx, y: me.fy })); } catch (e) {} location.href = '../bakery/#party'; };
       if (b.home) { const nx = HOME_LV[homeLv + 1]; if (nx) $('homeUp').onclick = () => upgradeHome(nx); }
       if (!b.href) return;
       $('goIn').onclick = () => {
@@ -1457,6 +1459,7 @@
         setTimeout(() => { location.href = b.href; }, 250);
       };
       $('noIn').onclick = closePanel;
+      if ($('partyGo')) $('partyGo').onclick = () => { try { localStorage.setItem('happyTown.townPos', JSON.stringify({ x: me.fx, y: me.fy })); } catch (e) {} location.href = '../bakery/#party'; };
     }
     // 升級房子：錢夠就扣錢、存起來，重新整理小鎮就會看到新房子
     function upgradeHome(nx) {
