@@ -46,6 +46,18 @@
 
     /* 小店長（玩家） */
     .walker { transform: translate(-50%, -100%); }
+    .pet { transform: translate(-50%, -100%); cursor: pointer; }
+    .pet .pbody { position: relative; transform-origin: 50% 100%; }
+    .pet .pbody img { display: block; filter: drop-shadow(0 2px 2px rgba(0,0,0,0.15)); }
+    .pet.flip .pbody img { transform: scaleX(-1); }
+    .pet .shadow { position: absolute; left: 50%; bottom: -3px; width: 80%; height: 8px; transform: translateX(-50%); border-radius: 50%; background: rgba(0,0,0,0.16); }
+    .pet.walking .pbody { animation: petRun 0.22s ease-in-out infinite alternate; }
+    .pet.fly .pbody { margin-bottom: 18px; animation: petFly 1s ease-in-out infinite alternate; }
+    .pet.fly .shadow { width: 50%; }
+    .pet.hop .pbody { animation: petHop 0.5s ease-out; }
+    @keyframes petRun { from { transform: translateY(0) rotate(-3deg); } to { transform: translateY(-5px) rotate(3deg); } }
+    @keyframes petFly { from { transform: translateY(0); } to { transform: translateY(-7px); } }
+    @keyframes petHop { 40% { transform: translateY(-22px) scale(1.1); } 100% { transform: none; } }
     .walker .body { position: relative; transform-origin: 50% 100%; }
     .walker.walking .body { animation: bob 0.32s ease-in-out infinite alternate; }
     .walker.riding.walking .body { animation: ride 0.2s ease-in-out infinite alternate; }
@@ -105,6 +117,8 @@
     #view { transition: background 0.6s; }
     #view.night { background: radial-gradient(ellipse at 50% 30%, #34407A, #151B3D 70%); }
     #view.night #ground, #view.night .deco, #view.night .tree, #view.night .bld:not(.lit) > img, #view.night .bld > svg { filter: brightness(0.55) saturate(0.8); }
+    .deco.far { filter: saturate(0.8) brightness(1.06) contrast(0.92); }
+    #view.night .deco.far { filter: brightness(0.5) saturate(0.7); }
     #view.night .deco.lamp { filter: brightness(1.05) drop-shadow(0 0 14px rgba(255, 214, 120, 0.95)); }
     .garage { position: absolute; left: 10px; right: 10px; bottom: 80px; z-index: 30; background: #FFF; border-radius: 20px;
       border: 4px solid #7B4FC9; padding: 10px; box-shadow: 0 8px 22px rgba(0,0,0,0.25); animation: up 0.25s ease; }
@@ -228,9 +242,9 @@
     const HOME_LV = [
       null,
       { art: 'home',  x: X0 - 4, y: CY + 13, wide: 2, name: '小木屋' },
-      { art: 'home2', x: X0 - 4, y: CY + 13, wide: 2, name: '紅磚屋', price: 100 },
-      { art: 'home3', x: X0 - 5, y: CY + 12, wide: 3, name: '大別墅', price: 250 },
-      { art: 'home4', x: X0 - 5, y: CY + 11, wide: 4, name: '豪華莊園', price: 500 },
+      { art: 'home2', x: X0 - 4, y: CY + 13, wide: 2, name: '紅磚屋', price: 300 },
+      { art: 'home3', x: X0 - 5, y: CY + 12, wide: 3, name: '大別墅', price: 800 },
+      { art: 'home4', x: X0 - 5, y: CY + 11, wide: 4, name: '豪華莊園', price: 1500 },
     ];
     const homeLv = Math.min(HOME_LV.length - 1, Math.max(1, Wallet.data().homeLv || 1));
     { const H = HOME_LV[homeLv];
@@ -338,20 +352,23 @@
     };
     const SCENERY = [];
     const BEACH_H = { umbrella: 420 / 400, lifeguard: 468 / 400, pier: 383 / 400, rock: 337 / 400, crab: 269 / 400 };
-    // 後面的山脈：同一座山切掉底座，大小、高矮、左右翻轉都不一樣，前後兩排互相疊在一起
-    const MOUNTS = [];
-    if (IMG.p_mountain) {
-      let ms2 = 11; const r2 = () => (ms2 = (ms2 * 48271) % 2147483647) / 2147483647;
-      for (let x = -1.5; x < N - 2;) {           // 後排：大山
-        let n = 5.2 + r2() * 1.8; n = Math.min(n, N + 0.4 - x);
-        MOUNTS.push({ cx: x + n / 2, cy: Y0 - 0.4 - n / 2, n, sy: 1 + r2() * 0.4, flip: r2() < 0.5, d: -60 });
-        x += n * (0.5 + r2() * 0.25);
+    // 後面的山脈：只用山頂（沒有瀑布），後排大山連成一整條山稜，中間一排小山，
+    // 山腳下再種一整排樹，把山和山的接縫藏起來 → 看起來是一整片山，不是一塊一塊
+    const PEAKS = [], FOOT = [];
+    if (IMG.p_peak) {
+      let ms2 = 7; const r2 = () => (ms2 = (ms2 * 48271) % 2147483647) / 2147483647;
+      for (let x = -3; x < N + 2;) {             // 後排：遠的大山（淡一點，像有霧）
+        const n = 5.5 + r2() * 3;
+        PEAKS.push({ x: x + n / 2, y: 0.6 + r2() * 0.5, n, sx: 0.9 + r2() * 0.3, sy: 0.95 + r2() * 0.6, flip: r2() < 0.5, far: true });
+        x += n * (0.38 + r2() * 0.2);
       }
-      for (let x = 0.5 + r2() * 2; x < N - 3;) { // 前排：小山丘
-        const n = 2.4 + r2() * 1.2;
-        MOUNTS.push({ cx: x + n / 2, cy: Y0 - n / 2, n, sy: 0.8 + r2() * 0.3, flip: r2() < 0.5, d: 0 });
-        x += n + 2 + r2() * 4.5;
+      for (let x = -1 + r2() * 2; x < N + 1;) {  // 中排：近一點的小山
+        const n = 3 + r2() * 1.8;
+        PEAKS.push({ x: x + n / 2, y: 2 + r2() * 0.6, n, sx: 0.9 + r2() * 0.3, sy: 0.8 + r2() * 0.45, flip: r2() < 0.5 });
+        x += n * (0.6 + r2() * 0.5);
       }
+      for (let x = 0.2; x < N; x += 0.45 + r2() * 0.35)      // 山腳的樹林
+        FOOT.push({ x, y: 2.9 + r2() * 1.6, big: r2() < 0.55, k: 0.8 + r2() * 0.45 });
     }
     for (const list of [TREES, FLOWERS]) for (let i = list.length - 1; i >= 0; i--) if (list[i][1] < Y0) list.splice(i, 1);
     if (IMG.s_forest) [[Y0, 6], [Y0 + 6, 6], [Y0 + 19, 6], [Y0 + 25, 5]].forEach(([y, n], i) => SCENERY.push({ k: 'forest', x: 0, y, n, flip: i % 2 === 1 }));
@@ -481,7 +498,7 @@
       const mr = () => (ms = (ms * 48271) % 2147483647) / 2147483647;
       for (let x = -2; x < N + 1; x += 2.2) for (const y of [0.6, 2.6]) peaks.push({ x: x + mr() * 1.2 + (y > 1 ? 1.1 : 0), y: y + mr() * 0.8, w: 170 + mr() * 90, h: 120 + mr() * 120 });
       peaks.sort((a, b) => (a.x + a.y) - (b.x + b.y));
-      if (!IMG.p_mountain) peaks.forEach(m => {
+      if (!IMG.p_peak) peaks.forEach(m => {
         const c = iso(m.x, m.y), top = { x: c.x + (mr() - 0.5) * 30, y: c.y - m.h };
         const L = { x: c.x - m.w / 2, y: c.y }, Rr = { x: c.x + m.w / 2, y: c.y }, F = { x: c.x + 8, y: c.y + m.w * 0.18 };
         poly([L, top, F], '#8DAE74'); poly([F, top, Rr], '#6F925E');
@@ -624,14 +641,22 @@
       });
     }
     function addMountains() {
-      MOUNTS.forEach(m => {
-        const L = iso(m.cx - m.n / 2, m.cy + m.n / 2), w = m.n * TW, k = w / 600;
+      PEAKS.forEach(m => {
+        const c = iso(m.x, m.y), w = m.n * TW, h = w * 215 / 410;
         const el = document.createElement('img');
-        el.className = 'ent deco scn'; el.src = IMG.p_mountain; el.alt = '';
+        el.className = 'ent deco scn' + (m.far ? ' far' : ''); el.src = IMG.p_peak; el.alt = '';
         el.style.width = w.toFixed(1) + 'px';
-        el.style.transformOrigin = '50% ' + (338 / 506 * 100).toFixed(1) + '%';
-        el.style.transform = `scale(${m.flip ? -1 : 1}, ${m.sy.toFixed(2)})`;
-        place(el, L.x, L.y - 338 * k, iso(m.cx, m.cy).y + m.d);
+        el.style.transformOrigin = '50% 100%';
+        el.style.transform = `scale(${((m.flip ? -1 : 1) * m.sx).toFixed(2)}, ${m.sy.toFixed(2)})`;
+        place(el, c.x - w / 2, c.y - h, c.y - (m.far ? 400 : 200));
+        world.appendChild(el);
+      });
+      FOOT.forEach(t => {
+        const w = TW * t.k * (t.big ? 1.05 : 0.8), h = w * 215 / 213, c = iso(t.x, t.y), el = document.createElement('img');
+        el.className = 'ent deco'; el.src = IMG.p_foottree; el.alt = '';
+        el.style.width = w.toFixed(1) + 'px';
+        if (t.big) el.style.transform = 'scaleX(-1)';
+        place(el, c.x - w / 2, c.y - h * 0.97, c.y);
         world.appendChild(el);
       });
     }
@@ -770,6 +795,54 @@
       const c = iso(me.fx, me.fy);
       place(me.el, c.x, c.y, c.y + 1);
       fadeCovering(c);
+    }
+    /* ---------- 寵物：跟在小店長後面跑 ---------- */
+    const PET_INFO = {
+      pet_bird: { en: 'bird', h: 34, fly: true }, pet_goldfish: { en: 'goldfish', h: 34, fly: true },
+      pet_turtle: { en: 'turtle', h: 28 }, pet_hamster: { en: 'hamster', h: 32 }, pet_rabbit: { en: 'rabbit', h: 44 },
+      pet_cat: { en: 'cat', h: 40 }, pet_dog: { en: 'dog', h: 42 },
+    };
+    const pet = { id: W.pet && W.owned.includes(W.pet) && IMG[W.pet] && PET_INFO[W.pet] ? W.pet : null, fx: 0, fy: 0, el: null, trail: [] };
+    function drawPet() {
+      if (!pet.id) return;
+      const info = PET_INFO[pet.id];
+      pet.fx = me.fx - 0.6; pet.fy = me.fy + 0.3;
+      if (!walkable(Math.floor(pet.fx), Math.floor(pet.fy))) { pet.fx = me.fx; pet.fy = me.fy; }
+      pet.el = document.createElement('div');
+      pet.el.className = 'ent pet' + (info.fly ? ' fly' : '');
+      pet.el.innerHTML = `<div class="pbody"><img src="${IMG[pet.id]}" style="height:${info.h}px" alt="${info.en}"></div><div class="shadow"></div>`;
+      world.appendChild(pet.el);
+      posPet();
+    }
+    function posPet() {
+      const c = iso(pet.fx, pet.fy);
+      place(pet.el, c.x, c.y, c.y + 0.5);
+    }
+    function petHop() {
+      if (!pet.el) return;
+      pet.el.classList.remove('hop'); void pet.el.offsetWidth; pet.el.classList.add('hop');
+    }
+    // 記下小店長走過的路，寵物沿著同一條路，保持大約一格的距離跟在後面
+    function movePet(dt) {
+      if (!pet.el) return;
+      const t = pet.trail, last = t[t.length - 1];
+      if (!last || Math.hypot(last.x - me.fx, last.y - me.fy) > 0.08) { t.push({ x: me.fx, y: me.fy }); if (t.length > 60) t.shift(); }
+      const gap = ride ? 1.4 : 0.9;
+      let tx = pet.fx, ty = pet.fy, acc = 0;
+      for (let i = t.length - 1; i > 0; i--) {
+        acc += Math.hypot(t[i].x - t[i - 1].x, t[i].y - t[i - 1].y);
+        if (acc >= gap) { tx = t[i - 1].x; ty = t[i - 1].y; break; }
+      }
+      const dx = tx - pet.fx, dy = ty - pet.fy, dist = Math.hypot(dx, dy);
+      const moving = dist > 0.03;
+      if (moving) {
+        const mv = Math.min(dist, (ride ? ride.speed : 3.2) * 1.15 * dt + (dist > 2 ? dist - 2 : 0));
+        pet.fx += dx / dist * mv; pet.fy += dy / dist * mv;
+        const sdx = dx - dy;
+        if (Math.abs(sdx) > 0.02) pet.el.classList.toggle('flip', sdx > 0);
+        posPet();
+      }
+      pet.el.classList.toggle('walking', moving);
     }
     // 小店長走到房子後面被擋住時，前面那棟房子變半透明，才看得到自己
     let bldRects = null;
@@ -997,6 +1070,7 @@
         if (now - lastTick > (ride ? 180 : 300)) { lastTick = now; if (!ride) tick(); }
         if (!me.path.length) arrive();
       }
+      movePet(dt);
       npcs.forEach(n => {
         if (n.path.length) { n.el.classList.add('walking'); step(n, dt, n.speed); }
         else { n.el.classList.remove('walking'); n.wait -= dt; if (n.wait <= 0) { npcPick(n); n.wait = 1.5 + Math.random() * 3; } }
@@ -1039,6 +1113,7 @@
         return;
       }
       if (d.t.closest && d.t.closest('.npc')) return;
+      if (d.t.closest && d.t.closest('.pet')) { petHop(); speak('My ' + PET_INFO[pet.id].en + '!'); return; }
       const r = view.getBoundingClientRect();
       const g = unIso(e.clientX - r.left + camX, e.clientY - r.top + camY);
       let tx = Math.floor(g.gx), ty = Math.floor(g.gy);
@@ -1114,6 +1189,7 @@
     addBuildings();
     addDecor();
     drawMe();
+    drawPet();
     updateRideBtn();
     { const t = camTarget(); setCam(t.x, t.y); }
     requestAnimationFrame(t => { last = t; requestAnimationFrame(loop); });

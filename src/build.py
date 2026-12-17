@@ -50,12 +50,14 @@ GAMES = {
         'images': ['penguin', 'frog', 'chick', 'koala', 'pig'] + KIDS + [k + '_back' for k in KIDS]   # 背面：往遠處走的時候用
                   + [k + d for k in KIDS for d in ('_front_right', '_back_right')]   # 斜角走路（圖是面向左，往右走時翻過來）
                   + ['vehicles/' + p.stem for p in sorted((root / 'images' / 'vehicles').glob('*.webp'))]
-                  + ['town/' + p.stem for p in sorted((root / 'images' / 'town').glob('*.webp'))],
+                  + ['town/' + p.stem for p in sorted((root / 'images' / 'town').glob('*.webp'))]
+                  + ['pets/' + p.stem for p in sorted((root / 'images' / 'pets').glob('*.webp'))],   # 寵物：跟在小店長後面
         'audio': [],
     },
     'shop': {
         'images': KIDS + ['kids/pink', 'kids/mint', 'kids/strawberry', 'kids/caramel', 'kids/blueberry', 'kids/matcha'] + BAGS
-                  + ['vehicles/' + v for v in ['bike', 'scooter', 'car', 'plane', 'spaceship']],
+                  + ['vehicles/' + v for v in ['bike', 'scooter', 'car', 'plane', 'spaceship']]
+                  + ['pets/' + p.stem for p in sorted((root / 'images' / 'pets').glob('*.webp'))],
         'audio': [('shop', None)],
     },
 }
