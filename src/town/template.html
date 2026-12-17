@@ -84,6 +84,9 @@
     .btn { border: none; border-radius: 99px; font-weight: 900; font-size: 1.05rem; padding: 10px 18px; cursor: pointer;
       font-family: inherit; }
     .btn.go { background: var(--c, #F48C42); color: #FFF; box-shadow: 0 4px 0 rgba(0,0,0,0.25); }
+    .btn.up { font-size: 0.9rem; padding: 10px 12px; line-height: 1.25; }
+    .btn.shake { animation: shake 0.4s; }
+    @keyframes shake { 0%,100% { transform: translateX(0); } 25% { transform: translateX(-6px); } 75% { transform: translateX(6px); } }
     .btn.soon { background: #EEE; color: #999; font-size: 0.9rem; padding: 10px 12px; }
     .bld.soon .bld-label { opacity: 0.85; border-style: dashed; }
     .btn.x { background: #EEE; color: #666; padding: 10px 13px; }
@@ -93,6 +96,12 @@
       display: flex; align-items: center; justify-content: center; padding: 0; }
     #rideBtn { left: 12px; bottom: 14px; }
     #meBtn { right: 12px; bottom: 14px; background: #F48C42; }
+    #nightBtn { right: 12px; bottom: 80px; width: 48px; height: 48px; font-size: 1.4rem; background: #2B3A67; }
+    /* 晚上：天空變深藍、地面和房子變暗；有夜晚版圖的房子換圖、路燈會發光 */
+    #view { transition: background 0.6s; }
+    #view.night { background: radial-gradient(ellipse at 50% 30%, #34407A, #151B3D 70%); }
+    #view.night #ground, #view.night .deco, #view.night .tree, #view.night .bld:not(.lit) > img, #view.night .bld > svg { filter: brightness(0.55) saturate(0.8); }
+    #view.night .deco.lamp { filter: brightness(1.05) drop-shadow(0 0 14px rgba(255, 214, 120, 0.95)); }
     .garage { position: absolute; left: 10px; right: 10px; bottom: 80px; z-index: 30; background: #FFF; border-radius: 20px;
       border: 4px solid #7B4FC9; padding: 10px; box-shadow: 0 8px 22px rgba(0,0,0,0.25); animation: up 0.25s ease; }
     .garage h3 { margin: 0 0 8px; font-size: 1rem; color: #4A3428; }
@@ -123,6 +132,7 @@
     <div class="hint" id="hint">👆 點地面走路，點房子進去玩！</div>
     <button class="fab" id="rideBtn" aria-label="交通工具">🚲</button>
     <button class="fab" id="meBtn" aria-label="回到小店長身邊">📍</button>
+    <button class="fab" id="nightBtn" aria-label="白天／晚上">🌙</button>
     <div class="garage hidden" id="garage"></div>
     <div class="panel hidden" id="panel"></div>
   </div>
@@ -210,8 +220,16 @@
       id, x: LOT_X[c], y: LOT_Y[r], wide: 3, wall: '#FFF6E5', roof: INFO[id].c, h: 70
     }, INFO[id]))));
     // 小店長的家：森林邊的小木屋（2×2 格），門前有一條小土路接到左邊的大馬路
-    const HOME = { x: X0 - 4, y: CY + 13 };
-    BUILDINGS.push(Object.assign({ id: 'home', x: HOME.x, y: HOME.y, wide: 2, wall: '#FFF6E5', roof: INFO.home.c, h: 60 }, INFO.home));
+    // 房子等級：1 小木屋 → 2 紅磚屋 → 3 大別墅（賺到錢可以升級）
+    const HOME_LV = [
+      null,
+      { art: 'home',  x: X0 - 4, y: CY + 13, wide: 2, name: '小木屋' },
+      { art: 'home2', x: X0 - 4, y: CY + 13, wide: 2, name: '紅磚屋', price: 100 },
+      { art: 'home3', x: X0 - 5, y: CY + 12, wide: 3, name: '大別墅', price: 250 },
+    ];
+    const homeLv = Math.min(3, Math.max(1, Wallet.data().homeLv || 1));
+    { const H = HOME_LV[homeLv];
+      BUILDINGS.push(Object.assign({ id: 'home', art: H.art, x: H.x, y: H.y, wide: H.wide, wall: '#FFF6E5', roof: INFO.home.c, h: 60 }, INFO.home)); }
     // Muse 畫的房子圖：記下圖上草地底座的左角、右角（圖片寬 W 時的座標），用來對準地圖的格子；
     // door = 門在左下那一面的哪裡（0 = 最左邊，1 = 最右邊，沒寫就是中間）
     const ART = {
@@ -241,10 +259,13 @@
       toys: { L: [0, 376], R: [560, 373], W: 560 },
       zoo: { L: [0, 283], R: [560, 287], W: 560 },
       home: { L: [0, 244], R: [420, 244], W: 420, door: 0.64 },
+      home2: { L: [0, 262], R: [420, 262], W: 420, door: 0.55 },
+      home3: { L: [0, 245], R: [560, 246], W: 560, door: 0.45 },
     };
     BUILDINGS.forEach(b => {
       b.w = b.wide || 2; b.d = b.wide || 2;      // 寬（x 方向）、深（y 方向）
-      const dt = IMG['b_' + b.id] && ART[b.id] && ART[b.id].door !== undefined ? ART[b.id].door : 0.5;
+      const ak = b.art || b.id;
+      const dt = IMG['b_' + ak] && ART[ak] && ART[ak].door !== undefined ? ART[ak].door : 0.5;
       b.door = { x: b.x + Math.min(b.w - 1, Math.floor(b.w * dt)), y: b.y + b.d };   // 門前那一格（在馬路上）
     });
 
@@ -475,14 +496,16 @@
         el.dataset.id = b.id;
         el.style.setProperty('--c', b.c);
         // 之後有 Muse 畫的圖（images/town/<id>.webp）就用圖，沒有就畫方塊
-        const art = IMG['b_' + b.id];
+        const art = IMG['b_' + (b.art || b.id)];
         let labelTop;
         if (art) {
-          const m = ART[b.id] || { L: [0, 0.66 * 720], R: [720, 0.66 * 720], W: 720 };
+          const m = ART[b.art || b.id] || { L: [0, 0.66 * 720], R: [720, 0.66 * 720], W: 720 };
           const L = iso(b.x, b.y + b.d), R = iso(b.x + b.w, b.y);
           const k = (R.x - L.x) / (m.R[0] - m.L[0]);         // 圖片縮放比例
           const W = m.W * k;
           el.innerHTML = `<img src="${art}" alt="${b.zh}" style="width:${W.toFixed(1)}px;display:block">`;
+          const nightArt = IMG['b_' + (b.art || b.id) + '_night'];
+          if (nightArt) { el.firstChild.dataset.day = art; el.firstChild.dataset.night = nightArt; }
           place(el, L.x - m.L[0] * k, L.y - (m.L[1] + m.R[1]) / 2 * k, 0);
           labelTop = -30;
         } else {
@@ -508,7 +531,7 @@
       return el;
     }
     function addDecor() {
-      LAMPS.forEach(([x, y]) => addSprite('street_lamp', x, y));
+      LAMPS.forEach(([x, y]) => addSprite('street_lamp', x, y).classList.add('lamp'));
       BENCHES.forEach(([x, y]) => addSprite('bench', x, y));
       MAILBOXES.forEach(([x, y]) => addSprite('mailbox', x, y));
       TREES.forEach(([x, y], i) => {
@@ -691,12 +714,13 @@
       p.style.setProperty('--c', b.c);
       p.innerHTML = `<div class="p-ico">${b.ico}</div><div class="p-txt"><div class="p-name">${b.zh}</div><div class="p-en">${b.en}</div></div>` +
         (b.href ? `<button class="btn go" id="goIn">進去 ▶</button>` :
-         b.home ? `<button class="btn soon" disabled>🛋️ 裝修<br>快要開放</button>` : `<button class="btn soon" disabled>🚧 即將開放</button>`) +
+         b.home ? (HOME_LV[homeLv + 1] ? `<button class="btn go up" id="homeUp">🔨 升級<br>🪙 ${HOME_LV[homeLv + 1].price}</button>` : `<button class="btn soon" disabled>⭐ 最高級<br>大別墅</button>`) : `<button class="btn soon" disabled>🚧 即將開放</button>`) +
         `<button class="btn x" id="noIn">✕</button>`;
       p.classList.remove('hidden');
       $('garage').classList.add('hidden');
       speak(b.en);
       $('noIn').onclick = closePanel;
+      if (b.home) { const nx = HOME_LV[homeLv + 1]; if (nx) $('homeUp').onclick = () => upgradeHome(nx); }
       if (!b.href) return;
       $('goIn').onclick = () => {
         chime();
@@ -705,6 +729,25 @@
         setTimeout(() => { location.href = b.href; }, 250);
       };
       $('noIn').onclick = closePanel;
+    }
+    // 升級房子：錢夠就扣錢、存起來，重新整理小鎮就會看到新房子
+    function upgradeHome(nx) {
+      const btn = $('homeUp'), D = Wallet.data();
+      if (D.coins < nx.price) {
+        btn.innerHTML = `還差 🪙 ${nx.price - D.coins}<br>再去打工吧！`;
+        btn.classList.remove('shake'); void btn.offsetWidth; btn.classList.add('shake');
+        speak('Not enough coins');
+        return;
+      }
+      Wallet.add(-nx.price, '房子升級成' + nx.name);
+      D.homeLv = homeLv + 1;
+      Wallet.save();
+      chime();
+      btn.disabled = true;
+      btn.innerHTML = `🎉 變成<br>${nx.name}！`;
+      bldEls.home.classList.add('pick');
+      try { localStorage.removeItem('happyTown.townPos'); } catch (e) {}
+      setTimeout(() => location.reload(), 1400);
     }
     function closePanel() { $('panel').classList.add('hidden'); }
 
@@ -901,6 +944,17 @@
       else g.classList.add('hidden');
     };
     $('meBtn').onclick = e => { e.stopPropagation(); follow = true; };
+    // 白天／晚上：照手機的時間（晚上 6 點到早上 6 點是晚上），也可以按 🌙／☀️ 自己換
+    function setNight(on) {
+      view.classList.toggle('night', on);
+      $('nightBtn').textContent = on ? '☀️' : '🌙';
+      document.querySelectorAll('img[data-night]').forEach(img => {
+        img.src = on ? img.dataset.night : img.dataset.day;
+        img.parentNode.classList.toggle('lit', on);
+      });
+    }
+    { const h = new Date().getHours(); setNight(h >= 18 || h < 6); }
+    $('nightBtn').onclick = e => { e.stopPropagation(); setNight(!view.classList.contains('night')); };
 
     /* =========================================================
        啟動
