@@ -415,7 +415,7 @@
 
     /* 電影海報：有畫好的圖就用圖，還沒有圖先用表情符號＋顏色 */
     .mv {
-      position: relative; width: 100%; aspect-ratio: 3 / 4; border-radius: 10px; overflow: hidden;
+      position: relative; width: 100%; aspect-ratio: 14 / 15; border-radius: 10px; overflow: hidden;
       display: flex; flex-direction: column; align-items: center; justify-content: center; color: #FFF;
     }
     .mv .mv-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
@@ -425,7 +425,7 @@
       position: absolute; left: 0; right: 0; bottom: 0; padding: 0.25em 0; background: rgba(0,0,0,0.45);
       font-weight: 900; font-size: 1em; letter-spacing: 0.06em; text-align: center;
     }
-    .poster-wall.cine { background: linear-gradient(180deg, #7B1E2B, #561421); box-shadow: inset 0 0 20px rgba(0,0,0,0.35), 0 6px 0 #3A0D16; }
+    .poster-wall.cine { background: linear-gradient(180deg, rgba(123,30,43,0.55), rgba(86,20,33,0.95) 60%), var(--hall, none) center top / cover, #7B1E2B; box-shadow: inset 0 0 20px rgba(0,0,0,0.35), 0 6px 0 #3A0D16; }
     .posters.six { grid-template-columns: repeat(3, 1fr); gap: 10px; }
     .poster .mv { font-size: 13px; border-radius: 12px 12px 0 0; }
     .poster .en { display: block; font-weight: 900; font-size: 1rem; color: var(--text-main); margin-top: 4px; }
@@ -433,8 +433,8 @@
 
     /* 售票亭：上面六部電影，下面是櫃台、小店長和客人 */
     .booth {
-      width: 100%; border-radius: 18px; overflow: hidden; border: 4px solid #7B1E2B;
-      background: linear-gradient(180deg, #3B1F4A, #24132E); padding: 10px 10px 0;
+      width: 100%; border-radius: 18px; overflow: hidden; border: 4px solid #7B1E2B; padding: 10px 10px 0;
+      background: linear-gradient(180deg, rgba(59,31,74,0.45), rgba(36,19,46,0.92) 70%), var(--hall, none) center top / cover, #3B1F4A;
     }
     .marquee {
       text-align: center; color: #FFD166; font-weight: 900; letter-spacing: 3px; font-size: 0.9rem; margin-bottom: 8px;
@@ -541,6 +541,7 @@
       background: #FF8FAB; color: #FFF; border: 4px solid #FFF; border-radius: 999px; padding: 14px 26px;
       font: 900 1.3rem inherit; font-family: inherit; box-shadow: 0 6px 0 rgba(0,0,0,0.25); animation: wiggle 0.8s ease-in-out infinite;
     }
+    .splash .hall-pic { width: 100%; max-width: 360px; max-height: 40vh; object-fit: cover; object-position: center 30%; border-radius: 18px; border: 4px solid #7B1E2B; box-shadow: 0 6px 16px rgba(0,0,0,0.2); }
     .hidden { display: none !important; }
   </style>
 </head>
@@ -567,14 +568,7 @@
     <!-- ========== 開始畫面 ========== -->
     <section class="card splash" id="stage-0">
       <div class="station-sign">🎬 HAPPY CINEMA</div>
-      <div class="train-line">💥 🗺️ 😂 🎭 🚀 🐉</div>
-      <div class="crew">
-        <img data-char="frog" alt="">
-        <img data-char="chick" alt="">
-        <img data-char="penguin" class="boss" alt="小銷售員">
-        <img data-char="koala" alt="">
-        <img data-char="pig" alt="">
-      </div>
+      <img class="hall-pic" data-char="hall" alt="電影院售票中心">
       <h1>快樂電影院</h1>
       <button class="play-btn" onclick="startGame()" aria-label="開始">
         <svg viewBox="0 0 64 64"><path d="M14 8 L56 32 L14 56 Z" fill="#FFF" stroke="#FFF" stroke-width="6" stroke-linejoin="round"/></svg>
@@ -1759,6 +1753,7 @@
        啟動
        ========================================================= */
     document.querySelectorAll('img[data-char]').forEach(img => { img.src = IMG[img.dataset.char]; });
+    if (IMG.hall_top) document.documentElement.style.setProperty('--hall', `url(${IMG.hall_top})`);
     // 服務員換成玩家自己的小店長（女生或男生，穿著在商店買的衣服）；動物們當客人
     (function meAsShopkeeper() {
       const me = IMG[Wallet.avatar()] || IMG[Wallet.data().gender || 'girl'];
