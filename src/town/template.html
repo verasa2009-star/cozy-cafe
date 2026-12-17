@@ -662,10 +662,11 @@
     function faceDir() {
       const f = me.el && me.el.querySelector('.kid-face');
       if (!f) return;
-      // 走斜線的時候用斜角圖（圖是面向左，往右走就翻過來）；站著、或正上正下走用正面／背面圖
+      // 走斜線的時候用斜角圖：斜前方圖是面向左下，斜後方圖是面向右上，方向相反就翻過來
+      // 站著、或正上正下走用正面／背面圖
       const diag = me.away ? f.dataset.bd : f.dataset.fd;
       let want, mir;
-      if (me.path.length && diag && Math.abs(me.sdx || 0) > 0.01) { want = diag; mir = !me.flip; }
+      if (me.path.length && diag && Math.abs(me.sdx || 0) > 0.01) { want = diag; mir = me.away ? me.flip : !me.flip; }
       else { want = me.away ? f.dataset.back : f.dataset.front; mir = me.flip; }
       if (f.getAttribute('src') !== want) f.setAttribute('src', want);
       f.classList.toggle('mir', mir);
