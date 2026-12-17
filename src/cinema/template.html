@@ -440,17 +440,25 @@
       text-align: center; color: #FFD166; font-weight: 900; letter-spacing: 3px; font-size: 0.9rem; margin-bottom: 8px;
       text-shadow: 0 0 6px rgba(255, 209, 102, 0.7);
     }
-    .shows { display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; }
+    .shows { display: grid; grid-template-columns: repeat(3, 1fr); gap: 9px; padding: 0 2px; }
     .show {
-      border: none; padding: 0; background: none; cursor: pointer; border-radius: 8px; font-size: 7.5px; font-family: inherit;
+      border: none; padding: 0; background: none; cursor: pointer; border-radius: 10px; font-size: 11px; font-family: inherit;
       box-shadow: 0 0 0 3px #FFD166, 0 4px 0 3px rgba(0,0,0,0.4); transition: transform 0.15s;
     }
     .show:active { transform: scale(0.95); }
     .show.ok { box-shadow: 0 0 0 4px #52B788, 0 0 18px 6px rgba(82,183,136,0.7); transform: scale(1.05); }
     .show.bad { box-shadow: 0 0 0 4px var(--red); animation: shakeNo 0.4s ease-in-out; }
-    .counter { position: relative; height: 136px; margin: 10px -10px 0; }
-    .shows .mv { border-radius: 8px; }
-    .counter .clerk-img { position: absolute; left: 6%; bottom: 26%; height: 72%; width: auto; z-index: 1; }
+    .counter { position: relative; height: 112px; margin: 8px -10px 0; }
+    .shows .mv { border-radius: 10px; }
+    .counter .clerk-img { position: absolute; left: 5%; bottom: 28%; height: 76%; width: auto; z-index: 1; }
+    .counter-front .icon-btn { width: 46px; height: 46px; padding: 5px; border-width: 3px; box-shadow: 0 3px 0 rgba(0,0,0,0.25); }
+    .counter-front .icon-btn .badge { font-size: 1.1rem; }
+    .counter-front.btns { height: 50%; gap: 12px; justify-content: flex-end; padding-right: 12px; }
+    .marquee { margin-bottom: 6px !important; font-size: 0.8rem !important; }
+    .booth-stage .guide.compact .guide-img { width: 46px; }
+    .booth-stage .guide.compact .bubble { font-size: 0.9rem; padding: 6px 12px; line-height: 1.4; }
+    .booth-stage .progress-dots { font-size: 1.1rem; }
+    .booth-stage, .booth-stage.card { gap: 8px; }
     .counter-front {
       position: absolute; left: 0; bottom: 0; width: 60%; height: 40%; z-index: 2;
       background: linear-gradient(180deg, #C0392B, #8E2A1F); border-top: 6px solid #FFD166; border-radius: 0 10px 0 0;
@@ -595,7 +603,7 @@
       </div>
 
       <!-- 1-B：聽客人想看哪一種電影，點對的海報賣票 -->
-      <div class="part hidden" id="part-1b">
+      <div class="part booth-stage hidden" id="part-1b">
         <div class="guide compact">
           <img data-char="penguin" class="guide-img" alt="小銷售員" onclick="replayIntro()">
           <div class="bubble" onclick="replayIntro()">
@@ -609,7 +617,10 @@
           <div class="shows" id="shows1"></div>
           <div class="counter">
             <img data-char="penguin" class="clerk-img" alt="小銷售員">
-            <div class="counter-front">🎟️ TICKETS</div>
+            <div class="counter-front btns">
+              <button class="icon-btn" onclick="replayRequest(1)" aria-label="再聽一次"></button>
+              <button class="icon-btn" onclick="replayRequest(0.75)" aria-label="慢速再聽"><span class="badge">🐢</span></button>
+            </div>
             <div class="tix hidden" id="tix1"></div>
             <div class="cust away" id="cust1">
               <div class="say-bub" id="sayBub1" onclick="replayRequest()">💬 🔊</div>
@@ -617,17 +628,13 @@
             </div>
           </div>
         </div>
-        <div class="action-row">
-          <button class="icon-btn" onclick="replayRequest(1)" aria-label="再聽一次"></button>
-          <button class="icon-btn" onclick="replayRequest(0.75)" aria-label="慢速再聽"><span class="badge">🐢</span></button>
-        </div>
         <div class="feedback-box" id="feedback-1b">👂</div>
         <button class="next-arrow hidden" id="nextBtn1" onclick="goStage(2)" aria-label="下一關"></button>
       </div>
     </section>
 
     <!-- ========== 第 2 關：說（看客人頭上的泡泡，開口問 Do you want to watch …?） ========== -->
-    <section class="card hidden" id="stage-2">
+    <section class="card booth-stage hidden" id="stage-2">
       <div class="guide compact">
         <img data-char="penguin" class="guide-img" alt="小銷售員" onclick="replayIntro()">
         <div class="bubble" onclick="replayIntro()">
@@ -661,7 +668,7 @@
     </section>
 
     <!-- ========== 第 3 關：讀（讀客人的英文卡片，點對的海報） ========== -->
-    <section class="card hidden" id="stage-3">
+    <section class="card booth-stage hidden" id="stage-3">
       <div class="guide compact">
         <img data-char="penguin" class="guide-img" alt="小銷售員" onclick="replayIntro()">
         <div class="bubble" onclick="replayIntro()">
@@ -1084,6 +1091,10 @@
     /* =========================================================
        售票亭（第 1～3 關共用）：六張海報、小店長、客人、電影票
        ========================================================= */
+    function focusBooth(n) {
+      setTimeout(() => { if (currentStage === n) $('progress-' + n).scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 700);
+    }
+
     function buildShows(n, onTap) {
       const box = $('shows' + n);
       box.innerHTML = '';
@@ -1147,6 +1158,7 @@
       window.scrollTo({ top: 0, behavior: 'smooth' });
       $('nextBtn1').classList.add('hidden');
       buildShows('1', tapShow1);
+      focusBooth(1);
       GU.queue = shuffle(MOVIES);
       GU.idx = 0;
       nextGuest(withIntro);
@@ -1374,6 +1386,7 @@
       if (SR) $('skip-2').classList.add('hidden');
       $('nextBtn2').classList.add('hidden');
       buildShows('2', null);
+      focusBooth(2);
       askRound(true);
     }
 
@@ -1488,6 +1501,7 @@
       RD.idx = 0;
       $('nextBtn3').classList.add('hidden');
       buildShows('3', tapShow3);
+      focusBooth(3);
       readRound(true);
     }
 
