@@ -196,7 +196,7 @@
       bakery:       { zh: '麵包店',     en: 'Bakery',         ico: '🥐', c: '#C77B30' },
       ice_cream:    { zh: '冰淇淋店',   en: 'Ice Cream Shop', ico: '🍦', c: '#E879A6' },
       market:       { zh: '市場',       en: 'Market',         ico: '🥕', c: '#4E9A3A' },
-      shop:         { zh: '服裝店',     en: 'Clothes Shop',   ico: '🛍️', c: '#7B4FC9', href: '../shop/' },
+      shop:         { zh: '快樂小商店', en: 'Shop',   ico: '🛍️', c: '#7B4FC9', href: '../shop/' },
       toys:         { zh: '玩具店',     en: 'Toy Shop',       ico: '🧸', c: '#E86A8E' },
       pet_shop:     { zh: '寵物店',     en: 'Pet Shop',       ico: '🐶', c: '#E08A2E' },
       flower_shop:  { zh: '花店',       en: 'Flower Shop',    ico: '💐', c: '#9B6FE0' },
@@ -925,7 +925,7 @@
       const btn = (v, on) => `<button class="veh-btn${on ? ' on' : ''}" data-v="${v ? v.id : ''}">` +
         (v ? `<img src="${IMG[v.img]}" alt="">${v.zh}` : `<span class="em">🚶</span>走路`) + '</button>';
       g.innerHTML = `<h3>🚗 我的交通工具</h3><div class="g-row">${btn(null, !ride)}${owned.map(v => btn(v, ride === v)).join('')}</div>` +
-        (owned.length < VEHICLES.length ? `<div class="tip">💡 用賺到的金幣去 <a href="#" id="toShop">🛍️ 服裝店</a> 買更多交通工具！</div>` : '');
+        (owned.length < VEHICLES.length ? `<div class="tip">💡 打工賺金幣，就可以到 <a href="#" id="toShop">🛍️ 快樂小商店</a> 買腳踏車、汽車，還有飛機！</div>` : '');
       g.querySelectorAll('.veh-btn').forEach(b => b.onclick = () => {
         ride = vehOf(b.dataset.v);
         W.ride = ride ? ride.id : null; Wallet.save();
@@ -955,8 +955,19 @@
         img.parentNode.classList.toggle('lit', on);
       });
     }
-    { const h = new Date().getHours(); setNight(h >= 18 || h < 6); }
-    $('nightBtn').onclick = e => { e.stopPropagation(); setNight(!view.classList.contains('night')); };
+    // 自己按過的話就記住；等到時間從白天換到晚上（或反過來）才再自動切換
+    const autoNight = () => { const h = new Date().getHours(); return h >= 18 || h < 6; };
+    {
+      let on = autoNight();
+      try { const s = JSON.parse(localStorage.getItem('happyTown.dayNight')); if (s && s.auto === on) on = s.on; } catch (e) {}
+      setNight(on);
+    }
+    $('nightBtn').onclick = e => {
+      e.stopPropagation();
+      const on = !view.classList.contains('night');
+      setNight(on);
+      try { localStorage.setItem('happyTown.dayNight', JSON.stringify({ on, auto: autoNight() })); } catch (e) {}
+    };
 
     /* =========================================================
        啟動
