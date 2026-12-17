@@ -1,0 +1,675 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+  <title>快樂小鎮 Happy Town</title>
+  <style>
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body { margin: 0; height: 100%; overflow: hidden; background: #8FD3F4; font-family: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif; }
+    body { display: flex; flex-direction: column; user-select: none; -webkit-user-select: none; }
+
+    header { flex: none; display: flex; align-items: center; gap: 8px; padding: 8px 10px;
+      background: linear-gradient(#FFF8E7, #FFEFC9); border-bottom: 3px solid #E9B44C; z-index: 20; }
+    .home-btn { font-size: 1.5rem; text-decoration: none; background: #FFF; border-radius: 12px; padding: 2px 8px;
+      box-shadow: 0 3px 0 #E0C48A; }
+    .brand { flex: 1; font-weight: 900; font-size: 1.25rem; color: #6D4C3D; }
+    .coins-badge { background: #FFF; border-radius: 99px; padding: 4px 12px; font-weight: 900; color: #6D4C3D;
+      box-shadow: 0 3px 0 #E0C48A; }
+
+    #view { position: relative; flex: 1; overflow: hidden; overflow: clip; touch-action: none; cursor: pointer;
+      background: radial-gradient(ellipse at 50% 30%, #BDE8FA, #8FD3F4 70%); }
+    #world { position: absolute; left: 0; top: 0; transform-origin: 0 0; will-change: transform; }
+    #ground { position: absolute; left: 0; top: 0; }
+    .ent { position: absolute; pointer-events: none; }
+    .ent img { display: block; }
+
+    /* 建築物（之後換成 Muse 畫的圖） */
+    .bld { pointer-events: auto; cursor: pointer; }
+    .bld svg { display: block; overflow: visible; }
+    .bld.pick svg { animation: bldPick 0.5s ease; }
+    @keyframes bldPick { 40% { transform: translateY(-8px); } }
+    .bld-label { position: absolute; left: 50%; transform: translateX(-50%); white-space: nowrap;
+      background: #FFF; border: 3px solid var(--c); border-radius: 99px; padding: 2px 10px 3px;
+      font-weight: 900; font-size: 0.95rem; color: #4A3428; box-shadow: 0 3px 0 rgba(0,0,0,0.18); }
+
+    .tree { font-size: 40px; line-height: 1; transform: translate(-50%, -88%); filter: drop-shadow(2px 4px 0 rgba(0,0,0,0.15)); }
+    .tree.small { font-size: 28px; }
+
+    /* 小店長（玩家） */
+    .walker { transform: translate(-50%, -100%); }
+    .walker .body { position: relative; transform-origin: 50% 100%; }
+    .walker.walking .body { animation: bob 0.32s ease-in-out infinite alternate; }
+    .walker.riding.walking .body { animation: ride 0.2s ease-in-out infinite alternate; }
+    .walker.flip .body > .face { transform: scaleX(-1); }
+    @keyframes bob { from { transform: translateY(0) rotate(-2deg); } to { transform: translateY(-5px) rotate(2deg); } }
+    @keyframes ride { from { transform: translateY(0); } to { transform: translateY(-2px); } }
+    .walker .shadow { position: absolute; left: 50%; bottom: -5px; width: 70%; height: 12px; transform: translateX(-50%);
+      background: rgba(0,0,0,0.18); border-radius: 50%; }
+    .walker.flying .body { animation: fly 1.2s ease-in-out infinite alternate !important; }
+    @keyframes fly { from { transform: translateY(-34px); } to { transform: translateY(-44px); } }
+    .me-name { position: absolute; left: 50%; top: -22px; transform: translateX(-50%); white-space: nowrap;
+      font-size: 0.75rem; font-weight: 900; color: #FFF; background: #7B4FC9; padding: 1px 8px; border-radius: 99px; }
+    .rider { position: relative; }
+    .rider .kid { position: absolute; left: 50%; transform: translateX(-50%); }
+    .rider .veh { position: relative; display: block; }
+
+    .npc .bubble, .walker .bubble { position: absolute; left: 50%; bottom: 100%; transform: translate(-50%, -6px);
+      background: #FFF; border: 2px solid #4A3428; border-radius: 14px; padding: 3px 10px; font-weight: 900; white-space: nowrap;
+      font-size: 0.9rem; animation: pop 0.25s ease; }
+    @keyframes pop { from { transform: translate(-50%, 4px) scale(0.5); opacity: 0; } }
+    .npc { pointer-events: auto; cursor: pointer; }
+
+    .dest { width: 34px; height: 17px; border: 3px solid #FFF; border-radius: 50%; transform: translate(-50%, -50%);
+      animation: dest 0.8s ease-out infinite; }
+    @keyframes dest { from { transform: translate(-50%, -50%) scale(0.4); opacity: 1; } to { transform: translate(-50%, -50%) scale(1.3); opacity: 0; } }
+
+    /* 下方的面板 */
+    .panel { position: absolute; left: 10px; right: 10px; bottom: 12px; z-index: 30; background: #FFF; border-radius: 20px;
+      border: 4px solid var(--c, #E9B44C); padding: 12px 14px; display: flex; align-items: center; gap: 10px;
+      box-shadow: 0 8px 22px rgba(0,0,0,0.25); animation: up 0.3s ease; }
+    @keyframes up { from { transform: translateY(120%); } }
+    .panel .p-ico { font-size: 2.2rem; }
+    .panel .p-txt { flex: 1; min-width: 0; }
+    .panel .p-name { font-weight: 900; font-size: 1.15rem; color: #4A3428; }
+    .panel .p-en { font-size: 0.85rem; color: #8A7060; font-weight: 700; }
+    .btn { border: none; border-radius: 99px; font-weight: 900; font-size: 1.05rem; padding: 10px 18px; cursor: pointer;
+      font-family: inherit; }
+    .btn.go { background: var(--c, #F48C42); color: #FFF; box-shadow: 0 4px 0 rgba(0,0,0,0.25); }
+    .btn.x { background: #EEE; color: #666; padding: 10px 13px; }
+
+    .fab { position: absolute; z-index: 25; width: 56px; height: 56px; border-radius: 50%; border: 3px solid #FFF;
+      background: #7B4FC9; color: #FFF; font-size: 1.7rem; box-shadow: 0 5px 0 rgba(0,0,0,0.25); cursor: pointer;
+      display: flex; align-items: center; justify-content: center; padding: 0; }
+    #rideBtn { left: 12px; bottom: 14px; }
+    #meBtn { right: 12px; bottom: 14px; background: #F48C42; }
+    .garage { position: absolute; left: 10px; right: 10px; bottom: 80px; z-index: 30; background: #FFF; border-radius: 20px;
+      border: 4px solid #7B4FC9; padding: 10px; box-shadow: 0 8px 22px rgba(0,0,0,0.25); animation: up 0.25s ease; }
+    .garage h3 { margin: 0 0 8px; font-size: 1rem; color: #4A3428; }
+    .garage .g-row { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 4px; }
+    .garage .veh-btn { flex: none; width: 82px; border: 3px solid #E6DDF5; border-radius: 14px; background: #FAF7FF;
+      padding: 6px 4px; font-family: inherit; font-weight: 900; font-size: 0.8rem; color: #4A3428; cursor: pointer; }
+    .garage .veh-btn.on { border-color: #7B4FC9; background: #EEE5FF; }
+    .garage .veh-btn img, .garage .veh-btn .em { display: block; width: 64px; height: 44px; object-fit: contain; margin: 0 auto 2px; font-size: 2rem; text-align: center; }
+    .garage .tip { font-size: 0.85rem; color: #8A7060; margin-top: 6px; }
+    .garage .tip a { color: #7B4FC9; font-weight: 900; }
+    .hint { position: absolute; top: 10px; left: 50%; transform: translateX(-50%); z-index: 24; background: rgba(255,255,255,0.92);
+      border-radius: 99px; padding: 5px 14px; font-weight: 800; color: #6D4C3D; font-size: 0.9rem; white-space: nowrap;
+      box-shadow: 0 3px 10px rgba(0,0,0,0.15); transition: opacity 0.6s; }
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <header>
+    <a class="home-btn" href="../" aria-label="回到選單">🏠</a>
+    <div class="brand">🗺️ 快樂小鎮</div>
+    <a class="coins-badge wallet-badge" href="../shop/" aria-label="我的金幣">🪙 <span data-coins>0</span></a>
+  </header>
+
+  <div id="view">
+    <div id="world">
+      <canvas id="ground"></canvas>
+    </div>
+    <div class="hint" id="hint">👆 點地面走路，點房子進去玩！</div>
+    <button class="fab" id="rideBtn" aria-label="交通工具">🚲</button>
+    <button class="fab" id="meBtn" aria-label="回到小店長身邊">📍</button>
+    <div class="garage hidden" id="garage"></div>
+    <div class="panel hidden" id="panel"></div>
+  </div>
+
+  <script>
+/*WALLET*/
+    const IMG = /*IMAGES*/;
+    const AUDIO = /*AUDIO*/;
+    const $ = id => document.getElementById(id);
+
+    /* =========================================================
+       小鎮地圖（2.5D 等角視角）
+       地圖是 N×N 的格子，每一格在畫面上是一個菱形（TW 寬、TH 高）
+       ========================================================= */
+    const N = 16, TW = 92, TH = 46;
+    const PAD_TOP = 190, PAD_SIDE = 40, CLIFF = 46;
+    const WORLD_W = N * TW + PAD_SIDE * 2;
+    const WORLD_H = N * TH + PAD_TOP + CLIFF + 40;
+    const OX = WORLD_W / 2, OY = PAD_TOP;
+    // 格子座標 → 畫面座標（gx, gy 可以是小數；整數是格子的角）
+    const iso = (gx, gy) => ({ x: (gx - gy) * TW / 2 + OX, y: (gx + gy) * TH / 2 + OY });
+    // 畫面座標 → 格子座標
+    const unIso = (x, y) => {
+      const a = (x - OX) / (TW / 2), b = (y - OY) / (TH / 2);
+      return { gx: (a + b) / 2, gy: (b - a) / 2 };
+    };
+
+    /* ---------- 小鎮的配置 ---------- */
+    const ROADS_Y = [5, 12], ROADS_X = [7];
+    const isRoad = (x, y) => ROADS_Y.includes(y) || ROADS_X.includes(x);
+    // 每一棟建築物佔 2×2 格，門開在左下那一面，正對前面的馬路
+    const BUILDINGS = [
+      { id: 'cafe',       x: 1,  y: 2,  zh: '快樂咖啡廳', en: 'Café',          ico: '☕', href: '../cafe/',       c: '#F48C42', wall: '#FFE3C8', roof: '#F48C42', h: 70, wide: 3 },
+      { id: 'restaurant', x: 9,  y: 3,  zh: '快樂餐廳',   en: 'Restaurant',    ico: '🍝', href: '../restaurant/', c: '#E63946', wall: '#FFF1E6', roof: '#E63946', h: 74 },
+      { id: 'shop',       x: 12, y: 3,  zh: '服裝店',     en: 'Shop',          ico: '🛍️', href: '../shop/',       c: '#7B4FC9', wall: '#F4ECFF', roof: '#9B6FE0', h: 64 },
+      { id: 'station',    x: 2,  y: 10, zh: '快樂火車站', en: 'Train Station', ico: '🚉', href: '../station/',    c: '#2B6CB0', wall: '#E3F0FB', roof: '#2B6CB0', h: 66 },
+      { id: 'hotel',      x: 9,  y: 9,  zh: '快樂飯店',   en: 'Hotel',         ico: '🏨', href: '../hotel/',      c: '#C0392B', wall: '#FFF6E5', roof: '#C0392B', h: 120, wide: 3 },
+      { id: 'cinema',     x: 13, y: 10, zh: '快樂電影院', en: 'Cinema',        ico: '🎬', href: '../cinema/',     c: '#7B1E2B', wall: '#3A2A3F', roof: '#7B1E2B', h: 80 },
+    ];
+    BUILDINGS.forEach(b => {
+      b.w = b.wide || 2; b.d = b.wide || 2;      // 寬（x 方向）、深（y 方向）
+      b.door = { x: b.x + Math.floor(b.w / 2), y: b.y + b.d };   // 門前那一格（在馬路上）
+    });
+    // Muse 畫的房子圖：記下圖上草地底座的左角、右角（圖片寬 720 時的座標），用來對準地圖的格子
+    const ART = {
+      cafe: { L: [1.5, 455], R: [718, 453.5], W: 720 },
+    };
+    const TREES = [
+      [0, 0], [1, 0], [4, 0], [6, 1], [0, 2], [5, 2], [8, 1], [11, 0], [14, 1], [15, 3], [15, 0],
+      [0, 7], [2, 8], [4, 7], [9, 7], [11, 7], [14, 7], [15, 8], [5, 9], [0, 10], [15, 10],
+      [0, 14], [3, 15], [5, 14], [9, 15], [11, 14], [14, 15], [15, 13], [6, 10]
+    ];
+    const FLOWERS = [[1, 6], [3, 6], [5, 6], [9, 6], [12, 6], [14, 6], [1, 13], [4, 13], [10, 13], [13, 13], [8, 8], [6, 8]];
+    const FOUNTAIN = { x: 4, y: 8 };  // 小鎮中間的噴水池（擋路）
+
+    /* ---------- 哪些格子可以走 ---------- */
+    const blocked = Array.from({ length: N }, () => Array(N).fill(false));
+    BUILDINGS.forEach(b => { for (let i = 0; i < b.w; i++) for (let j = 0; j < b.d; j++) blocked[b.x + i][b.y + j] = true; });
+    TREES.forEach(([x, y]) => { if (!isRoad(x, y)) blocked[x][y] = true; });
+    blocked[FOUNTAIN.x][FOUNTAIN.y] = true;
+    const walkable = (x, y) => x >= 0 && y >= 0 && x < N && y < N && !blocked[x][y];
+    BUILDINGS.forEach(b => { if (!walkable(b.door.x, b.door.y)) console.warn('door blocked', b.id); });
+
+    /* ---------- 畫地面（草地、馬路、懸崖邊） ---------- */
+    const world = $('world'), view = $('view');
+    world.style.width = WORLD_W + 'px'; world.style.height = WORLD_H + 'px';
+    function drawGround() {
+      const cv = $('ground'), dpr = Math.min(2, window.devicePixelRatio || 1);
+      cv.width = WORLD_W * dpr; cv.height = WORLD_H * dpr;
+      cv.style.width = WORLD_W + 'px'; cv.style.height = WORLD_H + 'px';
+      const g = cv.getContext('2d');
+      g.scale(dpr, dpr);
+      const poly = (pts, fill, stroke) => {
+        g.beginPath(); pts.forEach((p, i) => i ? g.lineTo(p.x, p.y) : g.moveTo(p.x, p.y)); g.closePath();
+        g.fillStyle = fill; g.fill();
+        if (stroke) { g.strokeStyle = stroke; g.lineWidth = 1; g.stroke(); }
+      };
+      // 懸崖（地圖的厚度）
+      const L = iso(0, N), B = iso(N, N), R = iso(N, 0);
+      poly([L, B, { x: B.x, y: B.y + CLIFF }, { x: L.x, y: L.y + CLIFF }], '#A0703F');
+      poly([B, R, { x: R.x, y: R.y + CLIFF }, { x: B.x, y: B.y + CLIFF }], '#7E5530');
+      poly([L, B, { x: B.x, y: B.y + 12 }, { x: L.x, y: L.y + 12 }], '#6FAE45');
+      poly([B, R, { x: R.x, y: R.y + 12 }, { x: B.x, y: B.y + 12 }], '#5C9638');
+      for (let x = 0; x < N; x++) for (let y = 0; y < N; y++) {
+        const pts = [iso(x, y), iso(x + 1, y), iso(x + 1, y + 1), iso(x, y + 1)];
+        if (isRoad(x, y)) {
+          poly(pts, '#C9BBA8', '#B5A792');
+        } else {
+          poly(pts, (x + y) % 2 ? '#8FD16A' : '#86C962', 'rgba(255,255,255,0.12)');
+        }
+      }
+      // 馬路中間的虛線
+      g.strokeStyle = '#FFF'; g.lineWidth = 3; g.setLineDash([10, 12]);
+      ROADS_Y.forEach(y => { const a = iso(0, y + 0.5), b = iso(N, y + 0.5); g.beginPath(); g.moveTo(a.x, a.y); g.lineTo(b.x, b.y); g.stroke(); });
+      ROADS_X.forEach(x => { const a = iso(x + 0.5, 0), b = iso(x + 0.5, N); g.beginPath(); g.moveTo(a.x, a.y); g.lineTo(b.x, b.y); g.stroke(); });
+      g.setLineDash([]);
+      // 斑馬線：十字路口
+      ROADS_X.forEach(x => ROADS_Y.forEach(y => {
+        poly([iso(x, y), iso(x + 1, y), iso(x + 1, y + 1), iso(x, y + 1)], '#BFB09B');
+      }));
+      // 每一棟房子門口的小路（地墊）
+      BUILDINGS.forEach(b => {
+        const d = b.door;
+        poly([iso(d.x + 0.2, d.y + 0.05), iso(d.x + 0.8, d.y + 0.05), iso(d.x + 0.8, d.y + 0.45), iso(d.x + 0.2, d.y + 0.45)], b.c);
+      });
+      // 噴水池
+      const f = FOUNTAIN, c = iso(f.x + 0.5, f.y + 0.5);
+      g.fillStyle = '#9AA5B1'; g.beginPath(); g.ellipse(c.x, c.y, TW * 0.46, TH * 0.46, 0, 0, Math.PI * 2); g.fill();
+      g.fillStyle = '#5BC0EB'; g.beginPath(); g.ellipse(c.x, c.y - 2, TW * 0.36, TH * 0.34, 0, 0, Math.PI * 2); g.fill();
+    }
+
+    /* ---------- 會排前後順序的東西（建築物、樹、人物） ---------- */
+    function place(el, x, y, depth) {
+      el.style.left = x + 'px'; el.style.top = y + 'px';
+      el.style.zIndex = Math.round(depth * 10);
+    }
+    const shade = (hex, k) => {
+      const n = parseInt(hex.slice(1), 16);
+      const f = v => Math.max(0, Math.min(255, Math.round(v * k)));
+      return '#' + [n >> 16, (n >> 8) & 255, n & 255].map(v => f(v).toString(16).padStart(2, '0')).join('');
+    };
+    // 方塊房子：用 SVG 畫左牆、右牆、屋頂、門、窗戶
+    function buildingSVG(b) {
+      const T = iso(b.x, b.y), R = iso(b.x + b.w, b.y), Bm = iso(b.x + b.w, b.y + b.d), L = iso(b.x, b.y + b.d);
+      const minX = L.x, maxX = R.x, h = b.h, roofH = 26;
+      const top = T.y - h - roofH - 10;
+      const p = pt => `${(pt.x - minX).toFixed(1)},${(pt.y - top).toFixed(1)}`;
+      const up = (pt, k) => ({ x: pt.x, y: pt.y - k });
+      const mix = (a, c, t) => ({ x: a.x + (c.x - a.x) * t, y: a.y + (c.y - a.y) * t });
+      const parts = [];
+      // 牆（左邊面向前方的馬路，比較亮）
+      parts.push(`<polygon points="${p(L)} ${p(Bm)} ${p(up(Bm, h))} ${p(up(L, h))}" fill="${b.wall}" stroke="#4A3428" stroke-width="2" stroke-linejoin="round"/>`);
+      parts.push(`<polygon points="${p(Bm)} ${p(R)} ${p(up(R, h))} ${p(up(Bm, h))}" fill="${shade(b.wall, 0.82)}" stroke="#4A3428" stroke-width="2" stroke-linejoin="round"/>`);
+      // 窗戶
+      const floors = Math.max(1, Math.round(h / 52));
+      for (let f = 0; f < floors; f++) {
+        const lift = h * (f + 0.62) / floors;
+        for (let i = 0; i < b.d * 2; i++) {      // 右牆
+          const a = mix(Bm, R, (i + 0.25) / (b.d * 2)), c = mix(Bm, R, (i + 0.75) / (b.d * 2));
+          parts.push(`<polygon points="${p(up(a, lift - 10))} ${p(up(c, lift - 10))} ${p(up(c, lift + 8))} ${p(up(a, lift + 8))}" fill="#BEE3F8" stroke="#4A3428" stroke-width="1.5"/>`);
+        }
+        if (f > 0 || b.w > 2) for (let i = 0; i < b.w * 2; i++) {   // 左牆（一樓的中間是門）
+          if (f === 0 && Math.abs((i + 0.5) / (b.w * 2) - 0.5) < 0.2) continue;
+          const a = mix(L, Bm, (i + 0.25) / (b.w * 2)), c = mix(L, Bm, (i + 0.75) / (b.w * 2));
+          parts.push(`<polygon points="${p(up(a, lift - 10))} ${p(up(c, lift - 10))} ${p(up(c, lift + 8))} ${p(up(a, lift + 8))}" fill="#FFF3B0" stroke="#4A3428" stroke-width="1.5"/>`);
+        }
+      }
+      if (floors === 1 && b.w === 2) {   // 一層樓的小店：門兩邊各一個大櫥窗
+        [[0.1, 0.32], [0.68, 0.9]].forEach(([s, e]) => {
+          const a = mix(L, Bm, s), c = mix(L, Bm, e);
+          parts.push(`<polygon points="${p(up(a, 14))} ${p(up(c, 14))} ${p(up(c, h - 18))} ${p(up(a, h - 18))}" fill="#FFF3B0" stroke="#4A3428" stroke-width="1.5"/>`);
+        });
+      }
+      // 門
+      const d0 = mix(L, Bm, 0.4), d1 = mix(L, Bm, 0.6);
+      parts.push(`<polygon points="${p(d0)} ${p(d1)} ${p(up(d1, 34))} ${p(up(d0, 34))}" fill="${shade(b.c, 0.75)}" stroke="#4A3428" stroke-width="2"/>`);
+      // 遮雨棚
+      const a0 = mix(L, Bm, 0.3), a1 = mix(L, Bm, 0.7);
+      parts.push(`<polygon points="${p(up(a0, 40))} ${p(up(a1, 40))} ${p({ x: a1.x - 6, y: a1.y - 30 })} ${p({ x: a0.x - 6, y: a0.y - 30 })}" fill="${b.c}" stroke="#4A3428" stroke-width="1.5"/>`);
+      // 屋頂（四角錐）
+      const tT = up(T, h), tR = up(R, h), tB = up(Bm, h), tL = up(L, h);
+      const apex = { x: (tT.x + tB.x) / 2, y: (tT.y + tB.y) / 2 - roofH };
+      parts.push(`<polygon points="${p(tT)} ${p(tR)} ${p(apex)}" fill="${shade(b.roof, 0.7)}" stroke="#4A3428" stroke-width="2" stroke-linejoin="round"/>`);
+      parts.push(`<polygon points="${p(tT)} ${p(tL)} ${p(apex)}" fill="${shade(b.roof, 0.85)}" stroke="#4A3428" stroke-width="2" stroke-linejoin="round"/>`);
+      parts.push(`<polygon points="${p(tL)} ${p(tB)} ${p(apex)}" fill="${b.roof}" stroke="#4A3428" stroke-width="2" stroke-linejoin="round"/>`);
+      parts.push(`<polygon points="${p(tB)} ${p(tR)} ${p(apex)}" fill="${shade(b.roof, 0.78)}" stroke="#4A3428" stroke-width="2" stroke-linejoin="round"/>`);
+      const W = maxX - minX, H = Bm.y - top + 2;
+      return { svg: `<svg width="${W.toFixed(0)}" height="${H.toFixed(0)}" viewBox="0 0 ${W.toFixed(0)} ${H.toFixed(0)}">${parts.join('')}</svg>`, left: minX, top, labelTop: apex.y - top - 34 };
+    }
+
+    const bldEls = {};
+    function addBuildings() {
+      BUILDINGS.forEach(b => {
+        const el = document.createElement('div');
+        el.className = 'ent bld';
+        el.dataset.id = b.id;
+        el.style.setProperty('--c', b.c);
+        // 之後有 Muse 畫的圖（images/town/<id>.webp）就用圖，沒有就畫方塊
+        const art = IMG['b_' + b.id];
+        let labelTop;
+        if (art) {
+          const m = ART[b.id] || { L: [0, 0.66 * 720], R: [720, 0.66 * 720], W: 720 };
+          const L = iso(b.x, b.y + b.d), R = iso(b.x + b.w, b.y);
+          const k = (R.x - L.x) / (m.R[0] - m.L[0]);         // 圖片縮放比例
+          const W = m.W * k;
+          el.innerHTML = `<img src="${art}" alt="${b.zh}" style="width:${W.toFixed(1)}px;display:block">`;
+          place(el, L.x - m.L[0] * k, L.y - (m.L[1] + m.R[1]) / 2 * k, 0);
+          labelTop = -30;
+        } else {
+          const s = buildingSVG(b);
+          el.innerHTML = s.svg;
+          place(el, s.left, s.top, 0);
+          labelTop = s.labelTop;
+        }
+        el.insertAdjacentHTML('beforeend', `<div class="bld-label" style="top:${labelTop}px">${b.ico} ${b.zh}</div>`);
+        el.style.zIndex = Math.round(iso(b.x + b.w / 2, b.y + b.d / 2).y * 10 - 5);
+        world.appendChild(el);
+        bldEls[b.id] = el;
+      });
+    }
+    function addDecor() {
+      TREES.forEach(([x, y], i) => {
+        if (isRoad(x, y)) return;
+        const el = document.createElement('div');
+        el.className = 'ent tree' + (i % 3 === 2 ? ' small' : '');
+        el.textContent = ['🌳', '🌲', '🌳', '🌴'][i % 4];
+        const c = iso(x + 0.5, y + 0.5);
+        place(el, c.x, c.y + 6, c.y);
+        world.appendChild(el);
+      });
+      FLOWERS.forEach(([x, y], i) => {
+        if (blocked[x][y] || isRoad(x, y)) return;
+        const el = document.createElement('div');
+        el.className = 'ent tree small';
+        el.style.fontSize = '20px';
+        el.textContent = ['🌷', '🌼', '🌸', '🍄'][i % 4];
+        const c = iso(x + 0.5, y + 0.5);
+        place(el, c.x, c.y, c.y - 20);
+        world.appendChild(el);
+      });
+      const f = iso(FOUNTAIN.x + 0.5, FOUNTAIN.y + 0.5), el = document.createElement('div');
+      el.className = 'ent tree'; el.textContent = '⛲'; el.style.fontSize = '44px';
+      place(el, f.x, f.y + 10, f.y);
+      world.appendChild(el);
+    }
+
+    /* =========================================================
+       交通工具：在商店買的（Wallet.data().owned 裡有 v_bike 這種），可以選一台騎
+       ========================================================= */
+    const VEHICLES = [
+      { id: 'v_bike',      img: 'bike',      zh: '腳踏車', en: 'bike',      speed: 5.5, w: 78 },
+      { id: 'v_scooter',   img: 'scooter',   zh: '滑板車', en: 'scooter',   speed: 6,   w: 72 },
+      { id: 'v_car',       img: 'car',       zh: '汽車',   en: 'car',       speed: 7.5, w: 96 },
+      { id: 'v_plane',     img: 'plane',     zh: '飛機',   en: 'airplane',  speed: 9,   w: 104, fly: true },
+      { id: 'v_spaceship', img: 'spaceship', zh: '太空船', en: 'spaceship', speed: 10,  w: 96, fly: true },
+    ];
+    const W = Wallet.data();
+    const vehOf = id => VEHICLES.find(v => v.id === id) || null;
+    let ride = vehOf(W.ride && W.owned.includes(W.ride) ? W.ride : null);
+
+    /* ---------- 小店長 ---------- */
+    const me = { fx: 7.5, fy: 12.5, path: [], target: null, el: null, flip: false };
+    try {
+      const s = JSON.parse(localStorage.getItem('happyTown.townPos'));
+      if (s && walkable(Math.floor(s.x), Math.floor(s.y))) { me.fx = s.x; me.fy = s.y; }
+    } catch (e) {}
+    const KID_H = 74;
+    function drawMe() {
+      if (!me.el) { me.el = document.createElement('div'); me.el.className = 'ent walker'; world.appendChild(me.el); }
+      const g = W.gender || 'girl';
+      const kid = IMG[Wallet.avatar()] || IMG[g];
+      let inner;
+      if (!ride) {
+        inner = `<img class="face" src="${kid}" style="height:${KID_H}px" alt="小店長">`;
+      } else if (ride.id === 'v_bike' && g === 'girl' && IMG.ride_girl_bike && !W.wearing) {
+        inner = `<img class="face" src="${IMG.ride_girl_bike}" style="height:${KID_H + 10}px" alt="小店長騎腳踏車">`;
+      } else {
+        // 先用「小店長站在交通工具上」拼起來，之後有騎車的圖再換掉
+        const vw = ride.w, kh = ride.id === 'v_car' ? 58 : 62;
+        inner = `<div class="face rider" style="width:${vw}px;padding-top:${kh * 0.55}px">
+          <img class="kid" src="${kid}" style="height:${kh}px;top:0">
+          <img class="veh" src="${IMG[ride.img]}" style="width:${vw}px"></div>`;
+      }
+      me.el.innerHTML = `<div class="body"><div class="me-name">${(W.name || '小店長').replace(/[<>&"]/g, '')}</div>${inner}</div><div class="shadow"></div>`;
+      me.el.classList.toggle('riding', !!ride);
+      me.el.classList.toggle('flying', !!(ride && ride.fly));
+      me.el.classList.toggle('flip', me.flip);
+      posMe();
+    }
+    function posMe() {
+      const c = iso(me.fx, me.fy);
+      place(me.el, c.x, c.y, c.y + 1);
+    }
+
+    /* ---------- 找路（BFS，可以斜著走，但不能穿過牆角） ---------- */
+    const DIRS = [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [1, -1], [-1, 1], [-1, -1]];
+    function findPath(sx, sy, tx, ty) {
+      if (!walkable(tx, ty)) return null;
+      const key = (x, y) => y * N + x, prev = new Map([[key(sx, sy), null]]);
+      const q = [[sx, sy]];
+      while (q.length) {
+        const [x, y] = q.shift();
+        if (x === tx && y === ty) {
+          const out = []; let k = key(x, y);
+          while (k !== null) { out.unshift({ x: k % N, y: Math.floor(k / N) }); k = prev.get(k); }
+          return out.slice(1);
+        }
+        for (const [dx, dy] of DIRS) {
+          const nx = x + dx, ny = y + dy;
+          if (!walkable(nx, ny) || prev.has(key(nx, ny))) continue;
+          if (dx && dy && (!walkable(x + dx, y) || !walkable(x, y + dy))) continue;
+          prev.set(key(nx, ny), key(x, y));
+          q.push([nx, ny]);
+        }
+      }
+      return null;
+    }
+    // 點到不能走的地方：找最近、可以走到的格子
+    function nearestWalkable(tx, ty) {
+      let best = null, bd = 1e9;
+      for (let x = 0; x < N; x++) for (let y = 0; y < N; y++) {
+        if (!walkable(x, y)) continue;
+        const d = (x - tx) ** 2 + (y - ty) ** 2;
+        if (d < bd) { bd = d; best = { x, y }; }
+      }
+      return best;
+    }
+
+    let destEl = null;
+    function walkTo(tx, ty, building) {
+      const sx = Math.floor(me.fx), sy = Math.floor(me.fy);
+      const path = findPath(sx, sy, tx, ty);
+      if (!path) return false;
+      me.path = path.map(p => ({ x: p.x + 0.5, y: p.y + 0.5 }));
+      // 從目前的位置先走回格子中間，不會卡在半路
+      me.target = building || null;
+      closePanel();
+      if (!destEl) { destEl = document.createElement('div'); destEl.className = 'ent dest'; world.appendChild(destEl); }
+      const c = iso(tx + 0.5, ty + 0.5);
+      place(destEl, c.x, c.y, 1);
+      destEl.classList.remove('hidden');
+      follow = true;
+      if (!me.path.length) arrive();
+      return true;
+    }
+    function arrive() {
+      if (destEl) destEl.classList.add('hidden');
+      me.el.classList.remove('walking');
+      try { localStorage.setItem('happyTown.townPos', JSON.stringify({ x: me.fx, y: me.fy })); } catch (e) {}
+      const b = me.target || BUILDINGS.find(b => b.door.x === Math.floor(me.fx) && b.door.y === Math.floor(me.fy));
+      me.target = null;
+      if (b) openPanel(b);
+    }
+
+    /* ---------- 進房子的面板 ---------- */
+    function openPanel(b) {
+      const p = $('panel');
+      p.style.setProperty('--c', b.c);
+      p.innerHTML = `<div class="p-ico">${b.ico}</div><div class="p-txt"><div class="p-name">${b.zh}</div><div class="p-en">${b.en}</div></div>
+        <button class="btn go" id="goIn">進去 ▶</button><button class="btn x" id="noIn">✕</button>`;
+      p.classList.remove('hidden');
+      $('garage').classList.add('hidden');
+      speak(b.en);
+      $('goIn').onclick = () => {
+        chime();
+        try { localStorage.setItem('happyTown.townPos', JSON.stringify({ x: me.fx, y: me.fy })); } catch (e) {}
+        bldEls[b.id].classList.add('pick');
+        setTimeout(() => { location.href = b.href; }, 250);
+      };
+      $('noIn').onclick = closePanel;
+    }
+    function closePanel() { $('panel').classList.add('hidden'); }
+
+    /* ---------- 聲音 ---------- */
+    function speak(text) {
+      try {
+        const s = window.speechSynthesis; if (!s) return;
+        s.cancel();
+        const u = new SpeechSynthesisUtterance(text);
+        u.lang = 'en-US'; u.rate = 0.9;
+        const v = s.getVoices().find(v => /en[-_]US/i.test(v.lang) && /female|samantha|google us/i.test(v.name)) || s.getVoices().find(v => /^en/i.test(v.lang));
+        if (v) u.voice = v;
+        s.speak(u);
+      } catch (e) {}
+    }
+    let actx = null;
+    function beep(freqs, dur = 0.1, type = 'sine', vol = 0.12) {
+      try {
+        if (!actx) actx = new (window.AudioContext || window.webkitAudioContext)();
+        let t = actx.currentTime;
+        freqs.forEach(f => {
+          const o = actx.createOscillator(), g = actx.createGain();
+          o.type = type; o.frequency.value = f;
+          g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+          o.connect(g).connect(actx.destination); o.start(t); o.stop(t + dur);
+          t += dur * 0.8;
+        });
+      } catch (e) {}
+    }
+    const chime = () => beep([784, 988, 1318], 0.12);
+    const tick = () => beep([660], 0.05, 'triangle', 0.08);
+
+    /* =========================================================
+       小動物居民：在馬路上走來走去，點牠會打招呼
+       ========================================================= */
+    const GREETS = ['Hi!', 'Hello!', 'Good morning!', 'Nice day!', 'Welcome!', 'How are you?'];
+    const npcs = ['frog', 'chick', 'koala', 'pig', 'penguin'].filter(k => IMG[k]).map((k, i) => {
+      const roads = [];
+      for (let x = 0; x < N; x++) for (let y = 0; y < N; y++) if (isRoad(x, y) && walkable(x, y)) roads.push({ x, y });
+      const s = roads[(i * 7 + 3) % roads.length];
+      const el = document.createElement('div');
+      el.className = 'ent walker npc';
+      el.innerHTML = `<div class="body"><img class="face" src="${IMG[k]}" style="height:48px" alt=""></div><div class="shadow"></div>`;
+      world.appendChild(el);
+      const n = { k, el, fx: s.x + 0.5, fy: s.y + 0.5, path: [], wait: Math.random() * 2, speed: 1.4 + Math.random() * 0.6, flip: false };
+      el.onclick = e => {
+        e.stopPropagation();
+        const g = GREETS[Math.floor(Math.random() * GREETS.length)];
+        el.querySelector('.bubble')?.remove();
+        el.insertAdjacentHTML('afterbegin', `<div class="bubble">${g} 👋</div>`);
+        speak(g);
+        n.wait = 2.5; n.path = [];
+        clearTimeout(n.bt); n.bt = setTimeout(() => el.querySelector('.bubble')?.remove(), 2200);
+      };
+      return n;
+    });
+    function npcPick(n) {
+      // 隨便挑附近一格馬路走過去
+      const cx = Math.floor(n.fx), cy = Math.floor(n.fy);
+      for (let t = 0; t < 12; t++) {
+        const tx = cx + Math.round((Math.random() - 0.5) * 8), ty = cy + Math.round((Math.random() - 0.5) * 8);
+        if (tx < 0 || ty < 0 || tx >= N || ty >= N || !isRoad(tx, ty)) continue;
+        const p = findPath(cx, cy, tx, ty);
+        if (p && p.length) { n.path = p.map(q => ({ x: q.x + 0.5, y: q.y + 0.5 })); return; }
+      }
+      n.wait = 1;
+    }
+
+    /* ---------- 每一格畫面：移動、鏡頭跟著小店長 ---------- */
+    function step(ent, dt, speed) {
+      const nx = ent.path[0];
+      if (!nx) return false;
+      const dx = nx.x - ent.fx, dy = nx.y - ent.fy, dist = Math.hypot(dx, dy);
+      const mv = speed * dt;
+      const sdx = dx - dy;                    // 在畫面上往右（+）還是往左（−）
+      if (Math.abs(sdx) > 0.01) ent.flip = sdx < 0;
+      if (dist <= mv) { ent.fx = nx.x; ent.fy = nx.y; ent.path.shift(); }
+      else { ent.fx += dx / dist * mv; ent.fy += dy / dist * mv; }
+      ent.el.classList.toggle('flip', ent.flip);
+      return true;
+    }
+
+    let camX = 0, camY = 0, follow = true, last = performance.now(), lastTick = 0;
+    function camTarget() {
+      const c = iso(me.fx, me.fy);
+      const vw = view.clientWidth, vh = view.clientHeight;
+      return {
+        x: Math.max(0, Math.min(WORLD_W - vw, c.x - vw / 2)),
+        y: Math.max(0, Math.min(WORLD_H - vh, c.y - vh * 0.55)),
+      };
+    }
+    function setCam(x, y) {
+      const vw = view.clientWidth, vh = view.clientHeight;
+      camX = Math.max(0, Math.min(Math.max(0, WORLD_W - vw), x));
+      camY = Math.max(0, Math.min(Math.max(0, WORLD_H - vh), y));
+      world.style.transform = `translate(${-camX}px, ${-camY}px)`;
+    }
+    function loop(now) {
+      const dt = Math.min(0.05, (now - last) / 1000); last = now;
+      if (me.path.length) {
+        me.el.classList.add('walking');
+        step(me, dt, ride ? ride.speed : 3.2);
+        posMe();
+        if (now - lastTick > (ride ? 180 : 300)) { lastTick = now; if (!ride) tick(); }
+        if (!me.path.length) arrive();
+      }
+      npcs.forEach(n => {
+        if (n.path.length) { n.el.classList.add('walking'); step(n, dt, n.speed); }
+        else { n.el.classList.remove('walking'); n.wait -= dt; if (n.wait <= 0) { npcPick(n); n.wait = 1.5 + Math.random() * 3; } }
+        const c = iso(n.fx, n.fy);
+        place(n.el, c.x, c.y, c.y);
+      });
+      if (view.scrollLeft || view.scrollTop) { view.scrollLeft = 0; view.scrollTop = 0; }
+      if (follow) {
+        const t = camTarget();
+        setCam(camX + (t.x - camX) * Math.min(1, dt * 5), camY + (t.y - camY) * Math.min(1, dt * 5));
+      }
+      requestAnimationFrame(loop);
+    }
+
+    /* ---------- 點地面 / 拖曳看地圖 ---------- */
+    let down = null;
+    view.addEventListener('pointerdown', e => {
+      if (e.target.closest('.panel, .garage, .fab, .hint')) return;
+      down = { x: e.clientX, y: e.clientY, cx: camX, cy: camY, drag: false, t: e.target };
+    });
+    view.addEventListener('pointermove', e => {
+      if (!down) return;
+      const dx = e.clientX - down.x, dy = e.clientY - down.y;
+      if (!down.drag && Math.hypot(dx, dy) > 10) { down.drag = true; follow = false; }
+      if (down.drag) setCam(down.cx - dx, down.cy - dy);
+    });
+    window.addEventListener('pointerup', e => {
+      if (!down) return;
+      const d = down; down = null;
+      if (d.drag) return;
+      hideHint();
+      $('garage').classList.add('hidden');
+      const bEl = d.t.closest && d.t.closest('.bld');
+      if (bEl) {
+        const b = BUILDINGS.find(b => b.id === bEl.dataset.id);
+        bEl.classList.remove('pick'); void bEl.offsetWidth; bEl.classList.add('pick');
+        tick();
+        if (Math.floor(me.fx) === b.door.x && Math.floor(me.fy) === b.door.y) { openPanel(b); return; }
+        walkTo(b.door.x, b.door.y, b);
+        return;
+      }
+      if (d.t.closest && d.t.closest('.npc')) return;
+      const r = view.getBoundingClientRect();
+      const g = unIso(e.clientX - r.left + camX, e.clientY - r.top + camY);
+      let tx = Math.floor(g.gx), ty = Math.floor(g.gy);
+      if (tx < 0 || ty < 0 || tx >= N || ty >= N) return;
+      // 點到房子的地基也算點房子
+      const b = BUILDINGS.find(b => tx >= b.x && tx < b.x + b.w && ty >= b.y && ty < b.y + b.d);
+      if (b) { walkTo(b.door.x, b.door.y, b); return; }
+      if (!walkable(tx, ty)) { const n = nearestWalkable(tx, ty); if (!n) return; tx = n.x; ty = n.y; }
+      walkTo(tx, ty, null);
+    });
+
+    let hintGone = false;
+    function hideHint() {
+      if (hintGone) return; hintGone = true;
+      const h = $('hint'); h.style.opacity = 0; setTimeout(() => h.classList.add('hidden'), 700);
+    }
+
+    /* ---------- 交通工具車庫 ---------- */
+    function renderGarage() {
+      const owned = VEHICLES.filter(v => W.owned.includes(v.id));
+      const g = $('garage');
+      const btn = (v, on) => `<button class="veh-btn${on ? ' on' : ''}" data-v="${v ? v.id : ''}">` +
+        (v ? `<img src="${IMG[v.img]}" alt="">${v.zh}` : `<span class="em">🚶</span>走路`) + '</button>';
+      g.innerHTML = `<h3>🚗 我的交通工具</h3><div class="g-row">${btn(null, !ride)}${owned.map(v => btn(v, ride === v)).join('')}</div>` +
+        (owned.length < VEHICLES.length ? `<div class="tip">💡 用賺到的金幣去 <a href="#" id="toShop">🛍️ 服裝店</a> 買更多交通工具！</div>` : '');
+      g.querySelectorAll('.veh-btn').forEach(b => b.onclick = () => {
+        ride = vehOf(b.dataset.v);
+        W.ride = ride ? ride.id : null; Wallet.save();
+        if (ride) speak(ride.en === 'airplane' ? 'an airplane' : 'a ' + ride.en);
+        chime();
+        drawMe(); renderGarage(); updateRideBtn();
+      });
+      const ts = $('toShop');
+      if (ts) ts.onclick = e => { e.preventDefault(); g.classList.add('hidden'); const s = BUILDINGS.find(b => b.id === 'shop'); walkTo(s.door.x, s.door.y, s); };
+    }
+    function updateRideBtn() {
+      $('rideBtn').textContent = ride ? { v_bike: '🚲', v_scooter: '🛴', v_car: '🚗', v_plane: '✈️', v_spaceship: '🚀' }[ride.id] : '🚶';
+    }
+    $('rideBtn').onclick = e => {
+      e.stopPropagation();
+      const g = $('garage');
+      if (g.classList.contains('hidden')) { renderGarage(); g.classList.remove('hidden'); closePanel(); }
+      else g.classList.add('hidden');
+    };
+    $('meBtn').onclick = e => { e.stopPropagation(); follow = true; };
+
+    /* =========================================================
+       啟動
+       ========================================================= */
+    drawGround();
+    addBuildings();
+    addDecor();
+    drawMe();
+    updateRideBtn();
+    { const t = camTarget(); setCam(t.x, t.y); }
+    requestAnimationFrame(t => { last = t; requestAnimationFrame(loop); });
+    window.addEventListener('resize', () => { follow = true; });
+    Wallet.ensureProfile({ girl: IMG.girl, boy: IMG.boy }, () => location.reload());
+    // 剛從遊戲回來站在門口，不要馬上跳出面板
+  </script>
+</body>
+</html>

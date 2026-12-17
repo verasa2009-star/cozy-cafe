@@ -45,6 +45,13 @@ GAMES = {
                   + ['cinema/' + p.stem for p in sorted((root / 'images' / 'cinema').glob('*.webp'))],
         'audio': [('cinema', None), ('hotel', ['h_no', 'h_thanks']), ('cafe', ['zh_retry', 'zh_clear', 'yes_please'])],
     },
+    'town': {
+        # 小鎮地圖：動物居民、小店長、交通工具；images/town/b_<建築>.webp 有圖就用圖，沒有就畫方塊
+        'images': ['penguin', 'frog', 'chick', 'koala', 'pig'] + KIDS
+                  + ['vehicles/' + p.stem for p in sorted((root / 'images' / 'vehicles').glob('*.webp'))]
+                  + ['town/' + p.stem for p in sorted((root / 'images' / 'town').glob('*.webp'))],
+        'audio': [],
+    },
     'shop': {
         'images': KIDS + ['kids/pink', 'kids/mint', 'kids/strawberry', 'kids/caramel', 'kids/blueberry', 'kids/matcha'] + BAGS,
         'audio': [('shop', None)],
