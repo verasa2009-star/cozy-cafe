@@ -726,7 +726,10 @@
       "bike": "../images/vehicles/bike.webp?v=01547521",
       "car": "../images/vehicles/car.webp?v=ae62da86",
       "plane": "../images/vehicles/plane.webp?v=463b9204",
-      "ride_girl_bike": "../images/vehicles/ride_girl_bike.webp?v=853a2ce0",
+      "ride_boy_bike_back": "../images/vehicles/ride_boy_bike_back.webp?v=d14c8b1b",
+      "ride_boy_bike_front": "../images/vehicles/ride_boy_bike_front.webp?v=45062947",
+      "ride_girl_bike_back": "../images/vehicles/ride_girl_bike_back.webp?v=5ed69f31",
+      "ride_girl_bike_front": "../images/vehicles/ride_girl_bike_front.webp?v=b9ff584e",
       "scooter": "../images/vehicles/scooter.webp?v=bf2b9c96",
       "spaceship": "../images/vehicles/spaceship.webp?v=7c4af88e",
       "b_airport": "../images/town/b_airport.webp?v=e79f386e",
@@ -1497,8 +1500,10 @@
         inner = `<img class="face kid-face" src="${me.away && back ? back : kid}" data-front="${kid}" data-back="${back || kid}" data-fd="${fd || ''}" data-bd="${bd || ''}" style="height:${KID_H}px" alt="小店長">` +
           `<div class="accs behind"></div><div class="accs front"></div>`;
         me.accBack = null;
-      } else if (ride.id === 'v_bike' && g === 'girl' && IMG.ride_girl_bike && !W.wearing) {
-        inner = `<img class="face" src="${IMG.ride_girl_bike}" style="height:${KID_H + 10}px" alt="小店長騎腳踏車">`;
+      } else if (IMG[`ride_${g}_${ride.img}_front`]) {
+        // Muse 畫的騎車圖：斜前方（往左下騎）、斜後方（往右上騎），另外兩個方向左右翻過來
+        const fd = IMG[`ride_${g}_${ride.img}_front`], bd = IMG[`ride_${g}_${ride.img}_back`] || fd;
+        inner = `<img class="face kid-face ride-face" src="${me.away ? bd : fd}" data-fd="${fd}" data-bd="${bd}" style="height:${KID_H + 12}px" alt="小店長騎${ride.zh}">`;
       } else {
         // 先用「小店長站在交通工具上」拼起來，之後有騎車的圖再換掉
         const vw = ride.w, kh = ride.id === 'v_car' ? 58 : 62;
@@ -1522,7 +1527,8 @@
       // 站著、或正上正下走用正面／背面圖
       const diag = me.away ? f.dataset.bd : f.dataset.fd;
       let want, mir;
-      if (me.path.length && diag && Math.abs(me.sdx || 0) > 0.01) { want = diag; mir = me.away ? me.flip : !me.flip; }
+      if (f.classList.contains('ride-face')) { want = diag; mir = me.away ? me.flip : !me.flip; }   // 騎車：永遠用斜角圖
+      else if (me.path.length && diag && Math.abs(me.sdx || 0) > 0.01) { want = diag; mir = me.away ? me.flip : !me.flip; }
       else { want = me.away ? f.dataset.back : f.dataset.front; mir = me.flip; }
       if (f.getAttribute('src') !== want) f.setAttribute('src', want);
       f.classList.toggle('mir', mir);
