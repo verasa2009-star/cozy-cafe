@@ -180,9 +180,10 @@
     const Wallet = (() => {
       const KEY = 'happyTown.v1';
       const PLACES = {
-        cafe: '☕ 咖啡廳', restaurant: '🍝 餐廳', station: '🚉 火車站', hotel: '🏨 飯店', shop: '🛍️ 商店'
+        cafe: '☕ 咖啡廳', restaurant: '🍝 餐廳', station: '🚉 火車站', hotel: '🏨 飯店', shop: '🛍️ 商店',
+        cinema: '🎬 電影院', zoo: '🦁 動物園', icecream: '🍦 冰淇淋店', hospital: '🏥 醫院', bakery: '🥐 麵包店', town: '🗺️ 小鎮'
       };
-      const here = (location.pathname.match(/\/(cafe|restaurant|station|hotel|shop)\//) || [])[1];
+      const here = (location.pathname.match(/\/([a-z]+)\/(?:index\.html)?$/) || [])[1];   // 在哪個遊戲資料夾裡（首頁是 undefined）
       let mem = null;
       function data() {
         if (mem) return mem;
@@ -292,7 +293,7 @@
         d.coins = Math.max(0, d.coins + n);
         const real = d.coins - before;
         if (real) {
-          const note = (here ? PLACES[here] + ' ' : '') + (what || (real > 0 ? '薪水' : '支出'));
+          const note = (here && PLACES[here] ? PLACES[here] + ' ' : '') + (what || (real > 0 ? '薪水' : '支出'));
           const day = new Date().toISOString().slice(0, 10);
           const last = d.log[d.log.length - 1];
           if (last && last.note === note && last.day === day && Math.sign(last.amt) === Math.sign(real)) {
