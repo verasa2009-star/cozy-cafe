@@ -694,6 +694,8 @@
         acc_umbrella:   { slot: 'hand',  x: 70, y: -40, w: 80, z: 1, rot: 12 },
         acc_nurse_cap:  { slot: 'head',  x: 50, y: -4,  w: 52, z: 1 },
         acc_stethoscope:{ slot: 'neck',  x: 56, y: 44,  w: 34, z: 1, rot: -8 },
+        acc_pilot_cap:  { slot: 'head',  x: 50, y: -7,  w: 58, z: 1 },
+        acc_neck_pillow:{ slot: 'neck',  x: 50, y: 42.5, w: 46, z: 1 },
       };
       // 每張小店長圖的頭在哪裡（圖片高度的 %）：top 頭頂、eye 眼睛、neck 脖子；hx 臉的中心（寬度 %）
       // 上面 ACC 的位置是照 girl（top 3, eye 30, neck 43, hx 48）調的，別的圖照這個表移過去
@@ -811,7 +813,9 @@
       "acc_backpack": "../images/acc/acc_backpack.webp?v=ca841568",
       "acc_hat": "../images/acc/acc_hat.webp?v=5004a76e",
       "acc_headband": "../images/acc/acc_headband.webp?v=7932da0e",
+      "acc_neck_pillow": "../images/acc/acc_neck_pillow.webp?v=1c1dc835",
       "acc_nurse_cap": "../images/acc/acc_nurse_cap.webp?v=2a1d244f",
+      "acc_pilot_cap": "../images/acc/acc_pilot_cap.webp?v=d5a22e05",
       "acc_scarf": "../images/acc/acc_scarf.webp?v=b3d62ae8",
       "acc_shoes": "../images/acc/acc_shoes.webp?v=fb35d3d0",
       "acc_stethoscope": "../images/acc/acc_stethoscope.webp?v=d4484cbd",
@@ -924,6 +928,8 @@
       { id: 'acc_umbrella', en: 'Umbrella', say: 'an umbrella', zh: '彩虹雨傘', price: 100 },
       { id: 'acc_nurse_cap', en: 'Nurse cap', say: 'a nurse cap', zh: '護士帽', price: 70 },
       { id: 'acc_stethoscope', en: 'Stethoscope', say: 'a stethoscope', zh: '聽診器', price: 90 },
+      { id: 'acc_pilot_cap', en: 'Pilot cap', say: 'a pilot cap', zh: '機長帽', price: 80 },
+      { id: 'acc_neck_pillow', en: 'Neck pillow', say: 'a neck pillow', zh: '旅行頸枕', price: 70 },
       { id: 'acc_wings', en: 'Wings', say: 'wings', zh: '天使翅膀', price: 200 },
     ];
     ACCS.forEach(r => { r.kind = 'acc'; });
