@@ -1131,7 +1131,7 @@
     const wordClip = (m, talk) => en('fi_w_' + m.id, m.en + '.', 1, talk);
     const requestClip = (m, rate) => en('fi_q_' + m.id, `Help! There's a fire at ${m.the}!`, rate || 1, ['sayBub1']);
     const noClip = talk => en('h_no', 'Hmm, no, no.', 1, talk);
-    const thanksClip = () => en('h_thanks', 'Yay! Thank you!', 1);
+    const thanksClip = () => en('fi_hurry', 'Please hurry! Thank you, firefighter!', 1);
 
     /* =========================================================
        關卡切換（每一關都可以直接點進去玩）

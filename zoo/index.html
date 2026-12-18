@@ -510,7 +510,7 @@
     .slot.got { border-color: #52B788; background: #EAF8F0; animation: cardPop 0.4s cubic-bezier(0.2, 0.9, 0.3, 1.4); }
     @keyframes slotBlink { 50% { box-shadow: 0 0 0 5px rgba(244, 162, 89, 0.35); } }
     .pop-arena {
-      position: relative; width: 100%; aspect-ratio: 1; border-radius: 20px; overflow: hidden; touch-action: manipulation;
+      position: relative; width: 100%; aspect-ratio: 1; border-radius: 20px; overflow: hidden; touch-action: none; user-select: none; -webkit-user-select: none;
       background: radial-gradient(circle at 50% 115%, #9CCC65 0 30%, #2E7D32 75%); border: 4px solid #2E7D32;
     }
     .pop-arena .stars-bg { position: absolute; inset: 0; color: rgba(255,255,255,0.35); font-size: 0.7rem; letter-spacing: 30px; line-height: 2.6; padding: 6px; pointer-events: none; }
@@ -524,7 +524,7 @@
     .rod-reel { fill: #555; stroke: #222; stroke-width: 2; }
     .rod-line { stroke: #FFFFFF; stroke-width: 2; stroke-dasharray: none; filter: drop-shadow(0 0 1px rgba(0,0,0,0.6)); }
     .rod-line.snap { stroke: #E63946; stroke-dasharray: 6 5; }
-    .hook { position: absolute; z-index: 6; width: 8%; margin: -2% 0 0 -4%; font-size: 1.3rem; text-align: center; pointer-events: none; transform: rotate(-12deg); }
+    .hook { position: absolute; z-index: 6; width: 10%; margin: -3% 0 0 -5%; font-size: 1.7rem; text-align: center; pointer-events: none; transform: rotate(-12deg); }
     .chomp { position: absolute; z-index: 7; font-weight: 900; font-size: 1.4rem; color: #E63946; -webkit-text-stroke: 1px #FFF; pointer-events: none; transform: translate(-50%, -50%) rotate(-10deg); animation: chompPop 0.7s ease-out forwards; }
     @keyframes chompPop { 0% { transform: translate(-50%, -50%) scale(0.4); } 30% { transform: translate(-50%, -50%) scale(1.3) rotate(-10deg); } 100% { transform: translate(-50%, -90%) scale(1) rotate(-10deg); opacity: 0; } }
     .kernel.fish { width: 15%; margin: -7.5% 0 0 -7.5%; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #FFFFFF, #E3F6FF 55%, #9ED8F5); box-shadow: 0 0 0 3px rgba(255,255,255,0.8), 0 3px 0 rgba(0,0,0,0.25); }
@@ -803,7 +803,7 @@
       <div class="guide compact">
         <img data-char="penguin" class="guide-img" alt="小導覽員" onclick="replayIntro()">
         <div class="bubble" onclick="replayIntro()">
-          🎣 動物在等點心！<br>20 秒內照順序釣起字母
+          🎣 手指拖著魚鉤釣字母<br>躲開食人魚，拉上岸！
           <span class="replay">🔊</span>
         </div>
       </div>
@@ -2373,7 +2373,7 @@
       $('wordCard4').classList.remove('hidden');
       clearKernels();
       makePiranhas();
-      FISH.cast = null; FISH.hook.tx = ROD_TIP.x; FISH.hook.ty = ROD_TIP.y + 58;
+      FISH.cast = null; FISH.drag = false; FISH.armT = 0; FISH.hook.tx = REST.x; FISH.hook.ty = REST.y;
       popWord(true);
       setTimeout(() => { if (currentStage === 4) $('wordCard4').scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 700);
       if (!PC.running) {
@@ -2395,7 +2395,7 @@
       showTimer();
       $('wcMv4').innerHTML = posterHTML(m, false);
       renderSlots();
-      $('feedback-4').textContent = PC.taps === 0 ? '🎣 點水裡的字母，把下一個字母釣上來！' : '🎣 釣下一個字母！';
+      $('feedback-4').textContent = PC.taps === 0 ? '🎣 手指按住拖魚鉤，勾住下一個字母，拉上岸！' : '🎣 釣下一個字母，小心食人魚！';
       // 新的客人走過來等爆米花
       const c = $('pcCust');
       $('pcCustImg').src = IMG['a_' + m.id] || IMG[CUSTOMERS[PC.guest++ % CUSTOMERS.length]];   // 等點心的是動物自己
@@ -2494,7 +2494,7 @@
     function clearKernels() {
       PC.kernels.forEach(k => k.el.remove());
       PC.kernels = [];
-      FISH.cast = null;
+      FISH.cast = null; FISH.drag = false; FISH.armT = 0;
     }
 
     // 爆米花機跳出的字母是隨機的：單字裡還沒拼的字母＋幾個不相干的字母，洗牌後一個一個跳出來。
@@ -2514,10 +2514,40 @@
       }
       return PC.bag.pop();
     }
-    // 釣魚：字母在河裡游，點一下魚鉤就放下去釣；旁邊有食人魚游來游去，偶爾咬走不是答案的字母
+    // 釣魚：字母在河裡游，手指按住拖魚鉤去勾字母（點一下也可以），勾到對的字母要拉上岸；
+    // 魚鉤勾著字母在水裡時，食人魚會追過來，被咬到字母就掉回水裡，所以要拖著魚鉤躲開
     const ROD_TIP = { x: 128, y: 132 };
     const WATER = { top: 170, bottom: 262 };
-    const FISH = { hook: { x: 128, y: 190, tx: 128, ty: 190 }, cast: null, piranhas: [], biteT: 3 };
+    const REST = { x: ROD_TIP.x, y: ROD_TIP.y + 18 };   // 魚鉤休息的位置（水面上）
+    const REEL = 75;      // 放開手時自動收線的速度
+    const CHASE = 68;     // 食人魚追魚鉤的速度
+    const FISH = { hook: { x: REST.x, y: REST.y, tx: REST.x, ty: REST.y }, cast: null, piranhas: [], biteT: 3,
+                   drag: false, pid: null, armT: 0, snapT: 0, graceT: 0 };
+    window.FISH = FISH;
+    function arenaPt(e) {
+      const r = $('popArena').getBoundingClientRect();
+      return { x: (e.clientX - r.left) / r.width * PW, y: (e.clientY - r.top) / r.height * PW };
+    }
+    // 手指的位置＝魚鉤勾字母的地方（魚鉤畫在手指上面一點，才不會被手指擋住）
+    function aimHook(pt) {
+      FISH.hook.tx = Math.max(12, Math.min(PW - 12, pt.x));
+      FISH.hook.ty = Math.max(ROD_TIP.y - 10, Math.min(WATER.bottom - 24, pt.y - 28));
+    }
+    (function setupDrag() {
+      const a = $('popArena');
+      a.addEventListener('pointerdown', e => {
+        if (currentStage !== 4 || PC.busy || !PC.running || FISH.snapT > 0) return;
+        e.preventDefault();
+        FISH.drag = true; FISH.pid = e.pointerId;
+        try { a.setPointerCapture(e.pointerId); } catch (err) {}
+        aimHook(arenaPt(e));
+        if (!FISH.cast) PC.taps++;
+      });
+      a.addEventListener('pointermove', e => { if (FISH.drag && e.pointerId === FISH.pid) aimHook(arenaPt(e)); });
+      const up = e => { if (e.pointerId !== FISH.pid) return; FISH.drag = false; FISH.pid = null; if (!FISH.cast) FISH.armT = 0.45; };
+      a.addEventListener('pointerup', up);
+      a.addEventListener('pointercancel', up);
+    })();
     const PIRANHA_SVG = `<svg viewBox="0 0 100 70"><path d="M8 35 L-10 18 L-6 35 L-10 52 Z" fill="#B23A48"/><ellipse cx="45" cy="35" rx="40" ry="27" fill="#C8475A"/><ellipse cx="45" cy="44" rx="30" ry="14" fill="#F2A65A"/><path d="M30 12 Q45 0 60 12" fill="#9E2F40"/><circle cx="66" cy="25" r="7" fill="#FFF"/><circle cx="68" cy="25" r="4" fill="#222"/><path d="M62 15 L74 20" stroke="#222" stroke-width="3" stroke-linecap="round"/><g class="jaw"><path d="M60 40 L92 36 L88 56 Q70 60 60 50 Z" fill="#9E2F40"/><path d="M64 41 L68 48 L72 40 L76 47 L80 39 L84 46 L88 38" fill="#FFF" stroke="#FFF" stroke-width="1"/></g><path d="M62 40 L90 37" stroke="#7A1F2D" stroke-width="2"/><path d="M66 39 L70 33 L74 38 L78 32 L82 37 L86 31 L89 36" fill="#FFF"/></svg>`;
     function makePiranhas() {
       FISH.piranhas.forEach(p => p.el.remove());
@@ -2579,7 +2609,6 @@
         x: fromLeft ? -20 : PW + 20, y: WATER.top + Math.random() * (WATER.bottom - WATER.top),
         vx: (fromLeft ? 1 : -1) * (34 + Math.random() * 26), vy: 0, ph: Math.random() * 6, rot: 0, spin: 0
       };
-      el.addEventListener('pointerdown', e => { e.preventDefault(); tapKernel(k); });
       $('popArena').appendChild(el);
       PC.kernels.push(k);
       placeKernel(k);
@@ -2592,44 +2621,67 @@
       k.el.style.transform = `rotate(${k.rot}deg)`;
     }
 
+    // 點一下字母：魚鉤直接甩過去（給點擊用，也給自動測試用）
     function tapKernel(k) {
-      if (currentStage !== 4 || PC.busy || k.done || FISH.cast) return;
+      if (currentStage !== 4 || PC.busy || k.done || FISH.cast || FISH.snapT > 0) return;
       PC.taps++;
-      // 魚鉤放下去，游過去勾住字母
-      FISH.cast = k;
-      k.done = true;
-      k.el.classList.add('hooked');
-      FISH.hook.tx = k.x; FISH.hook.ty = k.y - 10;
-      beep([700, 500], 0.05, 'triangle', 0.06);
-      setTimeout(() => landKernel(k), 320);
+      aimHook({ x: k.x, y: k.y });
+      FISH.armT = 0.45;
     }
-    function landKernel(k) {
-      if (currentStage !== 4) { FISH.cast = null; return; }
+    // 魚鉤碰到字母
+    function hookKernel(k) {
       const need = needLetter();
-      if (PC.busy || k.ch !== need) {
-        // 釣錯了：食人魚衝過來把字母咬走，釣線也被咬斷
+      FISH.armT = 0;
+      if (k.ch !== need) {
+        // 勾錯了：食人魚衝過來把字母咬走，釣線也被咬斷
+        k.done = true;
+        FISH.drag = false; FISH.snapT = 0.9;
+        FISH.hook.tx = REST.x; FISH.hook.ty = REST.y;
         sfx.bad();
         PC.wrong++;
         $('feedback-4').textContent = `🐟 咬！這是 ${k.ch}，不是下一個字母喔！` + (PC.wrong >= 2 ? ' 💡 看看格子裡的提示！' : '');
         if (PC.wrong >= 2) renderSlots(true);
-        piranhaBite(k.x, k.y, () => {
-          k.el.classList.add('eaten');
-          $('rodLine').classList.add('snap');
-          setTimeout(() => removeKernel(k), 300);
-        });
-        setTimeout(() => { $('rodLine').classList.remove('snap'); FISH.hook.tx = ROD_TIP.x; FISH.hook.ty = ROD_TIP.y + 58; FISH.cast = null; }, 800);
+        $('rodLine').classList.add('snap');
+        piranhaBite(k.x, k.y, () => { k.el.classList.add('eaten'); setTimeout(() => removeKernel(k), 300); });
+        setTimeout(() => $('rodLine').classList.remove('snap'), 800);
         return;
       }
-      // 釣到了：捲線把字母拉上來
+      // 勾到了！要拉上岸才算，食人魚會追過來
+      k.done = true; k.reel = true;
+      FISH.cast = k; FISH.graceT = 0.5;
+      k.el.classList.add('hooked');
+      beep([700, 900], 0.05, 'triangle', 0.06);
+      $('feedback-4').textContent = `🎣 勾到 ${k.ch} 了！快拉上岸，小心食人魚！`;
+    }
+    // 食人魚咬到魚鉤：字母掉回水裡繼續游
+    function biteHook(p) {
+      const k = FISH.cast, h = FISH.hook;
+      FISH.cast = null; FISH.drag = false; FISH.armT = 0; FISH.snapT = 0.9;
+      h.tx = REST.x; h.ty = REST.y;
+      if (k) {
+        k.reel = false; k.done = false;
+        k.el.classList.remove('hooked');
+        k.y = Math.max(WATER.top + 8, Math.min(WATER.bottom, k.y + 18));
+        k.vx = (Math.random() < 0.5 ? -1 : 1) * (40 + Math.random() * 20);
+      }
+      p.busy = true;
+      p.el.classList.remove('bite'); void p.el.offsetWidth; p.el.classList.add('bite');
+      showChomp(p.x, p.y - 18);
+      $('rodLine').classList.add('snap');
+      sfx.bad();
+      if (navigator.vibrate) navigator.vibrate(80);
+      $('feedback-4').textContent = '🐟 被食人魚咬到了！字母掉回水裡～拖著魚鉤躲開牠！';
+      setTimeout(() => { $('rodLine').classList.remove('snap'); p.el.classList.remove('bite'); p.busy = false; }, 1000);
+    }
+    // 拉上岸了
+    function landKernel(k) {
+      FISH.cast = null; FISH.drag = false; FISH.armT = 0;
+      k.reel = false;
+      FISH.hook.tx = REST.x; FISH.hook.ty = REST.y;
+      if (currentStage !== 4) return;
       sfx.good();
-      k.reel = true;
-      FISH.hook.tx = ROD_TIP.x; FISH.hook.ty = ROD_TIP.y + 20;
-      setTimeout(() => {
-        k.el.classList.add('got');
-        setTimeout(() => removeKernel(k), 450);
-        FISH.hook.ty = ROD_TIP.y + 58;
-        FISH.cast = null;
-      }, 420);
+      k.el.classList.add('got');
+      setTimeout(() => removeKernel(k), 450);
       PC.pos++;
       PC.wrong = 0;
       renderSlots();
@@ -2714,7 +2766,7 @@
         if (PC.timeLeft <= 0) popTimeout();
       }
       PC.kernels.slice().forEach(k => {
-        if (k.reel) { k.x = FISH.hook.x; k.y = FISH.hook.y + 14; placeKernel(k); return; }
+        if (k.reel) { k.x = FISH.hook.x; k.y = FISH.hook.y + 30; placeKernel(k); return; }
         if (k.done && FISH.cast === k) { placeKernel(k); return; }
         k.x += k.vx * dt;
         k.ph += dt * 3;
@@ -2723,9 +2775,35 @@
         if (k.x < -40 || k.x > PW + 40) { removeKernel(k); return; }
         placeKernel(k);
       });
-      // 食人魚在水裡游來游去
+      // 魚鉤：手指拖、點一下甩過去、勾著字母時放手會自動收線
+      const h = FISH.hook;
+      if (FISH.snapT > 0) FISH.snapT -= dt;
+      if (FISH.graceT > 0) FISH.graceT -= dt;
+      if (PC.busy) { h.tx = REST.x; h.ty = REST.y; }
+      else if (FISH.cast) {
+        if (!FISH.drag) h.ty = Math.min(h.ty, h.y) - REEL * dt;
+        if (h.y + 30 < WATER.top - 8) landKernel(FISH.cast);
+      } else if (FISH.drag || FISH.armT > 0) {
+        if (!FISH.drag) FISH.armT -= dt;
+        const cx = h.x, cy = h.y + 28;
+        let best = null, bd = 24;
+        PC.kernels.forEach(k => { if (k.done) return; const d = Math.hypot(k.x - cx, k.y - cy); if (d < bd) { bd = d; best = k; } });
+        if (best && Math.hypot(h.tx - h.x, h.ty - h.y) < 16) hookKernel(best);   // 魚鉤到了手指的位置才勾，飛過去的路上不會亂勾
+      } else { h.tx = REST.x; h.ty = REST.y; }
+      // 食人魚在水裡游來游去；魚鉤勾著字母在水裡時，最近的那隻會追過來
+      const carrying = FISH.cast && h.y + 30 > WATER.top + 4 && FISH.graceT <= 0;
+      const chaser = carrying ? FISH.piranhas.filter(p => !p.busy).sort((a, b) => Math.hypot(a.x - h.x, a.y - h.y) - Math.hypot(b.x - h.x, b.y - h.y))[0] : null;
       FISH.piranhas.forEach(p => {
         if (p.busy) return;
+        if (p === chaser) {
+          const dx = h.x - p.x, dy = h.y + 30 - p.y, d = Math.hypot(dx, dy) || 1;
+          if (d < 20) { biteHook(p); return; }
+          p.x += dx / d * CHASE * dt; p.y += dy / d * CHASE * dt;
+          p.vx = dx >= 0 ? Math.abs(p.vx) || 30 : -(Math.abs(p.vx) || 30);
+          p.y = Math.min(WATER.bottom + 16, Math.max(WATER.top, p.y));
+          placePiranha(p);
+          return;
+        }
         p.x += p.vx * dt;
         if (p.x < 40) { p.x = 40; p.vx = Math.abs(p.vx); }
         if (p.x > PW - 40) { p.x = PW - 40; p.vx = -Math.abs(p.vx); }
@@ -2734,9 +2812,9 @@
         placePiranha(p);
       });
       // 魚鉤慢慢移到目標，停著的時候輕輕晃
-      const h = FISH.hook, sp = Math.min(1, dt * 14);
+      const sp = Math.min(1, dt * (FISH.drag ? 22 : 12));
       h.x += (h.tx - h.x) * sp; h.y += (h.ty - h.y) * sp;
-      if (!FISH.cast) h.x = h.tx + Math.sin(now / 500) * 3;
+      if (!FISH.cast && !FISH.drag && FISH.armT <= 0) h.x = h.tx + Math.sin(now / 500) * 3;
       placeHook();
       requestAnimationFrame(popLoop);
     }

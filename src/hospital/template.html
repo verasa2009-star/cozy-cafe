@@ -1573,7 +1573,7 @@
       passAsk();
     }
 
-    // 問對了：唸出正確的問句，客人說 Yes, please!，海報亮起來，賣出電影票
+    // 問對了：唸出正確的問句，病人說 Yes, it hurts!
     function passAsk() {
       const m = AK.act;
       AK.busy = true;
@@ -1585,7 +1585,7 @@
       addStars(1);
       AK.idx++;
       renderProgress('progress-2', ROUNDS, AK.idx);
-      say([askClip(m), { pause: 250 }, en('yes_please', 'Yes, please! Thank you!', 1, ['think2'])]).then(() => {
+      say([askClip(m), { pause: 250 }, en('hp_yes', 'Yes, it hurts! Please help me.', 1, ['think2'])]).then(() => {
         if (currentStage !== 2 || AK.act !== m) return;
         document.querySelector(`#shows2 .show[data-id="${m.id}"]`).classList.add('ok');
         $('think2').classList.add('hidden');
