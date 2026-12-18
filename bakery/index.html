@@ -159,7 +159,8 @@
       const KEY = 'happyTown.v1';
       const PLACES = {
         cafe: '☕ 咖啡廳', restaurant: '🍝 餐廳', station: '🚉 火車站', hotel: '🏨 飯店', shop: '🛍️ 商店',
-        cinema: '🎬 電影院', zoo: '🦁 動物園', icecream: '🍦 冰淇淋店', hospital: '🏥 醫院', bakery: '🥐 麵包店', town: '🗺️ 小鎮'
+        cinema: '🎬 電影院', zoo: '🦁 動物園', icecream: '🍦 冰淇淋店', hospital: '🏥 醫院', bakery: '🥐 麵包店', town: '🗺️ 小鎮',
+        airport: '✈️ 機場', market: '🥕 市場', flower: '💐 花店', home: '🏠 我的家'
       };
       const here = (location.pathname.match(/\/([a-z]+)\/(?:index\.html)?$/) || [])[1];   // 在哪個遊戲資料夾裡（首頁是 undefined）
       // 離線快取（sw.js）：圖片和配音存在手機裡，第二次打開就很快
@@ -268,6 +269,12 @@
       // 存錢或花錢，同時記在存摺上（同一天、同一件事會合併成一行）
       function add(n, what) {
         if (n > 0) { const st = curStage(); if (st && SG.hearts[st] !== undefined) SG.earned[st] = (SG.earned[st] || 0) + n; }
+        // 打工中：薪水先放進薪水袋，聽說讀寫四關都完成才存進皮夾
+        if (inJob() && !JOB.paid) {
+          if (jobDone()) payJob();
+          else if (n > 0) { JOB.pot += n; drawJob(true); return n; }
+          else if (n < 0 && JOB.pot > 0) { const take = Math.min(JOB.pot, -n); JOB.pot -= take; n += take; drawJob(true); if (!n) return -take; }
+        }
         const d = data();
         const before = d.coins;
         d.coins = Math.max(0, d.coins + n);
@@ -387,6 +394,57 @@
          五顆都沒了，這一關要重玩，並扣掉這一關賺的金幣。
          遊戲要定義 SPEAK_VOCAB = { 關卡: ['這一關可以說的句子或字', …] }
          ========================================================= */
+      /* =========================================================
+         打工規矩：進來打工，聽、說、讀、寫四關都要玩過，才能領這次的薪水
+         賺到的金幣先放在「薪水袋」，四關都完成才一次存進皮夾；半途出去，薪水袋就沒了
+         ========================================================= */
+      const JOB = { pot: 0, paid: false, el: null, timer: null };
+      const JOB_ICONS = { 1: '👂', 2: '👄', 3: '📖', 4: '✍️' };
+      function inJob() {
+        try { return here && here !== 'shop' && typeof goStage === 'function' && typeof stageDone !== 'undefined' && !!document.getElementById('stage-4'); } catch (e) { return false; }
+      }
+      function jobDone() { try { return [1, 2, 3, 4].every(n => stageDone.has(n)); } catch (e) { return false; } }
+      function drawJob(bump) {
+        if (!inJob()) return;
+        if (!JOB.el) {
+          JOB.el = document.createElement('div'); JOB.el.className = 'job-pot';
+          JOB.el.onclick = () => { try { ttsZhJob(JOB.paid ? '這次的薪水已經存進皮夾了！' : `薪水袋裡有 ${JOB.pot} 枚金幣。聽、說、讀、寫四關都玩完，才能把薪水存進皮夾喔！`); } catch (e) {} };
+          document.body.appendChild(JOB.el);
+        }
+        let done = []; try { done = [1, 2, 3, 4].map(n => stageDone.has(n)); } catch (e) { done = [0, 0, 0, 0]; }
+        JOB.el.classList.toggle('paid', JOB.paid);
+        JOB.el.innerHTML = JOB.paid ? '💼 薪水已存進皮夾 ✔'
+          : `<b>💼 ${JOB.pot}</b><span>${[1, 2, 3, 4].map((n, i) => `<i class="${done[i] ? 'ok' : ''}">${JOB_ICONS[n]}</i>`).join('')}</span>`;
+        if (bump) { JOB.el.classList.remove('bump'); void JOB.el.offsetWidth; JOB.el.classList.add('bump'); }
+      }
+      function ttsZhJob(t) { try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(t); u.lang = 'zh-TW'; speechSynthesis.speak(u); } catch (e) {} }
+      function payJob() {
+        if (JOB.paid) return;
+        JOB.paid = true;
+        const p = JOB.pot; JOB.pot = 0;
+        drawJob();
+        if (p > 0) {
+          add(p, '薪水（聽說讀寫都完成）');
+          const box = document.createElement('div'); box.className = 'job-done';
+          box.innerHTML = `<div class="sg-card"><div class="sg-big">🎉</div><div>聽、說、讀、寫<br>四關都完成了！<br>薪水 🪙 ${p} 存進皮夾囉</div><button type="button">👍 好棒</button></div>`;
+          box.querySelector('button').onclick = () => box.remove();
+          document.body.appendChild(box);
+          ttsZhJob(`四關都完成了！薪水 ${p} 枚金幣存進皮夾囉！`);
+        }
+      }
+      function jobTick() {
+        if (!inJob()) return;
+        if (!JOB.paid && jobDone()) payJob();
+        drawJob();
+      }
+      setTimeout(() => { if (inJob()) { drawJob(); JOB.timer = setInterval(jobTick, 700); } }, 0);
+      // 薪水袋裡有錢、四關還沒玩完就要出去：先提醒
+      document.addEventListener('click', e => {
+        const a = e.target.closest && e.target.closest('a[href]');
+        if (!a || !inJob() || JOB.paid || JOB.pot <= 0) return;
+        if (!confirm(`現在出去的話，薪水袋裡的 🪙 ${JOB.pot} 就沒有了喔！\n聽、說、讀、寫四關都玩完才能領薪水。\n\n確定要出去嗎？`)) { e.preventDefault(); e.stopPropagation(); }
+      }, true);
+
       const SG = { hearts: {}, earned: {}, el: {} };
       const FILLER = ("a an the and or so um umm uh uhh er ah oh ooh okay ok yes yeah yep no nope please thank thanks you your "
         + "hi hello hey sir madam mam maam miss mister excuse me i im i'm my it its is are was to of for some sorry wait what "
@@ -481,6 +539,18 @@
       const css = document.createElement('style');
       css.textContent = `
         img.me { object-fit: contain; object-position: 50% 100%; }
+        .job-pot { position: fixed; right: 8px; bottom: 12px; z-index: 8998; display: flex; align-items: center; gap: 5px;
+          background: #FFF8E1; border: 3px solid #F4B400; border-radius: 99px; padding: 3px 10px; box-shadow: 0 3px 8px rgba(0,0,0,0.2);
+          font-weight: 900; color: #7A4B00; cursor: pointer; font-size: 0.95rem; line-height: 1.2; opacity: 0.95; }
+        .job-pot span { display: flex; gap: 1px; font-size: 0.95rem; }
+        .job-pot i { font-style: normal; filter: grayscale(1); opacity: 0.35; }
+        .job-pot i.ok { filter: none; opacity: 1; }
+        .job-pot small { font-size: 0.66rem; color: #A0761F; }
+        .job-pot.paid { background: #E3F6EC; border-color: #2D9F6F; color: #1F6E4D; font-size: 0.85rem; }
+        .job-pot.bump { animation: jobBump 0.45s ease; }
+        @keyframes jobBump { 40% { transform: scale(1.15); } }
+        .job-done { position: fixed; inset: 0; z-index: 400; background: rgba(40,30,10,0.5); display: flex; align-items: center; justify-content: center; padding: 20px; }
+        .job-done .sg-card button { background: #2D9F6F; }
         .sg-hearts { display: flex; justify-content: flex-end; align-items: center; gap: 1px; font-size: 1.15rem; margin: 0 0 4px; }
         .sg-hearts small { font-size: 0.7rem; color: #9A7B6A; font-weight: 800; margin-right: 4px; }
         .sg-hearts span { display: inline-block; transition: all 0.3s; }

@@ -1,0 +1,960 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>我的家 My Home</title>
+  <style>
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    :root { --main: #A0673A; --dark: #6D4423; --text: #4A3525; --muted: #8C7362; --gold: #F4B400; --green: #2D9F6F; }
+    body { margin: 0; min-height: 100vh; font-family: 'Segoe UI', 'PingFang TC', 'Microsoft JhengHei', sans-serif;
+      background: linear-gradient(180deg, #FFF1E2 0%, #FFF8F0 100%); color: var(--text); }
+    header { position: sticky; top: 0; z-index: 20; padding: 8px 12px 0; background: #FFF1E2; }
+    .awning { height: 18px; border-radius: 12px 12px 0 0; background: repeating-linear-gradient(90deg, #E9B98C 0 22px, #FFF 22px 44px); box-shadow: inset 0 -4px 0 rgba(0,0,0,0.08); }
+    .top-bar { display: flex; align-items: center; gap: 8px; background: var(--main); color: #FFF; padding: 8px 12px; border-radius: 0 0 18px 18px; box-shadow: 0 4px 10px rgba(109, 68, 35, 0.3); }
+    .home-btn { height: 36px; border-radius: 99px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; text-decoration: none;
+      padding: 0 12px 0 8px; gap: 3px; font-size: 1.15rem; background: #FFF; box-shadow: 0 3px 0 rgba(0,0,0,0.18); }
+    .home-btn span { font-size: 0.95rem; font-weight: 900; color: #6D4C3D; }
+    .brand { font-weight: 900; font-size: 1.1rem; flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .coins-badge { background: rgba(255,255,255,0.22); padding: 4px 14px; border-radius: 99px; font-weight: 900; font-size: 1.15rem; white-space: nowrap; }
+    main { max-width: 640px; margin: 0 auto; padding: 10px 10px 40px; display: flex; flex-direction: column; gap: 10px; }
+
+    .modes { display: flex; gap: 8px; }
+    .mode { flex: 1; border: none; border-radius: 16px; padding: 10px 6px; font: inherit; font-size: 1.02rem; font-weight: 900; cursor: pointer;
+      background: #FFF; color: var(--dark); box-shadow: 0 4px 0 #E6CDB4; }
+    .mode.on { background: var(--main); color: #FFF; box-shadow: 0 4px 0 var(--dark); }
+
+    .say { min-height: 64px; background: #FFF; border: 3px solid #F3DCC4; border-radius: 18px; padding: 8px 12px; display: flex; align-items: center; gap: 10px; }
+    .say .en { font-size: clamp(1.1rem, 5vw, 1.4rem); font-weight: 900; color: #2B4C7E; }
+    .say .zh { font-size: 0.92rem; font-weight: 800; color: var(--muted); }
+    .say .ico { font-size: 1.8rem; }
+    .say .again { margin-left: auto; flex: none; width: 44px; height: 44px; border-radius: 50%; border: 3px solid #9CC8F0; background: #EEF7FF; font-size: 1.2rem; cursor: pointer; }
+
+    /* 房間：一整張娃娃屋圖，上面放看不見的按鈕 */
+    .room { position: relative; width: 100%; aspect-ratio: 1400 / 1056; border-radius: 20px; overflow: hidden; background: #FFF; box-shadow: 0 6px 16px rgba(109, 68, 35, 0.18); }
+    .room > img.bg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+    .spot { position: absolute; width: 13%; aspect-ratio: 1; transform: translate(-50%, -50%); border: none; background: transparent; border-radius: 50%; cursor: pointer; padding: 0; }
+    .spot::after { content: ''; position: absolute; inset: 30%; border-radius: 50%; background: rgba(255,255,255,0.0); box-shadow: 0 0 0 0 rgba(255, 209, 102, 0); }
+    .room.hint .spot::after { animation: glow 1.6s ease-in-out infinite; }
+    .spot.seen::after { animation: none !important; }
+    @keyframes glow { 50% { background: rgba(255,255,255,0.55); box-shadow: 0 0 0 8px rgba(255, 209, 102, 0.55); } }
+    .spot.pop::after { animation: tapPop 0.6s ease-out !important; }
+    @keyframes tapPop { 0% { background: rgba(255,255,255,0.8); box-shadow: 0 0 0 0 rgba(255, 209, 102, 0.9); } 100% { background: rgba(255,255,255,0); box-shadow: 0 0 0 26px rgba(255, 209, 102, 0); } }
+    .spot.bad { animation: shake 0.4s; }
+    @keyframes shake { 25% { transform: translate(-56%, -50%); } 75% { transform: translate(-44%, -50%); } }
+    .tag { position: absolute; transform: translate(-50%, -135%); background: #FFF; border: 3px solid var(--gold); border-radius: 12px; padding: 2px 10px;
+      font-weight: 900; font-size: clamp(0.85rem, 3.6vw, 1.05rem); white-space: nowrap; pointer-events: none; animation: tagIn 0.25s ease-out; z-index: 6; }
+    @keyframes tagIn { from { transform: translate(-50%, -100%) scale(0.6); opacity: 0; } }
+    .kid { position: absolute; width: 9%; transform: translate(-50%, -100%); z-index: 4; pointer-events: none; }
+    .kid .body { position: relative; animation: bob 2.4s ease-in-out infinite; transform-origin: 50% 100%; }
+    .kid .body > img { width: 100%; display: block; filter: drop-shadow(0 3px 3px rgba(0,0,0,0.2)); }
+    .kid .shadow { position: absolute; left: 50%; bottom: -4px; width: 70%; height: 10px; transform: translateX(-50%); border-radius: 50%; background: rgba(0,0,0,0.15); }
+    @keyframes bob { 50% { transform: translateY(-3px); } }
+    .petme { position: absolute; transform: translate(-50%, -100%); width: 5.5%; z-index: 5; pointer-events: none; }
+    .petme img { width: 100%; display: block; filter: drop-shadow(0 2px 2px rgba(0,0,0,0.2)); animation: bob 1.6s ease-in-out infinite; }
+
+    .progress { display: flex; gap: 4px; justify-content: center; font-size: 1.3rem; }
+    .progress i { font-style: normal; filter: grayscale(1); opacity: 0.35; }
+    .progress i.on { filter: none; opacity: 1; }
+
+    .deco-btn { border: none; border-radius: 18px; padding: 12px; font: inherit; font-size: 1.1rem; font-weight: 900; color: #FFF; cursor: pointer;
+      background: linear-gradient(90deg, #E7A266, #D27C9B); box-shadow: 0 4px 0 #A45E73; }
+    .sheet { position: fixed; inset: 0; z-index: 40; display: flex; align-items: flex-end; justify-content: center; background: rgba(80, 40, 10, 0.4); }
+    .sheet-card { width: 100%; max-width: 560px; max-height: 88vh; overflow: auto; background: #FFF; border-radius: 26px 26px 0 0; padding: 14px 14px 22px; animation: up 0.3s ease-out; }
+    @keyframes up { from { transform: translateY(100%); } }
+    .sheet-card h3 { margin: 2px 0 10px; text-align: center; color: var(--dark); }
+    .styles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+    .sty { position: relative; border: 3px solid #F3E1CF; border-radius: 18px; background: #FFF; padding: 6px 6px 8px; text-align: center; cursor: pointer; font: inherit; color: inherit; box-shadow: 0 4px 0 #EBD5BF; }
+    .sty img { width: 100%; aspect-ratio: 1400 / 1056; object-fit: cover; border-radius: 12px; display: block; }
+    .sty b { display: block; margin-top: 4px; font-size: 1rem; }
+    .sty small { display: block; color: var(--muted); font-weight: 800; font-size: 0.82rem; }
+    .sty .price { display: inline-block; margin-top: 4px; padding: 2px 10px; border-radius: 99px; background: #FFF3CD; font-weight: 900; font-size: 0.92rem; }
+    .sty.mine .price { background: #E3F6EC; color: var(--green); }
+    .sty.now { border-color: var(--green); }
+    .sty.now::after { content: '✔ 現在的家'; position: absolute; right: -4px; top: 10px; background: var(--green); color: #FFF; font-size: 0.72rem; font-weight: 900; padding: 3px 8px; border-radius: 8px 0 0 8px; }
+    .sheet .short { color: #E63946; font-weight: 900; text-align: center; min-height: 1.3em; margin-top: 8px; }
+    .close-row { display: flex; justify-content: center; margin-top: 8px; }
+    .btn { border: none; border-radius: 16px; padding: 10px 22px; font: inherit; font-size: 1.05rem; font-weight: 900; cursor: pointer; background: #F1EDE6; color: #6B5A48; }
+    footer { text-align: center; font-size: 0.7rem; color: #B09A8A; padding: 6px 0 16px; }
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="awning"></div>
+    <div class="top-bar">
+      <a class="home-btn exit-btn" href="../town/" aria-label="走出去，回到小鎮">🚪<span>出去</span></a>
+      <div class="brand">🏠 我的家 My Home</div>
+      <div class="coins-badge wallet-badge"></div>
+    </div>
+  </header>
+
+  <main>
+    <div class="modes">
+      <button class="mode on" id="mTap" onclick="setMode('tap')">👆 點點看</button>
+      <button class="mode" id="mFind" onclick="setMode('find')">🔎 找找看</button>
+    </div>
+    <div class="say" id="say">
+      <span class="ico" id="sayIco">👆</span>
+      <div><div class="en" id="sayEn">Welcome home!</div><div class="zh" id="sayZh">點點家裡的東西，聽聽英文怎麼說</div></div>
+      <button class="again" id="again" aria-label="再聽一次">🔊</button>
+    </div>
+    <div class="room hint" id="room"><img class="bg" id="roomBg" alt="我的家"></div>
+    <div class="progress hidden" id="progress"></div>
+    <button class="deco-btn" onclick="openDeco()">🎨 換裝潢 Decorate</button>
+    <footer>插圖：Muse AI · 金幣存在這台手機的瀏覽器裡</footer>
+  </main>
+
+  <div class="sheet hidden" id="sheet" onclick="if (event.target === this) closeDeco()">
+    <div class="sheet-card">
+      <h3>🎨 選一個喜歡的裝潢</h3>
+      <div class="styles" id="styles"></div>
+      <div class="short" id="short"></div>
+      <div class="close-row"><button class="btn" onclick="closeDeco()">關閉</button></div>
+    </div>
+  </div>
+
+  <script>
+    /* =========================================================
+       共用錢包＋存摺：咖啡廳、餐廳、火車站賺到的金幣都存在這裡，商店用來買衣服
+       （存在這台手機/電腦的瀏覽器裡）
+       ========================================================= */
+    const Wallet = (() => {
+      const KEY = 'happyTown.v1';
+      const PLACES = {
+        cafe: '☕ 咖啡廳', restaurant: '🍝 餐廳', station: '🚉 火車站', hotel: '🏨 飯店', shop: '🛍️ 商店',
+        cinema: '🎬 電影院', zoo: '🦁 動物園', icecream: '🍦 冰淇淋店', hospital: '🏥 醫院', bakery: '🥐 麵包店', town: '🗺️ 小鎮',
+        airport: '✈️ 機場', market: '🥕 市場', flower: '💐 花店', home: '🏠 我的家'
+      };
+      const here = (location.pathname.match(/\/([a-z]+)\/(?:index\.html)?$/) || [])[1];   // 在哪個遊戲資料夾裡（首頁是 undefined）
+      // 離線快取（sw.js）：圖片和配音存在手機裡，第二次打開就很快
+      try { if ('serviceWorker' in navigator && location.protocol !== 'file:') navigator.serviceWorker.register((here ? '../' : '') + 'sw.js').catch(() => {}); } catch (e) {}
+      let mem = null;
+      function data() {
+        if (mem) return mem;
+        let d = null;
+        try { d = JSON.parse(localStorage.getItem(KEY)); } catch (e) {}
+        mem = Object.assign({ coins: 0, owned: [], wearing: null, name: '', gender: '', log: [], gift: false }, d || {});
+        if (!Array.isArray(mem.log)) mem.log = [];
+        if (typeof mem.wearing !== 'string') mem.wearing = null;   // 舊版的格式
+        return mem;
+      }
+      function save() {
+        try { localStorage.setItem(KEY, JSON.stringify(data())); } catch (e) {}
+      }
+
+      /* ---------- 皮夾 ---------- */
+      const WALLET_SVG = `<svg class="wl-icon" viewBox="0 0 64 56" aria-hidden="true">
+        <path d="M10 14 L40 4 Q46 2 48 8 L50 14 Z" fill="#E9A23B" stroke="#5A3418" stroke-width="3" stroke-linejoin="round"/>
+        <rect x="4" y="13" width="54" height="38" rx="9" fill="#B5652B" stroke="#5A3418" stroke-width="3"/>
+        <path d="M4 22 Q31 27 58 22" fill="none" stroke="#8E4A1C" stroke-width="2.5"/>
+        <rect x="38" y="27" width="22" height="14" rx="6" fill="#8E4A1C" stroke="#5A3418" stroke-width="3"/>
+        <circle cx="47" cy="34" r="3.5" fill="#FFD166" stroke="#5A3418" stroke-width="2"/>
+        <path d="M10 44 L30 44" stroke="#D98A4E" stroke-width="3" stroke-linecap="round" stroke-dasharray="3 4"/>
+      </svg>`;
+      const COIN_SVG = `<svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="17" fill="#FFD166" stroke="#B7791F" stroke-width="3"/>
+        <circle cx="20" cy="20" r="11.5" fill="none" stroke="#F4B400" stroke-width="2.5"/>
+        <path d="M17 13 L23 13 M20 13 L20 27 M16 27 L24 27" stroke="#B7791F" stroke-width="3" stroke-linecap="round"/>
+        <path d="M9 14 Q12 8 18 7" fill="none" stroke="#FFF" stroke-width="2.5" stroke-linecap="round" opacity="0.8"/></svg>`;
+      let shown = null;   // 畫面上顯示的金額（金幣一枚一枚掉進去時慢慢增加）
+      function render() {
+        if (shown === null) shown = data().coins;
+        document.querySelectorAll('[data-coins]').forEach(el => { el.textContent = shown; });
+      }
+      function setupBadges() {
+        document.querySelectorAll('.wallet-badge').forEach(b => {
+          if (b.dataset.ready) return;
+          b.dataset.ready = '1';
+          b.innerHTML = WALLET_SVG + '<span class="wl-num" data-coins>0</span>';
+          b.removeAttribute('href');
+          b.setAttribute('role', 'button');
+          b.setAttribute('aria-label', '我的皮夾（打開存摺）');
+          b.onclick = e => { e.preventDefault(); openBook(); };
+        });
+        render();
+      }
+      // 找一個看得到的皮夾；捲到下面看不到的話，右上角暫時浮出一個小皮夾
+      function visibleBadge() {
+        const list = [...document.querySelectorAll('.wallet-badge:not(.wl-float)')];
+        for (const b of list) {
+          const r = b.getBoundingClientRect();
+          if (r.width && r.bottom > 0 && r.top < innerHeight) return b;
+        }
+        let f = document.querySelector('.wl-float');
+        if (!f) {
+          f = document.createElement('div');
+          f.className = 'coins-badge wallet-badge wl-float';
+          document.body.appendChild(f);
+          setupBadges();
+        }
+        f.classList.add('on');
+        clearTimeout(f._t);
+        f._t = setTimeout(() => f.classList.remove('on'), 2600);
+        return f;
+      }
+      function bump(b, cls) {
+        b.classList.remove('wl-bump', 'wl-sad');
+        void b.offsetWidth;
+        b.classList.add(cls);
+      }
+      // 賺錢：金幣從上面掉進皮夾；扣錢：金幣從皮夾飛出去
+      function animate(n) {
+        const b = visibleBadge();
+        const icon = b.querySelector('.wl-icon') || b;
+        const r = icon.getBoundingClientRect();
+        const cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+        const drops = Math.min(Math.abs(n), 6);
+        const each = n / drops;
+        for (let i = 0; i < drops; i++) {
+          setTimeout(() => {
+            const c = document.createElement('div');
+            c.className = 'wl-coin ' + (n > 0 ? 'in' : 'out');
+            c.innerHTML = COIN_SVG;
+            c.style.left = (cx + (n > 0 ? (i % 2 ? 8 : -8) : 0)) + 'px';
+            c.style.top = cy + 'px';
+            document.body.appendChild(c);
+            setTimeout(() => {
+              shown = Math.round(Math.max(0, shown + each));
+              if (i === drops - 1) shown = data().coins;
+              render();
+              bump(b, n > 0 ? 'wl-bump' : 'wl-sad');
+            }, n > 0 ? 520 : 60);
+            setTimeout(() => c.remove(), 1000);
+          }, i * 170);
+        }
+        const tag = document.createElement('div');
+        tag.className = 'coin-float ' + (n > 0 ? 'plus' : 'minus');
+        tag.textContent = (n > 0 ? '+' : '−') + Math.abs(n);
+        tag.style.left = (r.right + 6) + 'px';
+        tag.style.top = (r.bottom - 4) + 'px';
+        document.body.appendChild(tag);
+        setTimeout(() => tag.remove(), 1500);
+      }
+      // 存錢或花錢，同時記在存摺上（同一天、同一件事會合併成一行）
+      function add(n, what) {
+        if (n > 0) { const st = curStage(); if (st && SG.hearts[st] !== undefined) SG.earned[st] = (SG.earned[st] || 0) + n; }
+        // 打工中：薪水先放進薪水袋，聽說讀寫四關都完成才存進皮夾
+        if (inJob() && !JOB.paid) {
+          if (jobDone()) payJob();
+          else if (n > 0) { JOB.pot += n; drawJob(true); return n; }
+          else if (n < 0 && JOB.pot > 0) { const take = Math.min(JOB.pot, -n); JOB.pot -= take; n += take; drawJob(true); if (!n) return -take; }
+        }
+        const d = data();
+        const before = d.coins;
+        d.coins = Math.max(0, d.coins + n);
+        const real = d.coins - before;
+        if (real) {
+          const note = (here && PLACES[here] ? PLACES[here] + ' ' : '') + (what || (real > 0 ? '薪水' : '支出'));
+          const day = new Date().toISOString().slice(0, 10);
+          const last = d.log[d.log.length - 1];
+          if (last && last.note === note && last.day === day && Math.sign(last.amt) === Math.sign(real)) {
+            last.amt += real;
+            last.bal = d.coins;
+          } else {
+            d.log.push({ day, note, amt: real, bal: d.coins });
+            if (d.log.length > 300) d.log.splice(0, d.log.length - 300);
+          }
+          save();
+          if (shown === null) shown = before;
+          animate(real);
+        }
+        return real;
+      }
+
+      /* ---------- 存摺 ---------- */
+      function openBook() {
+        const d = data();
+        let box = document.querySelector('.bk-wrap');
+        if (box) box.remove();
+        box = document.createElement('div');
+        box.className = 'bk-wrap';
+        const rows = d.log.map(e => {
+          const [, m, dd] = e.day.split('-');
+          return `<tr><td>${Number(m)}/${Number(dd)}</td><td class="bk-note">${e.note}</td>` +
+            `<td class="bk-in">${e.amt > 0 ? e.amt : ''}</td><td class="bk-out">${e.amt < 0 ? -e.amt : ''}</td><td>${e.bal}</td></tr>`;
+        }).join('') || '<tr><td colspan="5" class="bk-empty">還沒有存錢紀錄，快去打工吧！ 💪</td></tr>';
+        const inShop = here === 'shop';
+        box.innerHTML = `<div class="bk">
+          <div class="bk-cover"><span>🏦 快樂銀行</span><b>存 摺</b></div>
+          <div class="bk-owner">戶名：<b>${d.name ? esc(d.name) : '小店長'}</b></div>
+          <div class="bk-total">${WALLET_SVG}<span>存款</span><b>${d.coins}</b><span>🪙</span></div>
+          <div class="bk-table"><table><thead><tr><th>日期</th><th>摘要</th><th>存入</th><th>支出</th><th>餘額</th></tr></thead><tbody>${rows}</tbody></table></div>
+          <div class="bk-btns">${inShop ? '' : `<a class="bk-btn shop" href="${here ? '../' : ''}shop/">🛍️ 去商店</a>`}<button class="bk-btn close">關閉</button></div>
+        </div>`;
+        document.body.appendChild(box);
+        const tbl = box.querySelector('.bk-table');
+        tbl.scrollTop = tbl.scrollHeight;
+        box.onclick = e => { if (e.target === box || e.target.classList.contains('close')) box.remove(); };
+        const clip = (typeof AUDIO !== 'undefined' && AUDIO.zh_book) || null;
+        try { new Audio(clip || (here ? '../' : '') + 'audio/shop/zh_book.mp3').play().catch(() => {}); } catch (e) {}
+      }
+      function esc(s) { return String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]); }
+
+      // 目前小店長的樣子：girl / boy，換上買的衣服時是 girl_pink 這種
+      function avatar() {
+        const d = data();
+        const g = d.gender || 'girl';
+        return d.wearing ? `${g}_${d.wearing}` : g;
+      }
+
+      /* ---------- 第一次玩：寫名字、選男生或女生 ---------- */
+      function askProfile(imgs, onDone) {
+        const d = data();
+        let box = document.querySelector('.pf-wrap');
+        if (box) box.remove();
+        box = document.createElement('div');
+        box.className = 'pf-wrap';
+        let gender = d.gender;
+        box.innerHTML = `<div class="pf">
+          <div class="pf-title">🌟 歡迎來當英語小店長！</div>
+          <label class="pf-label">✏️ 寫下你的名字</label>
+          <input class="pf-name" maxlength="8" placeholder="你的名字" value="${esc(d.name || '')}">
+          <div class="pf-label">👇 你是…</div>
+          <div class="pf-pick">
+            <button class="pf-kid" data-g="girl"><img src="${imgs.girl}" alt=""><span>女生</span></button>
+            <button class="pf-kid" data-g="boy"><img src="${imgs.boy}" alt=""><span>男生</span></button>
+          </div>
+          <button class="pf-go" disabled>開始打工 ▶</button>
+        </div>`;
+        document.body.appendChild(box);
+        const input = box.querySelector('.pf-name'), go = box.querySelector('.pf-go');
+        const refresh = () => {
+          box.querySelectorAll('.pf-kid').forEach(k => k.classList.toggle('on', k.dataset.g === gender));
+          go.disabled = !(input.value.trim() && gender);
+        };
+        box.querySelectorAll('.pf-kid').forEach(k => { k.onclick = () => { gender = k.dataset.g; refresh(); }; });
+        input.oninput = refresh;
+        refresh();
+        let voiced = false;
+        const voice = () => {
+          if (voiced) return;
+          voiced = true;
+          const clip = (typeof AUDIO !== 'undefined' && AUDIO.zh_hello) || (here ? '../' : '') + 'audio/shop/zh_hello.mp3';
+          try { new Audio(clip).play().catch(() => { voiced = false; }); } catch (e) {}
+        };
+        voice();
+        box.addEventListener('pointerdown', voice);
+        go.onclick = () => {
+          const name = input.value.trim();
+          if (!name || !gender) return;
+          if (d.gender && d.gender !== gender) { d.wearing = null; d.bag = null; }   // 換了男生/女生，衣服也換回制服
+          d.name = name;
+          d.gender = gender;
+          save();
+          box.remove();
+          if (onDone) onDone();
+        };
+      }
+      function ensureProfile(imgs, onDone) {
+        const d = data();
+        if (d.name && d.gender) return false;
+        askProfile(imgs, onDone);
+        return true;
+      }
+
+
+      /* =========================================================
+         「說」關卡的愛心：小朋友故意說奇怪的話（不是這一關句子裡的字）就扣一顆愛心，
+         五顆都沒了，這一關要重玩，並扣掉這一關賺的金幣。
+         遊戲要定義 SPEAK_VOCAB = { 關卡: ['這一關可以說的句子或字', …] }
+         ========================================================= */
+      /* =========================================================
+         打工規矩：進來打工，聽、說、讀、寫四關都要玩過，才能領這次的薪水
+         賺到的金幣先放在「薪水袋」，四關都完成才一次存進皮夾；半途出去，薪水袋就沒了
+         ========================================================= */
+      const JOB = { pot: 0, paid: false, el: null, timer: null };
+      const JOB_ICONS = { 1: '👂', 2: '👄', 3: '📖', 4: '✍️' };
+      function inJob() {
+        try { return here && here !== 'shop' && typeof goStage === 'function' && typeof stageDone !== 'undefined' && !!document.getElementById('stage-4'); } catch (e) { return false; }
+      }
+      function jobDone() { try { return [1, 2, 3, 4].every(n => stageDone.has(n)); } catch (e) { return false; } }
+      function drawJob(bump) {
+        if (!inJob()) return;
+        if (!JOB.el) {
+          JOB.el = document.createElement('div'); JOB.el.className = 'job-pot';
+          JOB.el.onclick = () => { try { ttsZhJob(JOB.paid ? '這次的薪水已經存進皮夾了！' : `薪水袋裡有 ${JOB.pot} 枚金幣。聽、說、讀、寫四關都玩完，才能把薪水存進皮夾喔！`); } catch (e) {} };
+          document.body.appendChild(JOB.el);
+        }
+        let done = []; try { done = [1, 2, 3, 4].map(n => stageDone.has(n)); } catch (e) { done = [0, 0, 0, 0]; }
+        JOB.el.classList.toggle('paid', JOB.paid);
+        JOB.el.innerHTML = JOB.paid ? '💼 薪水已存進皮夾 ✔'
+          : `<b>💼 ${JOB.pot}</b><span>${[1, 2, 3, 4].map((n, i) => `<i class="${done[i] ? 'ok' : ''}">${JOB_ICONS[n]}</i>`).join('')}</span>`;
+        if (bump) { JOB.el.classList.remove('bump'); void JOB.el.offsetWidth; JOB.el.classList.add('bump'); }
+      }
+      function ttsZhJob(t) { try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(t); u.lang = 'zh-TW'; speechSynthesis.speak(u); } catch (e) {} }
+      function payJob() {
+        if (JOB.paid) return;
+        JOB.paid = true;
+        const p = JOB.pot; JOB.pot = 0;
+        drawJob();
+        if (p > 0) {
+          add(p, '薪水（聽說讀寫都完成）');
+          const box = document.createElement('div'); box.className = 'job-done';
+          box.innerHTML = `<div class="sg-card"><div class="sg-big">🎉</div><div>聽、說、讀、寫<br>四關都完成了！<br>薪水 🪙 ${p} 存進皮夾囉</div><button type="button">👍 好棒</button></div>`;
+          box.querySelector('button').onclick = () => box.remove();
+          document.body.appendChild(box);
+          ttsZhJob(`四關都完成了！薪水 ${p} 枚金幣存進皮夾囉！`);
+        }
+      }
+      function jobTick() {
+        if (!inJob()) return;
+        if (!JOB.paid && jobDone()) payJob();
+        drawJob();
+      }
+      setTimeout(() => { if (inJob()) { drawJob(); JOB.timer = setInterval(jobTick, 700); } }, 0);
+      // 薪水袋裡有錢、四關還沒玩完就要出去：先提醒
+      document.addEventListener('click', e => {
+        const a = e.target.closest && e.target.closest('a[href]');
+        if (!a || !inJob() || JOB.paid || JOB.pot <= 0) return;
+        if (!confirm(`現在出去的話，薪水袋裡的 🪙 ${JOB.pot} 就沒有了喔！\n聽、說、讀、寫四關都玩完才能領薪水。\n\n確定要出去嗎？`)) { e.preventDefault(); e.stopPropagation(); }
+      }, true);
+
+      const SG = { hearts: {}, earned: {}, el: {} };
+      const FILLER = ("a an the and or so um umm uh uhh er ah oh ooh okay ok yes yeah yep no nope please thank thanks you your "
+        + "hi hello hey sir madam mam maam miss mister excuse me i im i'm my it its is are was to of for some sorry wait what "
+        + "well hmm mm let lets let's see think").split(' ');
+      function curStage() { try { return typeof currentStage === 'number' ? currentStage : null; } catch (e) { return null; } }
+      function vocabOf(stage) {
+        try { return (typeof SPEAK_VOCAB !== 'undefined' && SPEAK_VOCAB[stage]) || null; } catch (e) { return null; }
+      }
+      function lev(a, b) {
+        const m = a.length, n = b.length, d = Array.from({ length: m + 1 }, (_, i) => [i]);
+        for (let j = 1; j <= n; j++) d[0][j] = j;
+        for (let i = 1; i <= m; i++) for (let j = 1; j <= n; j++)
+          d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+        return d[m][n];
+      }
+      // 回傳最像正常回答的那一個辨識結果裡，「不該出現的字」
+      function oddWords(texts, vocab) {
+        const allowed = new Set(FILLER);
+        vocab.join(' ').toLowerCase().split(/[^a-z']+/).forEach(w => { if (w) allowed.add(w); });
+        const list = [...allowed].filter(w => w.length >= 3);
+        const ok = w => w.length <= 2 || allowed.has(w) || list.some(a => {
+          if (w.length >= 4 && a.length >= 4 && (a.startsWith(w) || w.startsWith(a))) return true;
+          return 1 - lev(w, a) / Math.max(w.length, a.length) >= 0.7;   // 發音不準、聽錯一點點不算
+        });
+        let best = null;
+        texts.forEach(t => {
+          const odd = String(t).toLowerCase().split(/[^a-z']+/).filter(w => w && !ok(w));
+          if (best === null || odd.length < best.length) best = odd;
+        });
+        return best || [];
+      }
+      function heartsEl(stage) {
+        if (SG.el[stage] && document.body.contains(SG.el[stage])) return SG.el[stage];
+        const sec = document.getElementById('stage-' + stage);
+        if (!sec) return null;
+        const el = document.createElement('div');
+        el.className = 'sg-hearts';
+        el.setAttribute('aria-label', '愛心');
+        sec.insertBefore(el, sec.firstChild);
+        SG.el[stage] = el;
+        return el;
+      }
+      function drawHearts(stage, breakIdx) {
+        const el = heartsEl(stage); if (!el) return;
+        const h = SG.hearts[stage];
+        el.innerHTML = '<small>說英文愛心</small>' + [0, 1, 2, 3, 4].map(i =>
+          `<span class="${i >= h ? 'lost' : ''}${i === breakIdx ? ' breaking' : ''}">${i >= h ? '🤍' : '❤️'}</span>`).join('');
+      }
+      // 遊戲的 goStage() 每次進一關都會呼叫
+      function speakReset(stage) {
+        document.querySelector('.sg-over')?.remove();
+        if (!vocabOf(stage)) return;
+        SG.hearts[stage] = 5; SG.earned[stage] = 0;
+        drawHearts(stage);
+      }
+      function buzz() {
+        try {
+          const C = window.AudioContext || window.webkitAudioContext; if (!C) return;
+          const ac = buzz.ac || (buzz.ac = new C()), o = ac.createOscillator(), g = ac.createGain();
+          o.type = 'sawtooth'; o.frequency.setValueAtTime(220, ac.currentTime); o.frequency.linearRampToValueAtTime(140, ac.currentTime + 0.35);
+          g.gain.setValueAtTime(0.12, ac.currentTime); g.gain.exponentialRampToValueAtTime(0.001, ac.currentTime + 0.4);
+          o.connect(g).connect(ac.destination); o.start(); o.stop(ac.currentTime + 0.4);
+        } catch (e) {}
+      }
+      // 在 listenOnce 聽到話以後先檢查；說了奇怪的話回傳 true（遊戲就不用再判斷對錯）
+      function speakGuard(stage, texts, fbEl) {
+        const vocab = vocabOf(stage);
+        if (!vocab || !texts.length) return false;
+        if (SG.hearts[stage] === undefined) speakReset(stage);
+        const odd = oddWords(texts, vocab);
+        if (!odd.length) return false;
+        SG.hearts[stage] = Math.max(0, SG.hearts[stage] - 1);
+        const left = SG.hearts[stage];
+        drawHearts(stage, left);
+        buzz();
+        if (fbEl) fbEl.textContent = `🙉 我聽到奇怪的話「${odd.slice(0, 3).join(' ')}」！要好好說英文喔 💔` + (left ? ` 還有 ${left} 顆愛心` : '');
+        try { const b = document.querySelector('#stage-' + stage + ' .mic-btn, #micBtn' + stage); b && b.classList.add('nudge'); } catch (e) {}
+        if (left <= 0) setTimeout(() => speakOver(stage), 900);
+        return true;
+      }
+      function speakOver(stage) {
+        const lose = SG.earned[stage] || 0;
+        SG.earned[stage] = 0;
+        if (lose > 0) { try { if (typeof addStars === 'function') addStars(-lose); else add(-lose, '愛心用完了'); } catch (e) { add(-lose, '愛心用完了'); } }
+        const box = document.createElement('div');
+        box.className = 'sg-over';
+        box.innerHTML = `<div class="sg-card"><div class="sg-big">💔</div><div>愛心用完了！<br>說英文的時候不可以亂說話喔<br>這一關要重玩${lose > 0 ? `<br>扣掉這一關賺的 🪙 ${lose}` : ''}</div>
+          <button type="button">🔄 重玩這一關</button></div>`;
+        box.querySelector('button').onclick = () => { box.remove(); try { goStage(stage); } catch (e) { location.reload(); } };
+        document.body.appendChild(box);
+      }
+      const css = document.createElement('style');
+      css.textContent = `
+        img.me { object-fit: contain; object-position: 50% 100%; }
+        .job-pot { position: fixed; right: 8px; bottom: 12px; z-index: 8998; display: flex; align-items: center; gap: 5px;
+          background: #FFF8E1; border: 3px solid #F4B400; border-radius: 99px; padding: 3px 10px; box-shadow: 0 3px 8px rgba(0,0,0,0.2);
+          font-weight: 900; color: #7A4B00; cursor: pointer; font-size: 0.95rem; line-height: 1.2; opacity: 0.95; }
+        .job-pot span { display: flex; gap: 1px; font-size: 0.95rem; }
+        .job-pot i { font-style: normal; filter: grayscale(1); opacity: 0.35; }
+        .job-pot i.ok { filter: none; opacity: 1; }
+        .job-pot small { font-size: 0.66rem; color: #A0761F; }
+        .job-pot.paid { background: #E3F6EC; border-color: #2D9F6F; color: #1F6E4D; font-size: 0.85rem; }
+        .job-pot.bump { animation: jobBump 0.45s ease; }
+        @keyframes jobBump { 40% { transform: scale(1.15); } }
+        .job-done { position: fixed; inset: 0; z-index: 400; background: rgba(40,30,10,0.5); display: flex; align-items: center; justify-content: center; padding: 20px; }
+        .job-done .sg-card button { background: #2D9F6F; }
+        .sg-hearts { display: flex; justify-content: flex-end; align-items: center; gap: 1px; font-size: 1.15rem; margin: 0 0 4px; }
+        .sg-hearts small { font-size: 0.7rem; color: #9A7B6A; font-weight: 800; margin-right: 4px; }
+        .sg-hearts span { display: inline-block; transition: all 0.3s; }
+        .sg-hearts span.lost { filter: grayscale(1); opacity: 0.35; }
+        .sg-hearts span.breaking { animation: sgBreak 0.9s ease; }
+        @keyframes sgBreak { 30% { transform: scale(1.6) rotate(-15deg); } 60% { transform: scale(0.7) rotate(10deg); } }
+        .sg-over { position: fixed; inset: 0; z-index: 400; background: rgba(40,20,30,0.55); display: flex; align-items: center; justify-content: center; padding: 20px; }
+        .sg-card { background: #FFF; border-radius: 24px; padding: 22px 20px; text-align: center; font-weight: 800; font-size: 1.1rem; color: #4A3428;
+          line-height: 1.6; max-width: 320px; box-shadow: 0 10px 30px rgba(0,0,0,0.3); }
+        .sg-big { font-size: 3rem; }
+        .sg-card button { margin-top: 12px; border: none; border-radius: 99px; background: #E63946; color: #FFF; font-weight: 900; font-size: 1.1rem;
+          padding: 10px 22px; font-family: inherit; box-shadow: 0 4px 0 rgba(0,0,0,0.25); cursor: pointer; }
+        .wallet-badge { display: inline-flex; align-items: center; gap: 4px; cursor: pointer; text-decoration: none; color: inherit;
+          padding-left: 6px !important; user-select: none; }
+        .wallet-badge .wl-icon { width: 30px; height: 26px; flex-shrink: 0; filter: drop-shadow(0 2px 0 rgba(0,0,0,0.2)); }
+        .wallet-badge .wl-num { font-weight: 900; min-width: 1.2em; text-align: left; }
+        .wallet-badge.wl-bump .wl-icon { animation: wlBump 0.35s ease; }
+        .wallet-badge.wl-sad { animation: wlSad 0.5s ease; }
+        @keyframes wlBump { 40% { transform: scale(1.25, 0.85); } 70% { transform: scale(0.95, 1.1); } }
+        @keyframes wlSad { 20%, 60% { transform: translateX(-5px); } 40%, 80% { transform: translateX(5px); } }
+        .wl-float { position: fixed; top: 10px; right: 10px; z-index: 300; background: #3D2A5C !important; color: #FFF;
+          padding: 5px 12px; border-radius: 99px; box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+          transform: translateY(-80px); transition: transform 0.3s ease; }
+        .wl-float.on { transform: none; }
+        .wl-coin { position: fixed; width: 26px; height: 26px; margin: -13px 0 0 -13px; z-index: 310; pointer-events: none; }
+        .wl-coin svg { width: 100%; height: 100%; display: block; }
+        .wl-coin.in { animation: wlDrop 0.55s cubic-bezier(0.5, 0, 0.9, 0.6) forwards; }
+        .wl-coin.out { animation: wlFly 0.9s ease-out forwards; }
+        @keyframes wlDrop { 0% { transform: translateY(-120px) rotateY(0deg) scale(1.1); opacity: 0; }
+          15% { opacity: 1; } 90% { transform: translateY(-2px) rotateY(540deg) scale(0.9); opacity: 1; }
+          100% { transform: translateY(4px) rotateY(720deg) scale(0.4); opacity: 0; } }
+        @keyframes wlFly { 0% { transform: none; opacity: 1; filter: none; }
+          100% { transform: translate(34px, 70px) rotate(200deg) scale(0.7); opacity: 0; filter: grayscale(1); } }
+        .coin-float { position: fixed; z-index: 320; pointer-events: none; font-weight: 900; font-size: 1rem;
+          padding: 1px 8px; border-radius: 99px; color: #FFF; white-space: nowrap; animation: coinFloat 1.5s ease-out forwards; }
+        .coin-float.plus { background: #2D9F6F; }
+        .coin-float.minus { background: #E63946; }
+        @keyframes coinFloat { 0% { opacity: 0; } 15% { opacity: 1; } 70% { opacity: 1; } 100% { opacity: 0; margin-top: 18px; } }
+        .bk-wrap { position: fixed; inset: 0; z-index: 400; background: rgba(30, 20, 50, 0.55); display: flex;
+          align-items: center; justify-content: center; padding: 16px; font-family: inherit; }
+        .bk { width: 100%; max-width: 420px; max-height: 88vh; display: flex; flex-direction: column; background: #FFFDF6;
+          border-radius: 10px 20px 20px 10px; border-left: 14px solid #1F6E5A; box-shadow: 0 12px 30px rgba(0,0,0,0.35);
+          overflow: hidden; color: #3A2A1A; animation: bkIn 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275); }
+        @keyframes bkIn { from { transform: scale(0.7) rotate(-3deg); opacity: 0; } to { transform: none; opacity: 1; } }
+        .bk-cover { display: flex; justify-content: space-between; align-items: center; background: #2D8A6F; color: #FFF;
+          padding: 10px 16px; font-weight: 800; }
+        .bk-cover b { font-size: 1.3rem; letter-spacing: 0.4em; }
+        .bk-owner { padding: 8px 16px 0; font-weight: 700; color: #6B5A48; }
+        .bk-owner b { color: #3A2A1A; font-size: 1.15rem; border-bottom: 2px dotted #B9A78F; padding: 0 6px; }
+        .bk-total { display: flex; align-items: center; justify-content: center; gap: 8px; margin: 8px 16px; padding: 6px;
+          background: #FFF3CD; border-radius: 14px; font-weight: 800; color: #6B5A48; }
+        .bk-total .wl-icon { width: 40px; height: 34px; }
+        .bk-total b { font-size: 1.9rem; color: #B7791F; }
+        .bk-table { overflow-y: auto; margin: 0 10px; border: 2px solid #E5DCCB; border-radius: 10px; flex: 1; min-height: 120px;
+          background: repeating-linear-gradient(180deg, #FFFDF6 0 33px, #F2ECDD 33px 34px); }
+        .bk table { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
+        .bk th { position: sticky; top: 0; background: #E8F3EE; color: #1F6E5A; padding: 6px 2px; font-weight: 800; white-space: nowrap; font-size: 0.78rem; }
+        .bk td { padding: 0 3px; height: 34px; text-align: center; white-space: nowrap; }
+        .bk td.bk-note { text-align: left; white-space: normal; line-height: 1.2; }
+        .bk td.bk-in { color: #2D9F6F; font-weight: 800; }
+        .bk td.bk-out { color: #E63946; font-weight: 800; }
+        .bk td.bk-empty { color: #8C7362; font-weight: 700; padding: 20px; }
+        .bk-btns { display: flex; gap: 8px; padding: 12px; }
+        .bk-btn { flex: 1; border: none; cursor: pointer; border-radius: 14px; padding: 10px; font-weight: 900; font-size: 1rem;
+          text-align: center; text-decoration: none; font-family: inherit; }
+        .bk-btn.shop { background: #7B4FC9; color: #FFF; }
+        .bk-btn.close { background: #EEE7DA; color: #3A2A1A; }
+        .pf-wrap { position: fixed; inset: 0; z-index: 500; display: flex; align-items: center; justify-content: center; padding: 16px;
+          background: radial-gradient(circle at 30% 20%, rgba(255, 209, 102, 0.5), transparent 60%), rgba(60, 35, 20, 0.6); }
+        .pf { width: 100%; max-width: 380px; background: #FFF8EE; border: 5px solid #F4A261; border-radius: 28px; padding: 18px 18px 20px;
+          text-align: center; color: #4A3525; animation: bkIn 0.35s cubic-bezier(0.175, 0.885, 0.32, 1.275); font-family: inherit; }
+        .pf-title { font-size: 1.35rem; font-weight: 900; color: #6D4C3D; margin-bottom: 10px; }
+        .pf-label { display: block; font-weight: 800; color: #8C7362; margin: 8px 0 6px; }
+        .pf-name { width: 100%; font-size: 1.4rem; font-weight: 800; text-align: center; padding: 10px; border-radius: 16px;
+          border: 3px solid #E8D5C0; background: #FFF; color: #4A3525; font-family: inherit; outline: none; }
+        .pf-name:focus { border-color: #F4A261; }
+        .pf-pick { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+        .pf-kid { border: 4px solid #EADFD2; background: #FFF; border-radius: 20px; padding: 8px 6px 6px; cursor: pointer;
+          font-family: inherit; color: #4A3525; transition: transform 0.15s; }
+        .pf-kid img { width: 100%; height: 150px; object-fit: contain; display: block; }
+        .pf-kid span { display: block; font-weight: 900; font-size: 1.15rem; margin-top: 4px; }
+        .pf-kid.on { border-color: #52B788; background: #EAF7EF; transform: scale(1.04); }
+        .pf-kid.on span::before { content: '✔ '; color: #2D9F6F; }
+        .pf-go { margin-top: 14px; width: 100%; border: none; border-radius: 18px; padding: 12px; font-size: 1.25rem; font-weight: 900;
+          background: #52B788; color: #FFF; box-shadow: 0 5px 0 #2D7A57; cursor: pointer; font-family: inherit; }
+        .pf-go:disabled { background: #CFC6BC; box-shadow: 0 5px 0 #A99F95; }`;
+      document.head.appendChild(css);
+      if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', setupBadges);
+      else setupBadges();
+      /* ---------- 配件：疊在小店長圖上（位置是小店長圖片寬高的百分比，x 是中心點） ---------- */
+      const ACC = {
+        acc_hat:        { slot: 'head',  x: 50, y: -10, w: 66, z: 1 },
+        acc_headband:   { slot: 'head',  x: 50, y: -2,  w: 64, z: 1 },
+        acc_sunglasses: { slot: 'eyes',  x: 50, y: 24.5, w: 48, z: 1, noBack: true },
+        acc_scarf:      { slot: 'neck',  x: 50, y: 41,  w: 48, z: 1 },
+        acc_shoes:      { slot: 'feet',  x: 50, y: 85,  w: 64, z: 1 },
+        acc_backpack:   { slot: 'back',  x: 76, y: 34,  w: 44, z: 0, back: { x: 50, y: 34, w: 50, z: 1 } },
+        acc_wings:      { slot: 'back',  x: 50, y: 14,  w: 150, z: 0, back: { x: 50, y: 14, w: 150, z: 1 } },
+        acc_umbrella:   { slot: 'hand',  x: 70, y: -40, w: 80, z: 1, rot: 12 },
+        acc_nurse_cap:  { slot: 'head',  x: 50, y: -4,  w: 52, z: 1 },
+        acc_stethoscope:{ slot: 'neck',  x: 56, y: 44,  w: 34, z: 1, rot: -8 },
+        acc_pilot_cap:  { slot: 'head',  x: 50, y: -7,  w: 58, z: 1 },
+        acc_neck_pillow:{ slot: 'neck',  x: 50, y: 42.5, w: 46, z: 1 },
+        acc_flower_crown:{ slot: 'head', x: 50, y: 4, w: 64, z: 1 },
+        acc_straw_hat:  { slot: 'head',  x: 50, y: -3, w: 72, z: 1 },
+      };
+      // 每張小店長圖的頭在哪裡（圖片高度的 %）：top 頭頂、eye 眼睛、neck 脖子；hx 臉的中心（寬度 %）
+      // 上面 ACC 的位置是照 girl（top 3, eye 30, neck 43, hx 48）調的，別的圖照這個表移過去
+      const ANCHOR = {
+        girl: [3, 30, 43, 48], girl_pink: [3, 30, 43, 48], girl_mint: [3, 30, 43, 48], girl_strawberry: [3, 35, 47, 48],
+        boy: [3, 34, 46, 51], boy_blueberry: [2, 34, 45, 54], boy_caramel: [2, 32, 42, 50], boy_matcha: [2, 31, 41, 45],
+        girl_back: [3, 30, 46, 50], girl_pink_back: [3, 30, 44, 48], girl_mint_back: [2, 30, 44, 50], girl_strawberry_back: [3, 30, 47, 52],
+        boy_back: [2, 30, 47, 50], boy_blueberry_back: [2, 30, 47, 46], boy_caramel_back: [2, 30, 40, 46], boy_matcha_back: [2, 30, 44, 50],
+        girl_front_right: [3, 31, 45, 52], girl_pink_front_right: [3, 31, 45, 52], girl_mint_front_right: [3, 33, 46, 52], girl_strawberry_front_right: [3, 35, 50, 55],
+        boy_front_right: [2, 37, 50, 55], boy_blueberry_front_right: [3, 38, 50, 55], boy_caramel_front_right: [2, 32, 45, 55], boy_matcha_front_right: [2, 35, 48, 55],
+        girl_back_right: [2, 30, 47, 50], girl_pink_back_right: [2, 30, 46, 50], girl_mint_back_right: [2, 30, 46, 50], girl_strawberry_back_right: [2, 30, 47, 50],
+        boy_back_right: [2, 30, 45, 50], boy_blueberry_back_right: [2, 30, 47, 48], boy_caramel_back_right: [2, 30, 40, 48], boy_matcha_back_right: [2, 30, 44, 52],
+      };
+      const REF = [3, 30, 43, 48];
+      // 回傳 { behind, front } 兩層 HTML：behind 放在小店長圖後面，front 放在前面
+      // key = 現在顯示的是哪一張小店長圖（例如 boy_matcha_back），沒給就用自己的正面／背面
+      function accLayers(IMG, back, over, key) {
+        const a = Object.assign({}, data().acc || {}, over || {});
+        const out = { behind: '', front: '' };
+        if (!key) key = avatar() + (back ? '_back' : '');
+        const A = ANCHOR[key] || ANCHOR[key.replace(/^(girl|boy)_(pink|mint|strawberry|blueberry|caramel|matcha)/, '$1')] || REF;
+        Object.values(a).forEach(id => {
+          const L = ACC[id]; if (!L || !IMG[id]) return;
+          if (back && L.noBack) return;
+          const P = back && L.back ? L.back : L;
+          // 頭上的東西跟著頭頂、眼鏡跟著眼睛、圍巾跟著脖子移動
+          const dy = L.slot === 'head' || L.slot === 'hand' ? A[0] - REF[0] : L.slot === 'eyes' ? A[1] - REF[1] : L.slot === 'neck' || L.slot === 'back' ? A[2] - REF[2] : 0;
+          const dx = L.slot === 'head' || L.slot === 'eyes' || L.slot === 'neck' ? A[3] - REF[3] : 0;
+          out[P.z ? 'front' : 'behind'] += `<img class="acc-l" src="${IMG[id]}" alt="" style="position:absolute;left:${P.x + dx}%;top:${P.y + dy}%;width:${P.w}%;height:auto;max-width:none;transform:translateX(-50%)${L.rot ? ` rotate(${L.rot}deg)` : ''};pointer-events:none">`;
+        });
+        return out;
+      }
+      /* ---------- 怎麼玩：每一關開始時，畫面下面出現說明卡（跟語音說的一樣），關掉後留一個 ❓ 可以再打開 ---------- */
+      let howEl = null, howQ = null, howReplay = null;
+      // replay：再聽一次要做什麼；'tts' = 用手機的語音唸中文。key：只有第一次來才自動打開，之後只留 ❓
+      function ttsZh(t) { try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(t); u.lang = 'zh-TW'; u.rate = 1; speechSynthesis.speak(u); } catch (e) {} }
+      function howTo(text, replay, key) {
+        if (replay === 'tts') replay = () => ttsZh(text);
+        if (!howEl) {
+          const st = document.createElement('style');
+          st.textContent = `.howto { position: fixed; left: 50%; bottom: 12px; transform: translateX(-50%); width: min(94vw, 520px); z-index: 9000;
+              background: #FFFDF5; border: 4px solid #F4B400; border-radius: 22px; padding: 12px 14px 10px; box-shadow: 0 8px 24px rgba(0,0,0,0.25);
+              font-family: inherit; color: #4A3428; animation: howIn 0.35s ease-out; }
+            .howto h4 { margin: 0 0 4px; font-size: 1.05rem; color: #C77B00; }
+            .howto p { margin: 0; font-size: 1.02rem; font-weight: 700; line-height: 1.5; }
+            .howto .hb { display: flex; gap: 8px; margin-top: 10px; }
+            .howto button { flex: 1; border: none; border-radius: 99px; padding: 9px 6px; font-size: 1.02rem; font-weight: 900; cursor: pointer; font-family: inherit; }
+            .howto .h-say { background: #E8F4FF; color: #2B6CB0; } .howto .h-ok { background: #52B788; color: #FFF; box-shadow: 0 4px 0 #2D7A57; }
+            .howq { position: fixed; left: 12px; bottom: 86px; z-index: 8999; width: 48px; height: 48px; border-radius: 50%; border: 3px solid #F4B400;
+              background: #FFFDF5; font-size: 1.5rem; box-shadow: 0 4px 10px rgba(0,0,0,0.2); cursor: pointer; }
+            @keyframes howIn { from { transform: translate(-50%, 40px); opacity: 0; } to { transform: translate(-50%, 0); opacity: 1; } }`;
+          document.head.appendChild(st);
+          howEl = document.createElement('div'); howEl.className = 'howto'; howEl.style.display = 'none';
+          howQ = document.createElement('button'); howQ.className = 'howq'; howQ.textContent = '❓'; howQ.title = '怎麼玩'; howQ.style.display = 'none';
+          howQ.onclick = () => { howEl.style.display = ''; howQ.style.display = 'none'; if (howReplay) howReplay(); };
+          document.body.appendChild(howEl); document.body.appendChild(howQ);
+        }
+        howReplay = replay || null;
+        howEl.innerHTML = `<h4>💡 怎麼玩</h4><p></p><div class="hb">${replay ? '<button class="h-say">🔊 再聽一次</button>' : ''}<button class="h-ok">👌 知道了</button></div>`;
+        howEl.querySelector('p').textContent = text;
+        if (replay) howEl.querySelector('.h-say').onclick = () => replay();
+        howEl.querySelector('.h-ok').onclick = () => { howEl.style.display = 'none'; howQ.style.display = ''; };
+        let seen = false;
+        if (key) { try { seen = !!localStorage.getItem('happyTown.how.' + key); localStorage.setItem('happyTown.how.' + key, '1'); } catch (e) {} }
+        howEl.style.display = seen ? 'none' : ''; howQ.style.display = seen ? '' : 'none';
+        // 說明卡打開時就唸出來；手機不准還沒點過畫面就出聲音，所以第一次點畫面時再唸
+        // （遊戲關卡的說明是遊戲自己在唸的，不要再唸一次，不然會「唸→開卡→唸」一直循環）
+        if (!seen && replay && key) {
+          let spoke = false;
+          const go = e => {
+            document.removeEventListener('pointerdown', go, true);
+            if (spoke || howEl.style.display === 'none' || (e && e.target.closest && e.target.closest('.howto button'))) return;
+            spoke = true; replay();
+          };
+          try { if (navigator.userActivation && navigator.userActivation.hasBeenActive) { spoke = true; replay(); } } catch (e) {}
+          if (!spoke) document.addEventListener('pointerdown', go, true);
+        }
+      }
+      return { data, save, add, render, setupBadges, openBook, avatar, askProfile, ensureProfile, speakGuard, speakReset, oddWords, ACC, accLayers, howTo, get coins() { return data().coins; } };
+    })();
+
+    const IMG = {
+      "girl": "../images/kids/girl.webp?v=7b5cea1f",
+      "boy": "../images/kids/boy.webp?v=62fe7639",
+      "girl_pink": "../images/kids/girl_pink.webp?v=62c0217c",
+      "girl_mint": "../images/kids/girl_mint.webp?v=6d007bc2",
+      "girl_strawberry": "../images/kids/girl_strawberry.webp?v=eeede37d",
+      "boy_caramel": "../images/kids/boy_caramel.webp?v=b8ec17ff",
+      "boy_blueberry": "../images/kids/boy_blueberry.webp?v=4950b23e",
+      "boy_matcha": "../images/kids/boy_matcha.webp?v=b18dd207",
+      "boy_pilot": "../images/kids/boy_pilot.webp?v=0dd6f840",
+      "girl_pilotg": "../images/kids/girl_pilotg.webp?v=bcd47dd5",
+      "room_blue": "../images/home/room_blue.webp?v=6ac636c9",
+      "room_mint": "../images/home/room_mint.webp?v=9d1ea8d6",
+      "room_pink": "../images/home/room_pink.webp?v=52c13d45",
+      "room_wood": "../images/home/room_wood.webp?v=226b8e31",
+      "pet_bird": "../images/pets/pet_bird.webp?v=d7b9477a",
+      "pet_cat": "../images/pets/pet_cat.webp?v=3af37ba8",
+      "pet_dog": "../images/pets/pet_dog.webp?v=38c68c8a",
+      "pet_goldfish": "../images/pets/pet_goldfish.webp?v=e8878c82",
+      "pet_hamster": "../images/pets/pet_hamster.webp?v=aedb96aa",
+      "pet_rabbit": "../images/pets/pet_rabbit.webp?v=ef03768d",
+      "pet_turtle": "../images/pets/pet_turtle.webp?v=428ff9ce",
+      "acc_backpack": "../images/acc/acc_backpack.webp?v=ca841568",
+      "acc_flower_crown": "../images/acc/acc_flower_crown.webp?v=191efac4",
+      "acc_hat": "../images/acc/acc_hat.webp?v=5004a76e",
+      "acc_headband": "../images/acc/acc_headband.webp?v=7932da0e",
+      "acc_neck_pillow": "../images/acc/acc_neck_pillow.webp?v=1c1dc835",
+      "acc_nurse_cap": "../images/acc/acc_nurse_cap.webp?v=2a1d244f",
+      "acc_pilot_cap": "../images/acc/acc_pilot_cap.webp?v=d5a22e05",
+      "acc_scarf": "../images/acc/acc_scarf.webp?v=b3d62ae8",
+      "acc_shoes": "../images/acc/acc_shoes.webp?v=fb35d3d0",
+      "acc_stethoscope": "../images/acc/acc_stethoscope.webp?v=d4484cbd",
+      "acc_straw_hat": "../images/acc/acc_straw_hat.webp?v=3cbdead7",
+      "acc_sunglasses": "../images/acc/acc_sunglasses.webp?v=9a4f7f7a",
+      "acc_umbrella": "../images/acc/acc_umbrella.webp?v=df7835b2",
+      "acc_wings": "../images/acc/acc_wings.webp?v=adf3a866"
+};
+    const AUDIO = {};
+    const $ = id => document.getElementById(id);
+    window.addEventListener('pageshow', e => { if (e.persisted) location.reload(); });
+
+    /* ---------- 單字：家裡的東西，和它在哪個房間 ---------- */
+    const ROOMS = {
+      living: { en: 'the living room', zh: '客廳' }, kitchen: { en: 'the kitchen', zh: '廚房' }, bedroom: { en: 'the bedroom', zh: '臥室' },
+      bathroom: { en: 'the bathroom', zh: '浴室' }, balcony: { en: 'the balcony', zh: '陽台' }
+    };
+    const THINGS = {
+      tv: { en: 'TV', a: 'a', zh: '電視', ico: '📺' }, sofa: { en: 'sofa', a: 'a', zh: '沙發', ico: '🛋️' }, table: { en: 'table', a: 'a', zh: '桌子', ico: '🪑' },
+      fridge: { en: 'fridge', a: 'a', zh: '冰箱', ico: '🧊' }, bed: { en: 'bed', a: 'a', zh: '床', ico: '🛏️' }, desk: { en: 'desk', a: 'a', zh: '書桌', ico: '💻' },
+      closet: { en: 'closet', a: 'a', zh: '衣櫃', ico: '👕' }, toilet: { en: 'toilet', a: 'a', zh: '馬桶', ico: '🚽' }, bathtub: { en: 'bathtub', a: 'a', zh: '浴缸', ico: '🛁' },
+      window: { en: 'window', a: 'a', zh: '窗戶', ico: '🪟' }, lamp: { en: 'lamp', a: 'a', zh: '燈', ico: '💡' }, chair: { en: 'chair', a: 'a', zh: '椅子', ico: '🪑' },
+      plant: { en: 'plant', a: 'a', zh: '盆栽', ico: '🪴' }, mirror: { en: 'mirror', a: 'a', zh: '鏡子', ico: '🪞' }, door: { en: 'door', a: 'a', zh: '門', ico: '🚪' }
+    };
+    // 四種裝潢：每張圖裡東西的位置（x、y 是圖的百分比）、小主人站的地方
+    const STYLES = {
+      wood: { zh: '溫暖木頭', en: 'Cozy Wood', price: 0, kid: [45, 59], pet: [51, 61], spots: [
+        ['tv', 10, 43, 'living'], ['sofa', 20, 54, 'living'], ['table', 30, 61, 'living'], ['fridge', 34, 30, 'kitchen'], ['window', 55, 13, 'kitchen'],
+        ['desk', 64, 32, 'bedroom'], ['lamp', 59, 23, 'bedroom'], ['bed', 64, 52, 'bedroom'], ['closet', 75, 28, 'bedroom'],
+        ['toilet', 87, 48, 'bathroom'], ['mirror', 94, 36, 'bathroom'], ['chair', 47, 73, 'balcony'], ['plant', 49, 86, 'balcony']] },
+      blue: { zh: '藍色天空', en: 'Blue Sky', price: 200, kid: [37, 75], pet: [43, 77], spots: [
+        ['tv', 25, 38, 'living'], ['sofa', 34, 51, 'living'], ['table', 45, 57, 'living'], ['fridge', 58, 27, 'kitchen'], ['window', 41, 15, 'kitchen'],
+        ['closet', 65, 21, 'bedroom'], ['bed', 71, 45, 'bedroom'], ['lamp', 82, 39, 'bedroom'], ['desk', 89, 50, 'bedroom'],
+        ['toilet', 68, 71, 'bathroom'], ['mirror', 57, 59, 'bathroom'], ['chair', 18, 63, 'balcony'], ['plant', 7, 59, 'balcony']] },
+      mint: { zh: '薄荷花園', en: 'Mint Garden', price: 200, kid: [59, 52], pet: [64, 53], spots: [
+        ['tv', 32, 31, 'living'], ['sofa', 41, 50, 'living'], ['table', 48, 57, 'living'], ['lamp', 29, 43, 'living'], ['fridge', 62, 24, 'kitchen'],
+        ['window', 43, 19, 'kitchen'], ['closet', 70, 28, 'bedroom'], ['bed', 79, 47, 'bedroom'], ['mirror', 91, 40, 'bedroom'],
+        ['toilet', 69, 69, 'bathroom'], ['bathtub', 80, 73, 'bathroom'], ['chair', 14, 50, 'balcony'], ['plant', 48, 82, 'balcony']] },
+      pink: { zh: '粉紅甜心', en: 'Pink Sweetie', price: 200, kid: [39, 42], pet: [44, 44], spots: [
+        ['sofa', 18, 49, 'living'], ['table', 26, 56, 'living'], ['tv', 48, 47, 'living'], ['door', 23, 73, 'living'], ['fridge', 47, 23, 'kitchen'],
+        ['window', 30, 27, 'kitchen'], ['closet', 54, 15, 'bedroom'], ['mirror', 64, 19, 'bedroom'], ['bed', 67, 38, 'bedroom'], ['lamp', 76, 32, 'bedroom'],
+        ['bathtub', 82, 49, 'bathroom'], ['toilet', 86, 55, 'bathroom'], ['plant', 62, 64, 'balcony'], ['chair', 48, 76, 'balcony']] }
+    };
+    const ORDER = ['wood', 'blue', 'mint', 'pink'];
+
+    const W = Wallet.data();
+    const ownedRoom = id => STYLES[id].price === 0 || W.owned.includes('room_' + id);
+    const curStyle = () => (W.room && STYLES[W.room] && ownedRoom(W.room)) ? W.room : 'wood';
+
+    /* ---------- 聲音 ---------- */
+    let speakId = 0;
+    function sayEn(text, rate = 0.9, onEnd) {
+      const id = ++speakId;
+      try {
+        const s = window.speechSynthesis; if (!s) { onEnd && onEnd(); return; }
+        s.cancel();
+        const u = new SpeechSynthesisUtterance(text); u.lang = 'en-US'; u.rate = rate;
+        const v = s.getVoices().find(v => /^en[-_]US/i.test(v.lang)); if (v) u.voice = v;
+        if (onEnd) { let done = false; const f = () => { if (!done && id === speakId) { done = true; onEnd(); } }; u.onend = f; setTimeout(f, 5000); }
+        s.speak(u);
+      } catch (e) { onEnd && onEnd(); }
+    }
+    let ac = null;
+    function beep(freqs, dur = 0.12, type = 'sine', vol = 0.16) {
+      try {
+        ac = ac || new (window.AudioContext || window.webkitAudioContext)();
+        freqs.forEach((f, i) => {
+          const o = ac.createOscillator(), g = ac.createGain(), t = ac.currentTime + i * dur;
+          o.type = type; o.frequency.value = f; g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+          o.connect(g).connect(ac.destination); o.start(t); o.stop(t + dur + 0.02);
+        });
+      } catch (e) {}
+    }
+    let lastSay = 'Welcome home!';
+    function show(ico, en, zh, speak = true) {
+      $('sayIco').textContent = ico; $('sayEn').textContent = en; $('sayZh').textContent = zh;
+      lastSay = en; if (speak) sayEn(en);
+    }
+    $('again').onclick = () => sayEn(lastSay, 0.75);
+
+    /* ---------- 畫房間 ---------- */
+    let style = curStyle(), mode = 'tap';
+    function drawRoom() {
+      const S = STYLES[style], room = $('room');
+      $('roomBg').src = IMG['room_' + style];
+      room.querySelectorAll('.spot, .kid, .petme, .tag').forEach(e => e.remove());
+      S.spots.forEach(([k, x, y, r]) => {
+        const b = document.createElement('button');
+        b.className = 'spot'; b.dataset.k = k; b.dataset.r = r;
+        b.style.left = x + '%'; b.style.top = y + '%';
+        b.setAttribute('aria-label', THINGS[k].zh);
+        b.onclick = () => tapSpot(b);
+        room.appendChild(b);
+      });
+      // 小主人（穿著買的衣服，戴著配件）
+      const key = Wallet.avatar(), src = IMG[key] || IMG[W.gender || 'girl'];
+      if (src) {
+        const k = document.createElement('div'); k.className = 'kid';
+        k.style.left = S.kid[0] + '%'; k.style.top = S.kid[1] + '%';
+        const L = Wallet.accLayers(IMG, false, null, IMG[key] ? key : (W.gender || 'girl'));
+        k.innerHTML = `<div class="shadow"></div><div class="body">${L.behind}<img src="${src}" alt="我">${L.front}</div>`;
+        room.appendChild(k);
+      }
+      // 寵物陪在旁邊
+      if (W.pet && W.owned.includes(W.pet) && IMG[W.pet]) {
+        const p = document.createElement('div'); p.className = 'petme';
+        p.style.left = S.pet[0] + '%'; p.style.top = S.pet[1] + '%';
+        p.innerHTML = `<img src="${IMG[W.pet]}" alt="">`;
+        room.appendChild(p);
+      }
+    }
+    function flashTag(b, text) {
+      $('room').querySelectorAll('.tag').forEach(e => e.remove());
+      const t = document.createElement('div'); t.className = 'tag'; t.textContent = text;
+      t.style.left = b.style.left; t.style.top = b.style.top;
+      $('room').appendChild(t);
+      setTimeout(() => t.remove(), 2200);
+      b.classList.remove('pop'); void b.offsetWidth; b.classList.add('pop');
+    }
+    const cap = s => s[0].toUpperCase() + s.slice(1);
+
+    /* ---------- 點點看：點東西，聽英文（東西＋在哪個房間） ---------- */
+    function tapSpot(b) {
+      const T = THINGS[b.dataset.k], R = ROOMS[b.dataset.r];
+      if (mode === 'find') return checkFind(b);
+      b.classList.add('seen');
+      if ($('room').querySelectorAll('.spot:not(.seen)').length === 0) $('room').classList.remove('hint');
+      beep([660, 990], 0.07);
+      flashTag(b, `${T.ico} ${T.en}`);
+      show(T.ico, `${cap(T.a)} ${T.en}. It is in ${R.en}.`, `${T.zh}・在${R.zh}`);
+    }
+
+    /* ---------- 找找看：聽英文，找到東西（6 題，找完拿金幣） ---------- */
+    const FIND_N = 6, FIND_PAY = 6;
+    let F = null;
+    function setMode(m) {
+      mode = m;
+      $('mTap').classList.toggle('on', m === 'tap'); $('mFind').classList.toggle('on', m === 'find');
+      $('progress').classList.toggle('hidden', m !== 'find');
+      $('room').classList.toggle('hint', m === 'tap' && $('room').querySelectorAll('.spot:not(.seen)').length > 0);
+      if (m === 'find') startFind();
+      else { F = null; show('👆', 'Tap and listen!', '點點家裡的東西，聽聽英文怎麼說'); }
+    }
+    function startFind() {
+      const keys = [...new Set(STYLES[style].spots.map(s => s[0]))].sort(() => Math.random() - 0.5).slice(0, FIND_N);
+      F = { keys, i: 0, miss: 0, busy: false };
+      renderProgress(); askFind();
+    }
+    function renderProgress() {
+      $('progress').innerHTML = F.keys.map((_, i) => `<i class="${i < F.i ? 'on' : ''}">⭐</i>`).join('');
+    }
+    function askFind() {
+      const T = THINGS[F.keys[F.i]];
+      F.miss = 0; F.busy = false;
+      show('🔎', `Where is the ${T.en}?`, `找一找：${T.en} 在哪裡？`);
+    }
+    function checkFind(b) {
+      if (!F || F.busy) return;
+      const k = F.keys[F.i], T = THINGS[k];
+      if (b.dataset.k === k) {
+        F.busy = true;
+        beep([784, 1047, 1319], 0.09);
+        flashTag(b, `${T.ico} ${T.en}`);
+        F.i++; renderProgress();
+        show('🎉', `Yes! Here is the ${T.en}. It is in ${ROOMS[b.dataset.r].en}.`, `答對了！${T.zh}在${ROOMS[b.dataset.r].zh}`);
+        if (F.i >= FIND_N) setTimeout(finishFind, 2600);
+        else setTimeout(askFind, 3000);
+      } else {
+        F.miss++;
+        b.classList.remove('bad'); void b.offsetWidth; b.classList.add('bad');
+        beep([220, 180], 0.12, 'triangle');
+        const O = THINGS[b.dataset.k];
+        if (F.miss >= 2) {   // 錯兩次：讓對的東西閃一下
+          const right = [...$('room').querySelectorAll('.spot')].find(s => s.dataset.k === k);
+          if (right) { right.classList.remove('seen'); right.classList.remove('pop'); void right.offsetWidth; right.classList.add('pop'); }
+        }
+        show('🙅', `That is ${O.a} ${O.en}. Where is the ${T.en}?`, `那是${O.zh}喔！再找找 ${T.en}`);
+      }
+    }
+    function finishFind() {
+      // 一天只能領一次獎金（不然一直在家找東西就能賺錢）
+      const day = new Date().toDateString(); let paid = false;
+      try { paid = localStorage.getItem('happyTown.homeFind') === day; if (!paid) localStorage.setItem('happyTown.homeFind', day); } catch (e) {}
+      if (!paid) Wallet.add(FIND_PAY, '找東西');
+      show('🏆', 'Great job! You found them all!', paid ? '全部找到了！今天的獎金已經領過囉，明天再來 😊' : `全部找到了！🪙 +${FIND_PAY}（一天一次）`);
+      beep([523, 659, 784, 1047], 0.12);
+      F = null;
+      setTimeout(() => { if (mode === 'find' && !F) startFind(); }, 4500);
+    }
+
+    /* ---------- 換裝潢 ---------- */
+    function openDeco() {
+      $('short').textContent = '';
+      $('styles').innerHTML = ORDER.map(id => {
+        const S = STYLES[id], own = ownedRoom(id);
+        return `<button class="sty${own ? ' mine' : ''}${id === style ? ' now' : ''}" data-id="${id}"><img src="${IMG['room_' + id]}" alt="">` +
+          `<b>${S.zh}</b><small>${S.en}</small><span class="price">${own ? (id === style ? '住在這裡' : '✔ 已經有了，點我換') : '🪙 ' + S.price}</span></button>`;
+      }).join('');
+      $('styles').querySelectorAll('.sty').forEach(b => b.onclick = () => pickStyle(b.dataset.id));
+      $('sheet').classList.remove('hidden');
+    }
+    function closeDeco() { $('sheet').classList.add('hidden'); }
+    function pickStyle(id) {
+      const S = STYLES[id];
+      if (!ownedRoom(id)) {
+        if (W.coins < S.price) { $('short').textContent = `金幣不夠喔！還差 🪙 ${S.price - W.coins}，去打工賺錢吧 💪`; beep([220, 180], 0.12, 'triangle'); return; }
+        Wallet.add(-S.price, '裝潢：' + S.zh);
+        W.owned.push('room_' + id);
+      }
+      W.room = id; Wallet.save();
+      style = id; drawRoom(); closeDeco();
+      beep([523, 784, 1047], 0.1);
+      show('🎨', `My new room! ${S.en}!`, `換成「${S.zh}」了！`);
+      if (mode === 'find') startFind();
+      else $('room').classList.add('hint');
+    }
+
+    function start() {
+      drawRoom();
+      Wallet.setupBadges();
+      const name = (W.name || '').replace(/[<>&"]/g, '');
+      show('🏠', `Welcome home${name ? ', ' + name : ''}!`, '歡迎回家！點點家裡的東西，聽聽英文怎麼說', false);
+    }
+    if (!Wallet.ensureProfile({ girl: IMG.girl, boy: IMG.boy }, start)) start();
+    Wallet.howTo('這是你的家！「👆 點點看」：點家裡的東西，會聽到它的英文和在哪個房間。「🔎 找找看」：聽英文，找出那個東西，6 個都找到就有金幣（一天一次）。按「🎨 換裝潢」可以用金幣把家換成不同的風格喔！', 'tts', 'home');
+  </script>
+</body>
+</html>

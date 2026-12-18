@@ -94,6 +94,13 @@ GAMES = {
                   + ['flower/' + p.stem for p in sorted((root / 'images' / 'flower').glob('*.webp'))],
         'audio': [('hotel', ['h_no', 'h_thanks']), ('cafe', ['zh_retry', 'zh_clear', 'yes_please'] + LETTERS)],
     },
+    'home': {
+        # 我的家：images/home/room_<裝潢>.webp（娃娃屋圖），小主人穿的衣服、配件、寵物
+        'images': KIDS + ['home/' + p.stem for p in sorted((root / 'images' / 'home').glob('*.webp'))]
+                  + ['pets/' + p.stem for p in sorted((root / 'images' / 'pets').glob('*.webp'))]
+                  + ['acc/' + p.stem for p in sorted((root / 'images' / 'acc').glob('*.webp'))],
+        'audio': [],
+    },
     'town': {
         # 小鎮地圖：動物居民、小店長、交通工具；images/town/b_<建築>.webp 有圖就用圖，沒有就畫方塊
         'images': ['penguin', 'frog', 'chick', 'koala', 'pig'] + KIDS + [k + '_back' for k in KIDS]   # 背面：往遠處走的時候用

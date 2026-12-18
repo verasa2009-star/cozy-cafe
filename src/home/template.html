@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>我的家 My Home</title>
+  <style>
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    :root { --main: #A0673A; --dark: #6D4423; --text: #4A3525; --muted: #8C7362; --gold: #F4B400; --green: #2D9F6F; }
+    body { margin: 0; min-height: 100vh; font-family: 'Segoe UI', 'PingFang TC', 'Microsoft JhengHei', sans-serif;
+      background: linear-gradient(180deg, #FFF1E2 0%, #FFF8F0 100%); color: var(--text); }
+    header { position: sticky; top: 0; z-index: 20; padding: 8px 12px 0; background: #FFF1E2; }
+    .awning { height: 18px; border-radius: 12px 12px 0 0; background: repeating-linear-gradient(90deg, #E9B98C 0 22px, #FFF 22px 44px); box-shadow: inset 0 -4px 0 rgba(0,0,0,0.08); }
+    .top-bar { display: flex; align-items: center; gap: 8px; background: var(--main); color: #FFF; padding: 8px 12px; border-radius: 0 0 18px 18px; box-shadow: 0 4px 10px rgba(109, 68, 35, 0.3); }
+    .home-btn { height: 36px; border-radius: 99px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; text-decoration: none;
+      padding: 0 12px 0 8px; gap: 3px; font-size: 1.15rem; background: #FFF; box-shadow: 0 3px 0 rgba(0,0,0,0.18); }
+    .home-btn span { font-size: 0.95rem; font-weight: 900; color: #6D4C3D; }
+    .brand { font-weight: 900; font-size: 1.1rem; flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .coins-badge { background: rgba(255,255,255,0.22); padding: 4px 14px; border-radius: 99px; font-weight: 900; font-size: 1.15rem; white-space: nowrap; }
+    main { max-width: 640px; margin: 0 auto; padding: 10px 10px 40px; display: flex; flex-direction: column; gap: 10px; }
+
+    .modes { display: flex; gap: 8px; }
+    .mode { flex: 1; border: none; border-radius: 16px; padding: 10px 6px; font: inherit; font-size: 1.02rem; font-weight: 900; cursor: pointer;
+      background: #FFF; color: var(--dark); box-shadow: 0 4px 0 #E6CDB4; }
+    .mode.on { background: var(--main); color: #FFF; box-shadow: 0 4px 0 var(--dark); }
+
+    .say { min-height: 64px; background: #FFF; border: 3px solid #F3DCC4; border-radius: 18px; padding: 8px 12px; display: flex; align-items: center; gap: 10px; }
+    .say .en { font-size: clamp(1.1rem, 5vw, 1.4rem); font-weight: 900; color: #2B4C7E; }
+    .say .zh { font-size: 0.92rem; font-weight: 800; color: var(--muted); }
+    .say .ico { font-size: 1.8rem; }
+    .say .again { margin-left: auto; flex: none; width: 44px; height: 44px; border-radius: 50%; border: 3px solid #9CC8F0; background: #EEF7FF; font-size: 1.2rem; cursor: pointer; }
+
+    /* 房間：一整張娃娃屋圖，上面放看不見的按鈕 */
+    .room { position: relative; width: 100%; aspect-ratio: 1400 / 1056; border-radius: 20px; overflow: hidden; background: #FFF; box-shadow: 0 6px 16px rgba(109, 68, 35, 0.18); }
+    .room > img.bg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+    .spot { position: absolute; width: 13%; aspect-ratio: 1; transform: translate(-50%, -50%); border: none; background: transparent; border-radius: 50%; cursor: pointer; padding: 0; }
+    .spot::after { content: ''; position: absolute; inset: 30%; border-radius: 50%; background: rgba(255,255,255,0.0); box-shadow: 0 0 0 0 rgba(255, 209, 102, 0); }
+    .room.hint .spot::after { animation: glow 1.6s ease-in-out infinite; }
+    .spot.seen::after { animation: none !important; }
+    @keyframes glow { 50% { background: rgba(255,255,255,0.55); box-shadow: 0 0 0 8px rgba(255, 209, 102, 0.55); } }
+    .spot.pop::after { animation: tapPop 0.6s ease-out !important; }
+    @keyframes tapPop { 0% { background: rgba(255,255,255,0.8); box-shadow: 0 0 0 0 rgba(255, 209, 102, 0.9); } 100% { background: rgba(255,255,255,0); box-shadow: 0 0 0 26px rgba(255, 209, 102, 0); } }
+    .spot.bad { animation: shake 0.4s; }
+    @keyframes shake { 25% { transform: translate(-56%, -50%); } 75% { transform: translate(-44%, -50%); } }
+    .tag { position: absolute; transform: translate(-50%, -135%); background: #FFF; border: 3px solid var(--gold); border-radius: 12px; padding: 2px 10px;
+      font-weight: 900; font-size: clamp(0.85rem, 3.6vw, 1.05rem); white-space: nowrap; pointer-events: none; animation: tagIn 0.25s ease-out; z-index: 6; }
+    @keyframes tagIn { from { transform: translate(-50%, -100%) scale(0.6); opacity: 0; } }
+    .kid { position: absolute; width: 9%; transform: translate(-50%, -100%); z-index: 4; pointer-events: none; }
+    .kid .body { position: relative; animation: bob 2.4s ease-in-out infinite; transform-origin: 50% 100%; }
+    .kid .body > img { width: 100%; display: block; filter: drop-shadow(0 3px 3px rgba(0,0,0,0.2)); }
+    .kid .shadow { position: absolute; left: 50%; bottom: -4px; width: 70%; height: 10px; transform: translateX(-50%); border-radius: 50%; background: rgba(0,0,0,0.15); }
+    @keyframes bob { 50% { transform: translateY(-3px); } }
+    .petme { position: absolute; transform: translate(-50%, -100%); width: 5.5%; z-index: 5; pointer-events: none; }
+    .petme img { width: 100%; display: block; filter: drop-shadow(0 2px 2px rgba(0,0,0,0.2)); animation: bob 1.6s ease-in-out infinite; }
+
+    .progress { display: flex; gap: 4px; justify-content: center; font-size: 1.3rem; }
+    .progress i { font-style: normal; filter: grayscale(1); opacity: 0.35; }
+    .progress i.on { filter: none; opacity: 1; }
+
+    .deco-btn { border: none; border-radius: 18px; padding: 12px; font: inherit; font-size: 1.1rem; font-weight: 900; color: #FFF; cursor: pointer;
+      background: linear-gradient(90deg, #E7A266, #D27C9B); box-shadow: 0 4px 0 #A45E73; }
+    .sheet { position: fixed; inset: 0; z-index: 40; display: flex; align-items: flex-end; justify-content: center; background: rgba(80, 40, 10, 0.4); }
+    .sheet-card { width: 100%; max-width: 560px; max-height: 88vh; overflow: auto; background: #FFF; border-radius: 26px 26px 0 0; padding: 14px 14px 22px; animation: up 0.3s ease-out; }
+    @keyframes up { from { transform: translateY(100%); } }
+    .sheet-card h3 { margin: 2px 0 10px; text-align: center; color: var(--dark); }
+    .styles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+    .sty { position: relative; border: 3px solid #F3E1CF; border-radius: 18px; background: #FFF; padding: 6px 6px 8px; text-align: center; cursor: pointer; font: inherit; color: inherit; box-shadow: 0 4px 0 #EBD5BF; }
+    .sty img { width: 100%; aspect-ratio: 1400 / 1056; object-fit: cover; border-radius: 12px; display: block; }
+    .sty b { display: block; margin-top: 4px; font-size: 1rem; }
+    .sty small { display: block; color: var(--muted); font-weight: 800; font-size: 0.82rem; }
+    .sty .price { display: inline-block; margin-top: 4px; padding: 2px 10px; border-radius: 99px; background: #FFF3CD; font-weight: 900; font-size: 0.92rem; }
+    .sty.mine .price { background: #E3F6EC; color: var(--green); }
+    .sty.now { border-color: var(--green); }
+    .sty.now::after { content: '✔ 現在的家'; position: absolute; right: -4px; top: 10px; background: var(--green); color: #FFF; font-size: 0.72rem; font-weight: 900; padding: 3px 8px; border-radius: 8px 0 0 8px; }
+    .sheet .short { color: #E63946; font-weight: 900; text-align: center; min-height: 1.3em; margin-top: 8px; }
+    .close-row { display: flex; justify-content: center; margin-top: 8px; }
+    .btn { border: none; border-radius: 16px; padding: 10px 22px; font: inherit; font-size: 1.05rem; font-weight: 900; cursor: pointer; background: #F1EDE6; color: #6B5A48; }
+    footer { text-align: center; font-size: 0.7rem; color: #B09A8A; padding: 6px 0 16px; }
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="awning"></div>
+    <div class="top-bar">
+      <a class="home-btn exit-btn" href="../town/" aria-label="走出去，回到小鎮">🚪<span>出去</span></a>
+      <div class="brand">🏠 我的家 My Home</div>
+      <div class="coins-badge wallet-badge"></div>
+    </div>
+  </header>
+
+  <main>
+    <div class="modes">
+      <button class="mode on" id="mTap" onclick="setMode('tap')">👆 點點看</button>
+      <button class="mode" id="mFind" onclick="setMode('find')">🔎 找找看</button>
+    </div>
+    <div class="say" id="say">
+      <span class="ico" id="sayIco">👆</span>
+      <div><div class="en" id="sayEn">Welcome home!</div><div class="zh" id="sayZh">點點家裡的東西，聽聽英文怎麼說</div></div>
+      <button class="again" id="again" aria-label="再聽一次">🔊</button>
+    </div>
+    <div class="room hint" id="room"><img class="bg" id="roomBg" alt="我的家"></div>
+    <div class="progress hidden" id="progress"></div>
+    <button class="deco-btn" onclick="openDeco()">🎨 換裝潢 Decorate</button>
+    <footer>插圖：Muse AI · 金幣存在這台手機的瀏覽器裡</footer>
+  </main>
+
+  <div class="sheet hidden" id="sheet" onclick="if (event.target === this) closeDeco()">
+    <div class="sheet-card">
+      <h3>🎨 選一個喜歡的裝潢</h3>
+      <div class="styles" id="styles"></div>
+      <div class="short" id="short"></div>
+      <div class="close-row"><button class="btn" onclick="closeDeco()">關閉</button></div>
+    </div>
+  </div>
+
+  <script>
+/*WALLET*/
+    const IMG = /*IMAGES*/;
+    const AUDIO = /*AUDIO*/;
+    const $ = id => document.getElementById(id);
+    window.addEventListener('pageshow', e => { if (e.persisted) location.reload(); });
+
+    /* ---------- 單字：家裡的東西，和它在哪個房間 ---------- */
+    const ROOMS = {
+      living: { en: 'the living room', zh: '客廳' }, kitchen: { en: 'the kitchen', zh: '廚房' }, bedroom: { en: 'the bedroom', zh: '臥室' },
+      bathroom: { en: 'the bathroom', zh: '浴室' }, balcony: { en: 'the balcony', zh: '陽台' }
+    };
+    const THINGS = {
+      tv: { en: 'TV', a: 'a', zh: '電視', ico: '📺' }, sofa: { en: 'sofa', a: 'a', zh: '沙發', ico: '🛋️' }, table: { en: 'table', a: 'a', zh: '桌子', ico: '🪑' },
+      fridge: { en: 'fridge', a: 'a', zh: '冰箱', ico: '🧊' }, bed: { en: 'bed', a: 'a', zh: '床', ico: '🛏️' }, desk: { en: 'desk', a: 'a', zh: '書桌', ico: '💻' },
+      closet: { en: 'closet', a: 'a', zh: '衣櫃', ico: '👕' }, toilet: { en: 'toilet', a: 'a', zh: '馬桶', ico: '🚽' }, bathtub: { en: 'bathtub', a: 'a', zh: '浴缸', ico: '🛁' },
+      window: { en: 'window', a: 'a', zh: '窗戶', ico: '🪟' }, lamp: { en: 'lamp', a: 'a', zh: '燈', ico: '💡' }, chair: { en: 'chair', a: 'a', zh: '椅子', ico: '🪑' },
+      plant: { en: 'plant', a: 'a', zh: '盆栽', ico: '🪴' }, mirror: { en: 'mirror', a: 'a', zh: '鏡子', ico: '🪞' }, door: { en: 'door', a: 'a', zh: '門', ico: '🚪' }
+    };
+    // 四種裝潢：每張圖裡東西的位置（x、y 是圖的百分比）、小主人站的地方
+    const STYLES = {
+      wood: { zh: '溫暖木頭', en: 'Cozy Wood', price: 0, kid: [45, 59], pet: [51, 61], spots: [
+        ['tv', 10, 43, 'living'], ['sofa', 20, 54, 'living'], ['table', 30, 61, 'living'], ['fridge', 34, 30, 'kitchen'], ['window', 55, 13, 'kitchen'],
+        ['desk', 64, 32, 'bedroom'], ['lamp', 59, 23, 'bedroom'], ['bed', 64, 52, 'bedroom'], ['closet', 75, 28, 'bedroom'],
+        ['toilet', 87, 48, 'bathroom'], ['mirror', 94, 36, 'bathroom'], ['chair', 47, 73, 'balcony'], ['plant', 49, 86, 'balcony']] },
+      blue: { zh: '藍色天空', en: 'Blue Sky', price: 200, kid: [37, 75], pet: [43, 77], spots: [
+        ['tv', 25, 38, 'living'], ['sofa', 34, 51, 'living'], ['table', 45, 57, 'living'], ['fridge', 58, 27, 'kitchen'], ['window', 41, 15, 'kitchen'],
+        ['closet', 65, 21, 'bedroom'], ['bed', 71, 45, 'bedroom'], ['lamp', 82, 39, 'bedroom'], ['desk', 89, 50, 'bedroom'],
+        ['toilet', 68, 71, 'bathroom'], ['mirror', 57, 59, 'bathroom'], ['chair', 18, 63, 'balcony'], ['plant', 7, 59, 'balcony']] },
+      mint: { zh: '薄荷花園', en: 'Mint Garden', price: 200, kid: [59, 52], pet: [64, 53], spots: [
+        ['tv', 32, 31, 'living'], ['sofa', 41, 50, 'living'], ['table', 48, 57, 'living'], ['lamp', 29, 43, 'living'], ['fridge', 62, 24, 'kitchen'],
+        ['window', 43, 19, 'kitchen'], ['closet', 70, 28, 'bedroom'], ['bed', 79, 47, 'bedroom'], ['mirror', 91, 40, 'bedroom'],
+        ['toilet', 69, 69, 'bathroom'], ['bathtub', 80, 73, 'bathroom'], ['chair', 14, 50, 'balcony'], ['plant', 48, 82, 'balcony']] },
+      pink: { zh: '粉紅甜心', en: 'Pink Sweetie', price: 200, kid: [39, 42], pet: [44, 44], spots: [
+        ['sofa', 18, 49, 'living'], ['table', 26, 56, 'living'], ['tv', 48, 47, 'living'], ['door', 23, 73, 'living'], ['fridge', 47, 23, 'kitchen'],
+        ['window', 30, 27, 'kitchen'], ['closet', 54, 15, 'bedroom'], ['mirror', 64, 19, 'bedroom'], ['bed', 67, 38, 'bedroom'], ['lamp', 76, 32, 'bedroom'],
+        ['bathtub', 82, 49, 'bathroom'], ['toilet', 86, 55, 'bathroom'], ['plant', 62, 64, 'balcony'], ['chair', 48, 76, 'balcony']] }
+    };
+    const ORDER = ['wood', 'blue', 'mint', 'pink'];
+
+    const W = Wallet.data();
+    const ownedRoom = id => STYLES[id].price === 0 || W.owned.includes('room_' + id);
+    const curStyle = () => (W.room && STYLES[W.room] && ownedRoom(W.room)) ? W.room : 'wood';
+
+    /* ---------- 聲音 ---------- */
+    let speakId = 0;
+    function sayEn(text, rate = 0.9, onEnd) {
+      const id = ++speakId;
+      try {
+        const s = window.speechSynthesis; if (!s) { onEnd && onEnd(); return; }
+        s.cancel();
+        const u = new SpeechSynthesisUtterance(text); u.lang = 'en-US'; u.rate = rate;
+        const v = s.getVoices().find(v => /^en[-_]US/i.test(v.lang)); if (v) u.voice = v;
+        if (onEnd) { let done = false; const f = () => { if (!done && id === speakId) { done = true; onEnd(); } }; u.onend = f; setTimeout(f, 5000); }
+        s.speak(u);
+      } catch (e) { onEnd && onEnd(); }
+    }
+    let ac = null;
+    function beep(freqs, dur = 0.12, type = 'sine', vol = 0.16) {
+      try {
+        ac = ac || new (window.AudioContext || window.webkitAudioContext)();
+        freqs.forEach((f, i) => {
+          const o = ac.createOscillator(), g = ac.createGain(), t = ac.currentTime + i * dur;
+          o.type = type; o.frequency.value = f; g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+          o.connect(g).connect(ac.destination); o.start(t); o.stop(t + dur + 0.02);
+        });
+      } catch (e) {}
+    }
+    let lastSay = 'Welcome home!';
+    function show(ico, en, zh, speak = true) {
+      $('sayIco').textContent = ico; $('sayEn').textContent = en; $('sayZh').textContent = zh;
+      lastSay = en; if (speak) sayEn(en);
+    }
+    $('again').onclick = () => sayEn(lastSay, 0.75);
+
+    /* ---------- 畫房間 ---------- */
+    let style = curStyle(), mode = 'tap';
+    function drawRoom() {
+      const S = STYLES[style], room = $('room');
+      $('roomBg').src = IMG['room_' + style];
+      room.querySelectorAll('.spot, .kid, .petme, .tag').forEach(e => e.remove());
+      S.spots.forEach(([k, x, y, r]) => {
+        const b = document.createElement('button');
+        b.className = 'spot'; b.dataset.k = k; b.dataset.r = r;
+        b.style.left = x + '%'; b.style.top = y + '%';
+        b.setAttribute('aria-label', THINGS[k].zh);
+        b.onclick = () => tapSpot(b);
+        room.appendChild(b);
+      });
+      // 小主人（穿著買的衣服，戴著配件）
+      const key = Wallet.avatar(), src = IMG[key] || IMG[W.gender || 'girl'];
+      if (src) {
+        const k = document.createElement('div'); k.className = 'kid';
+        k.style.left = S.kid[0] + '%'; k.style.top = S.kid[1] + '%';
+        const L = Wallet.accLayers(IMG, false, null, IMG[key] ? key : (W.gender || 'girl'));
+        k.innerHTML = `<div class="shadow"></div><div class="body">${L.behind}<img src="${src}" alt="我">${L.front}</div>`;
+        room.appendChild(k);
+      }
+      // 寵物陪在旁邊
+      if (W.pet && W.owned.includes(W.pet) && IMG[W.pet]) {
+        const p = document.createElement('div'); p.className = 'petme';
+        p.style.left = S.pet[0] + '%'; p.style.top = S.pet[1] + '%';
+        p.innerHTML = `<img src="${IMG[W.pet]}" alt="">`;
+        room.appendChild(p);
+      }
+    }
+    function flashTag(b, text) {
+      $('room').querySelectorAll('.tag').forEach(e => e.remove());
+      const t = document.createElement('div'); t.className = 'tag'; t.textContent = text;
+      t.style.left = b.style.left; t.style.top = b.style.top;
+      $('room').appendChild(t);
+      setTimeout(() => t.remove(), 2200);
+      b.classList.remove('pop'); void b.offsetWidth; b.classList.add('pop');
+    }
+    const cap = s => s[0].toUpperCase() + s.slice(1);
+
+    /* ---------- 點點看：點東西，聽英文（東西＋在哪個房間） ---------- */
+    function tapSpot(b) {
+      const T = THINGS[b.dataset.k], R = ROOMS[b.dataset.r];
+      if (mode === 'find') return checkFind(b);
+      b.classList.add('seen');
+      if ($('room').querySelectorAll('.spot:not(.seen)').length === 0) $('room').classList.remove('hint');
+      beep([660, 990], 0.07);
+      flashTag(b, `${T.ico} ${T.en}`);
+      show(T.ico, `${cap(T.a)} ${T.en}. It is in ${R.en}.`, `${T.zh}・在${R.zh}`);
+    }
+
+    /* ---------- 找找看：聽英文，找到東西（6 題，找完拿金幣） ---------- */
+    const FIND_N = 6, FIND_PAY = 6;
+    let F = null;
+    function setMode(m) {
+      mode = m;
+      $('mTap').classList.toggle('on', m === 'tap'); $('mFind').classList.toggle('on', m === 'find');
+      $('progress').classList.toggle('hidden', m !== 'find');
+      $('room').classList.toggle('hint', m === 'tap' && $('room').querySelectorAll('.spot:not(.seen)').length > 0);
+      if (m === 'find') startFind();
+      else { F = null; show('👆', 'Tap and listen!', '點點家裡的東西，聽聽英文怎麼說'); }
+    }
+    function startFind() {
+      const keys = [...new Set(STYLES[style].spots.map(s => s[0]))].sort(() => Math.random() - 0.5).slice(0, FIND_N);
+      F = { keys, i: 0, miss: 0, busy: false };
+      renderProgress(); askFind();
+    }
+    function renderProgress() {
+      $('progress').innerHTML = F.keys.map((_, i) => `<i class="${i < F.i ? 'on' : ''}">⭐</i>`).join('');
+    }
+    function askFind() {
+      const T = THINGS[F.keys[F.i]];
+      F.miss = 0; F.busy = false;
+      show('🔎', `Where is the ${T.en}?`, `找一找：${T.en} 在哪裡？`);
+    }
+    function checkFind(b) {
+      if (!F || F.busy) return;
+      const k = F.keys[F.i], T = THINGS[k];
+      if (b.dataset.k === k) {
+        F.busy = true;
+        beep([784, 1047, 1319], 0.09);
+        flashTag(b, `${T.ico} ${T.en}`);
+        F.i++; renderProgress();
+        show('🎉', `Yes! Here is the ${T.en}. It is in ${ROOMS[b.dataset.r].en}.`, `答對了！${T.zh}在${ROOMS[b.dataset.r].zh}`);
+        if (F.i >= FIND_N) setTimeout(finishFind, 2600);
+        else setTimeout(askFind, 3000);
+      } else {
+        F.miss++;
+        b.classList.remove('bad'); void b.offsetWidth; b.classList.add('bad');
+        beep([220, 180], 0.12, 'triangle');
+        const O = THINGS[b.dataset.k];
+        if (F.miss >= 2) {   // 錯兩次：讓對的東西閃一下
+          const right = [...$('room').querySelectorAll('.spot')].find(s => s.dataset.k === k);
+          if (right) { right.classList.remove('seen'); right.classList.remove('pop'); void right.offsetWidth; right.classList.add('pop'); }
+        }
+        show('🙅', `That is ${O.a} ${O.en}. Where is the ${T.en}?`, `那是${O.zh}喔！再找找 ${T.en}`);
+      }
+    }
+    function finishFind() {
+      // 一天只能領一次獎金（不然一直在家找東西就能賺錢）
+      const day = new Date().toDateString(); let paid = false;
+      try { paid = localStorage.getItem('happyTown.homeFind') === day; if (!paid) localStorage.setItem('happyTown.homeFind', day); } catch (e) {}
+      if (!paid) Wallet.add(FIND_PAY, '找東西');
+      show('🏆', 'Great job! You found them all!', paid ? '全部找到了！今天的獎金已經領過囉，明天再來 😊' : `全部找到了！🪙 +${FIND_PAY}（一天一次）`);
+      beep([523, 659, 784, 1047], 0.12);
+      F = null;
+      setTimeout(() => { if (mode === 'find' && !F) startFind(); }, 4500);
+    }
+
+    /* ---------- 換裝潢 ---------- */
+    function openDeco() {
+      $('short').textContent = '';
+      $('styles').innerHTML = ORDER.map(id => {
+        const S = STYLES[id], own = ownedRoom(id);
+        return `<button class="sty${own ? ' mine' : ''}${id === style ? ' now' : ''}" data-id="${id}"><img src="${IMG['room_' + id]}" alt="">` +
+          `<b>${S.zh}</b><small>${S.en}</small><span class="price">${own ? (id === style ? '住在這裡' : '✔ 已經有了，點我換') : '🪙 ' + S.price}</span></button>`;
+      }).join('');
+      $('styles').querySelectorAll('.sty').forEach(b => b.onclick = () => pickStyle(b.dataset.id));
+      $('sheet').classList.remove('hidden');
+    }
+    function closeDeco() { $('sheet').classList.add('hidden'); }
+    function pickStyle(id) {
+      const S = STYLES[id];
+      if (!ownedRoom(id)) {
+        if (W.coins < S.price) { $('short').textContent = `金幣不夠喔！還差 🪙 ${S.price - W.coins}，去打工賺錢吧 💪`; beep([220, 180], 0.12, 'triangle'); return; }
+        Wallet.add(-S.price, '裝潢：' + S.zh);
+        W.owned.push('room_' + id);
+      }
+      W.room = id; Wallet.save();
+      style = id; drawRoom(); closeDeco();
+      beep([523, 784, 1047], 0.1);
+      show('🎨', `My new room! ${S.en}!`, `換成「${S.zh}」了！`);
+      if (mode === 'find') startFind();
+      else $('room').classList.add('hint');
+    }
+
+    function start() {
+      drawRoom();
+      Wallet.setupBadges();
+      const name = (W.name || '').replace(/[<>&"]/g, '');
+      show('🏠', `Welcome home${name ? ', ' + name : ''}!`, '歡迎回家！點點家裡的東西，聽聽英文怎麼說', false);
+    }
+    if (!Wallet.ensureProfile({ girl: IMG.girl, boy: IMG.boy }, start)) start();
+    Wallet.howTo('這是你的家！「👆 點點看」：點家裡的東西，會聽到它的英文和在哪個房間。「🔎 找找看」：聽英文，找出那個東西，6 個都找到就有金幣（一天一次）。按「🎨 換裝潢」可以用金幣把家換成不同的風格喔！', 'tts', 'home');
+  </script>
+</body>
+</html>

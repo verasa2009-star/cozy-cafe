@@ -1103,6 +1103,7 @@
       const p = $('panel');
       p.style.setProperty('--c', b.c);
       p.innerHTML = `<div class="p-ico">${b.ico}</div><div class="p-txt"><div class="p-name">${b.zh}</div><div class="p-en">${b.en}</div></div>` +
+        (b.home ? `<button class="btn go" id="goHome">進去 ▶</button>` : '') +
         (b.href ? `<button class="btn go" id="goIn">進去 ▶</button>` :
          b.home ? (HOME_LV[homeLv + 1] ? `<button class="btn go up" id="homeUp">🔨 升級<br>🪙 ${HOME_LV[homeLv + 1].price}</button>` : `<button class="btn soon" disabled>⭐ 最高級<br>${HOME_LV[homeLv].name}</button>`) : `<button class="btn soon" disabled>🚧 即將開放</button>`) +
         (b.home && W.owned.some(id => /^cake_/.test(id)) ? `<button class="btn go" id="partyGo">🎂 生日派對</button>` : '') +
@@ -1113,6 +1114,12 @@
       $('noIn').onclick = closePanel;
       if ($('partyGo')) $('partyGo').onclick = () => { try { localStorage.setItem('happyTown.townPos', JSON.stringify({ x: me.fx, y: me.fy })); } catch (e) {} location.href = '../bakery/#party'; };
       if (b.home) { const nx = HOME_LV[homeLv + 1]; if (nx) $('homeUp').onclick = () => upgradeHome(nx); }
+      if (b.home) $('goHome').onclick = () => {
+        chime();
+        try { localStorage.setItem('happyTown.townPos', JSON.stringify({ x: me.fx, y: me.fy })); } catch (e) {}
+        bldEls[b.id].classList.add('pick');
+        setTimeout(() => { location.href = '../home/'; }, 250);
+      };
       if (!b.href) return;
       $('goIn').onclick = () => {
         chime();
