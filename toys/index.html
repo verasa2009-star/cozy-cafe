@@ -725,7 +725,7 @@
     .mini-pile .pile-it.sz2 { width: 34px; height: 34px; } .mini-pile .pile-it.sz1 { width: 17px; height: 17px; }
     .tix-it.sz1 { width: 1em; height: 1em; } .tix-it.sz2 { width: 1.9em; height: 1.9em; }
     /* 第 4 關：禮物標籤 */
-    .reg-screen { left: 22%; right: 22%; top: 48%; height: 26%; }
+    .reg-screen { left: 20%; right: 20%; top: 54%; height: 29%; }
     .reg-screen .slots { gap: 3px; }
     .reg-screen .slot { width: clamp(18px, 5.6vw, 30px); height: clamp(26px, 8vw, 38px); font-size: clamp(0.95rem, 4.2vw, 1.4rem); border-radius: 6px; background: rgba(255,255,255,0.85); }
     .reg-coins { width: 30%; left: 88%; bottom: 20%; }
@@ -974,7 +974,22 @@
        （存在這台手機/電腦的瀏覽器裡）
        ========================================================= */
     const Wallet = (() => {
-      const KEY = 'happyTown.v1';
+      // 測試帳號：網址加 ?test=1 打開、?test=0 關掉。用另一份存檔，金幣無限、不用等四關都玩完
+      const TEST = (() => { try {
+        const q = new URLSearchParams(location.search).get('test');
+        if (q === '1') localStorage.setItem('happyTown.test', '1');
+        if (q === '0') localStorage.removeItem('happyTown.test');
+        return localStorage.getItem('happyTown.test') === '1';
+      } catch (e) { return false; } })();
+      const TEST_COINS = 99999;
+      const KEY = TEST ? 'happyTown.test.v1' : 'happyTown.v1';
+      if (TEST) document.addEventListener('DOMContentLoaded', () => {
+        const t = document.createElement('button');
+        t.textContent = '🧪 測試帳號';
+        t.style.cssText = 'position:fixed;left:6px;bottom:6px;z-index:9999;font:700 12px sans-serif;background:#7C4DFF;color:#fff;border:0;border-radius:999px;padding:5px 10px;opacity:.85;box-shadow:0 2px 6px rgba(0,0,0,.25)';
+        t.onclick = () => { if (confirm('要離開測試帳號，回到原本的帳號嗎？')) { const u = new URL(location.href); u.searchParams.set('test', '0'); location.href = u.href; } };
+        document.body.appendChild(t);
+      });
       const PLACES = {
         cafe: '☕ 咖啡廳', restaurant: '🍝 餐廳', station: '🚉 火車站', hotel: '🏨 飯店', shop: '🛍️ 商店',
         cinema: '🎬 電影院', zoo: '🦁 動物園', icecream: '🍦 冰淇淋店', hospital: '🏥 醫院', bakery: '🥐 麵包店', town: '🗺️ 小鎮',
@@ -990,6 +1005,7 @@
         try { d = JSON.parse(localStorage.getItem(KEY)); } catch (e) {}
         mem = Object.assign({ coins: 0, owned: [], wearing: null, name: '', gender: '', log: [], gift: false }, d || {});
         if (!Array.isArray(mem.log)) mem.log = [];
+        if (TEST && !(mem.coins >= TEST_COINS / 2)) mem.coins = TEST_COINS;
         if (typeof mem.wearing !== 'string') mem.wearing = null;   // 舊版的格式
         return mem;
       }
@@ -1096,6 +1112,7 @@
         const d = data();
         const before = d.coins;
         d.coins = Math.max(0, d.coins + n);
+        if (TEST && d.coins < TEST_COINS / 2) d.coins = TEST_COINS;   // 測試帳號花不完
         const real = d.coins - before;
         if (real) {
           const note = (here && PLACES[here] ? PLACES[here] + ' ' : '') + (what || (real > 0 ? '薪水' : '支出'));
@@ -1222,7 +1239,7 @@
       const potNow = () => Math.round(JOB.pot);
       const JOB_ICONS = { 1: '👂', 2: '👄', 3: '📖', 4: '✍️' };
       function inJob() {
-        try { return here && here !== 'shop' && typeof goStage === 'function' && typeof stageDone !== 'undefined' && !!document.getElementById('stage-4'); } catch (e) { return false; }
+        try { return !TEST && here && here !== 'shop' && typeof goStage === 'function' && typeof stageDone !== 'undefined' && !!document.getElementById('stage-4'); } catch (e) { return false; }
       }
       function jobDone() { try { return [1, 2, 3, 4].every(n => stageDone.has(n)); } catch (e) { return false; } }
       function drawJob(bump) {
@@ -1477,6 +1494,7 @@
         acc_neck_pillow:{ slot: 'neck',  x: 50, y: 42.5, w: 46, z: 1 },
         acc_flower_crown:{ slot: 'head', x: 50, y: 4, w: 64, z: 1 },
         acc_straw_hat:  { slot: 'head',  x: 50, y: -3, w: 72, z: 1 },
+        acc_propeller_cap:{ slot: 'head', x: 50, y: -6, w: 66, z: 1 },
       };
       // 每張小店長圖的頭在哪裡（圖片高度的 %）：top 頭頂、eye 眼睛、neck 脖子；hx 臉的中心（寬度 %）
       // 上面 ACC 的位置是照 girl（top 3, eye 30, neck 43, hx 48）調的，別的圖照這個表移過去
@@ -1574,7 +1592,19 @@
       "boy_matcha": "../images/kids/boy_matcha.webp?v=b18dd207",
       "boy_pilot": "../images/kids/boy_pilot.webp?v=0dd6f840",
       "girl_pilotg": "../images/kids/girl_pilotg.webp?v=bcd47dd5",
-      "coins": "../images/market/coins.webp?v=cc49eb6f"
+      "coins": "../images/market/coins.webp?v=cc49eb6f",
+      "front": "../images/toys/front.webp?v=5275965c",
+      "gift": "../images/toys/gift.webp?v=b1d5ffc5",
+      "giftbox": "../images/toys/giftbox.webp?v=912c2b36",
+      "it_ball": "../images/toys/it_ball.webp?v=3b0ee232",
+      "it_doll": "../images/toys/it_doll.webp?v=8b149082",
+      "it_drum": "../images/toys/it_drum.webp?v=bacbfddb",
+      "it_kite": "../images/toys/it_kite.webp?v=e885d6ab",
+      "it_robot": "../images/toys/it_robot.webp?v=68adb2f8",
+      "it_train": "../images/toys/it_train.webp?v=50f5160f",
+      "seller_boy": "../images/toys/seller_boy.webp?v=927b9437",
+      "seller_girl": "../images/toys/seller_girl.webp?v=6514828b",
+      "stall": "../images/toys/stall.webp?v=6b8be5f7"
 };
     const AUDIO = {
       "h_no": "../audio/hotel/h_no.mp3?v=e949cb9a",

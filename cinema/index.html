@@ -829,7 +829,22 @@
        （存在這台手機/電腦的瀏覽器裡）
        ========================================================= */
     const Wallet = (() => {
-      const KEY = 'happyTown.v1';
+      // 測試帳號：網址加 ?test=1 打開、?test=0 關掉。用另一份存檔，金幣無限、不用等四關都玩完
+      const TEST = (() => { try {
+        const q = new URLSearchParams(location.search).get('test');
+        if (q === '1') localStorage.setItem('happyTown.test', '1');
+        if (q === '0') localStorage.removeItem('happyTown.test');
+        return localStorage.getItem('happyTown.test') === '1';
+      } catch (e) { return false; } })();
+      const TEST_COINS = 99999;
+      const KEY = TEST ? 'happyTown.test.v1' : 'happyTown.v1';
+      if (TEST) document.addEventListener('DOMContentLoaded', () => {
+        const t = document.createElement('button');
+        t.textContent = '🧪 測試帳號';
+        t.style.cssText = 'position:fixed;left:6px;bottom:6px;z-index:9999;font:700 12px sans-serif;background:#7C4DFF;color:#fff;border:0;border-radius:999px;padding:5px 10px;opacity:.85;box-shadow:0 2px 6px rgba(0,0,0,.25)';
+        t.onclick = () => { if (confirm('要離開測試帳號，回到原本的帳號嗎？')) { const u = new URL(location.href); u.searchParams.set('test', '0'); location.href = u.href; } };
+        document.body.appendChild(t);
+      });
       const PLACES = {
         cafe: '☕ 咖啡廳', restaurant: '🍝 餐廳', station: '🚉 火車站', hotel: '🏨 飯店', shop: '🛍️ 商店',
         cinema: '🎬 電影院', zoo: '🦁 動物園', icecream: '🍦 冰淇淋店', hospital: '🏥 醫院', bakery: '🥐 麵包店', town: '🗺️ 小鎮',
@@ -845,6 +860,7 @@
         try { d = JSON.parse(localStorage.getItem(KEY)); } catch (e) {}
         mem = Object.assign({ coins: 0, owned: [], wearing: null, name: '', gender: '', log: [], gift: false }, d || {});
         if (!Array.isArray(mem.log)) mem.log = [];
+        if (TEST && !(mem.coins >= TEST_COINS / 2)) mem.coins = TEST_COINS;
         if (typeof mem.wearing !== 'string') mem.wearing = null;   // 舊版的格式
         return mem;
       }
@@ -951,6 +967,7 @@
         const d = data();
         const before = d.coins;
         d.coins = Math.max(0, d.coins + n);
+        if (TEST && d.coins < TEST_COINS / 2) d.coins = TEST_COINS;   // 測試帳號花不完
         const real = d.coins - before;
         if (real) {
           const note = (here && PLACES[here] ? PLACES[here] + ' ' : '') + (what || (real > 0 ? '薪水' : '支出'));
@@ -1077,7 +1094,7 @@
       const potNow = () => Math.round(JOB.pot);
       const JOB_ICONS = { 1: '👂', 2: '👄', 3: '📖', 4: '✍️' };
       function inJob() {
-        try { return here && here !== 'shop' && typeof goStage === 'function' && typeof stageDone !== 'undefined' && !!document.getElementById('stage-4'); } catch (e) { return false; }
+        try { return !TEST && here && here !== 'shop' && typeof goStage === 'function' && typeof stageDone !== 'undefined' && !!document.getElementById('stage-4'); } catch (e) { return false; }
       }
       function jobDone() { try { return [1, 2, 3, 4].every(n => stageDone.has(n)); } catch (e) { return false; } }
       function drawJob(bump) {
@@ -1332,6 +1349,7 @@
         acc_neck_pillow:{ slot: 'neck',  x: 50, y: 42.5, w: 46, z: 1 },
         acc_flower_crown:{ slot: 'head', x: 50, y: 4, w: 64, z: 1 },
         acc_straw_hat:  { slot: 'head',  x: 50, y: -3, w: 72, z: 1 },
+        acc_propeller_cap:{ slot: 'head', x: 50, y: -6, w: 66, z: 1 },
       };
       // 每張小店長圖的頭在哪裡（圖片高度的 %）：top 頭頂、eye 眼睛、neck 脖子；hx 臉的中心（寬度 %）
       // 上面 ACC 的位置是照 girl（top 3, eye 30, neck 43, hx 48）調的，別的圖照這個表移過去
