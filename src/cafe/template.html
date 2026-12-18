@@ -1471,7 +1471,7 @@
     const wordClip = d => en('w_' + d.id, d.en + '.');
     const askClip = (d, rate) => en('q_' + d.id, `Would you like some ${d.en.toLowerCase()}?`, rate);
     const serveClip = d => en('h_' + d.id, `Here's your ${d.en.toLowerCase()}!`);
-    const letterClip = ch => en('l_' + ch, ch === 'A' ? 'ay' : ch);
+    const letterClip = ch => en('l_' + ch, ch === 'A' ? 'A.' : ch);
 
     function replayIntro() {
       const it = INTRO[currentStage];

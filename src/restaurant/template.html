@@ -1223,7 +1223,7 @@
     const wordClip = d => en('r_w_' + d.id, d.en + '.');
     const orderClip = (d, rate, bubble) => en('r_o_' + d.id, `${d.en}, please!`, rate, { customer: true, bubble });
     const askClip = d => en('r_q_' + d.id, `Would you like some ${d.en.toLowerCase()}?`);
-    const letterClip = ch => en('l_' + ch, ch === 'A' ? 'ay' : ch);
+    const letterClip = ch => en('l_' + ch, ch === 'A' ? 'A.' : ch);
 
     /* =========================================================
        關卡切換（每一關都可以直接點進去玩）

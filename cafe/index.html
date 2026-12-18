@@ -1927,7 +1927,7 @@
       "h_coffee": "../audio/cafe/h_coffee.mp3?v=7c9a94ae",
       "h_coke": "../audio/cafe/h_coke.mp3?v=3e955046",
       "h_milk": "../audio/cafe/h_milk.mp3?v=d8058e7a",
-      "l_A": "../audio/cafe/l_A.mp3?v=4cff0c3d",
+      "l_A": "../audio/cafe/l_A.mp3?v=9ba65484",
       "l_B": "../audio/cafe/l_B.mp3?v=269908e8",
       "l_C": "../audio/cafe/l_C.mp3?v=70609cc4",
       "l_E": "../audio/cafe/l_E.mp3?v=ff773fb8",
@@ -2031,7 +2031,7 @@
     const wordClip = d => en('w_' + d.id, d.en + '.');
     const askClip = (d, rate) => en('q_' + d.id, `Would you like some ${d.en.toLowerCase()}?`, rate);
     const serveClip = d => en('h_' + d.id, `Here's your ${d.en.toLowerCase()}!`);
-    const letterClip = ch => en('l_' + ch, ch === 'A' ? 'ay' : ch);
+    const letterClip = ch => en('l_' + ch, ch === 'A' ? 'A.' : ch);
 
     function replayIntro() {
       const it = INTRO[currentStage];

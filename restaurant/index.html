@@ -1519,7 +1519,7 @@
       "zh_r_intro3": "../audio/restaurant/zh_r_intro3.mp3?v=75a43bac",
       "zh_r_intro4": "../audio/restaurant/zh_r_intro4.mp3?v=ee1fedc6",
       "zh_r_intro5": "../audio/restaurant/zh_r_intro5.mp3?v=7419bbb3",
-      "l_A": "../audio/cafe/l_A.mp3?v=4cff0c3d",
+      "l_A": "../audio/cafe/l_A.mp3?v=9ba65484",
       "l_E": "../audio/cafe/l_E.mp3?v=ff773fb8",
       "l_I": "../audio/cafe/l_I.mp3?v=61b8c0b0",
       "l_K": "../audio/cafe/l_K.mp3?v=91d66063",
@@ -1780,7 +1780,7 @@
     const wordClip = d => en('r_w_' + d.id, d.en + '.');
     const orderClip = (d, rate, bubble) => en('r_o_' + d.id, `${d.en}, please!`, rate, { customer: true, bubble });
     const askClip = d => en('r_q_' + d.id, `Would you like some ${d.en.toLowerCase()}?`);
-    const letterClip = ch => en('l_' + ch, ch === 'A' ? 'ay' : ch);
+    const letterClip = ch => en('l_' + ch, ch === 'A' ? 'A.' : ch);
 
     /* =========================================================
        關卡切換（每一關都可以直接點進去玩）
