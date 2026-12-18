@@ -2479,8 +2479,8 @@
         const btn = document.createElement('div');
         btn.className = 'plate-btn';
         btn.dataset.dish = d.id;
-        btn.innerHTML = d.svg + `<span class="pl-en">${d.en}</span>`;
-        btn.setAttribute('aria-label', d.zh);
+        btn.innerHTML = d.svg;   // 讀的關卡：盤子下面不寫英文，要自己讀點餐單
+        btn.setAttribute('aria-label', '一道菜');
         makeDraggable(btn, d.svg, $('tableSpot3'), () => RD.busy, from => serveRead(d.id, btn, from));
         box.appendChild(btn);
       });

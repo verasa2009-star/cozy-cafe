@@ -1659,7 +1659,7 @@
         const sign = document.createElement('div');
         sign.className = 'act-sign';
         sign.style.left = [12.5, 37.5, 62.5, 87.5][i] + '%';
-        sign.innerHTML = `<img src="${IMG['act_' + a.id]}" alt=""><b>${a.en}</b>`;
+        sign.innerHTML = `<img src="${IMG['act_' + a.id]}" alt="">` + (n === '3' ? '' : `<b>${a.en}</b>`);   // 讀的關卡不寫英文
         const d = document.createElement('div');
         d.className = 'door-hit' + (slot.hinge === 'r' ? ' hinge-r' : '');
         d.dataset.id = a.id;
