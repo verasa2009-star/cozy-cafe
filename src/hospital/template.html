@@ -535,6 +535,18 @@
     .kernel.bad { background: #FFC9C9; box-shadow: 0 0 0 3px var(--red); }
     .kernel.got { background: #B7F0CF; box-shadow: 0 0 0 3px #52B788; transition: opacity 0.4s; opacity: 0; }
     /* 第 4 關：愛心、倒數、等爆米花的客人 */
+    .catch-wrap { width: 100%; border-radius: 20px; overflow: hidden; border: 4px solid #2A9D8F; touch-action: none;
+      background: linear-gradient(180deg, #E0F7F4 0%, #FFFFFF 70%, #CDEFE9 100%); }
+    .catch-wrap canvas { display: block; width: 100%; height: 400px; touch-action: none; }
+    .catch-hint { font-size: 0.85rem; font-weight: 800; color: var(--text-muted); text-align: center; }
+    .phase-badge { font-size: 0.85rem; font-weight: 900; padding: 4px 10px; border-radius: 99px; background: #FFF4E6; color: #C77B00; }
+    .phase-badge.hard { background: #EDE7FF; color: #6A4FC9; }
+    .patient4 { flex: none; width: 64px; display: flex; flex-direction: column; align-items: center; gap: 3px; }
+    .patient4 img { width: 60px; height: 60px; object-fit: contain; transition: transform 0.3s; }
+    .patient4.healed img { animation: healGlow 0.9s ease; filter: drop-shadow(0 0 8px #FFF59D); }
+    .patient4 { position: relative; }
+    .kit-sticker { position: absolute; right: -8px; top: -6px; width: 34px; animation: cardPop 0.5s cubic-bezier(0.2, 0.9, 0.3, 1.4); pointer-events: none; }
+    .patient4 .heal-meter { position: static; width: 60px; height: 10px; border-width: 2px; }
     .status4 { width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
     .status4 .progress-dots { font-size: 1.05rem; }
     .hearts { font-size: 1.2rem; letter-spacing: 1px; white-space: nowrap; }
@@ -786,32 +798,28 @@
       <button class="next-arrow hidden" id="nextBtn3" onclick="goStage(4)" aria-label="下一關"></button>
     </section>
 
-    <!-- ========== 第 4 關：寫（爆米花跳出字母，照順序點對的字母拼出單字） ========== -->
+    <!-- ========== 第 4 關：寫（接字母膠囊、躲針筒，拼出身體部位） ========== -->
     <section class="card hidden" id="stage-4">
       <div class="guide compact">
         <img data-char="penguin" class="guide-img" alt="小醫生" onclick="replayIntro()">
         <div class="bubble" onclick="replayIntro()">
-          🩹 病人在等你治療！<br>照順序點對字母，一個字母治療一次
+          💊 接住字母膠囊！<br>💉 小心針筒，扎到會扣字母
           <span class="replay">🔊</span>
         </div>
       </div>
       <div class="status4">
         <div class="progress-dots" id="progress-4"></div>
-        <div class="hearts" id="hearts4" aria-label="愛心"></div>
+        <div class="phase-badge" id="phaseBadge4">🎨 有提示</div>
       </div>
       <div class="word-card" id="wordCard4">
         <div class="wc-mv" id="wcMv4" onclick="hearWord4()"></div>
         <div class="slots" id="slots4"></div>
+        <div class="patient4"><img id="patientImg4" alt="病人"><div class="heal-meter" id="healMeter"><i></i></div></div>
       </div>
-      <div class="pop-arena" id="popArena">
-        <div class="stars-bg">✦ ✧ ✦ ✧ ✦ ✧ ✦ ✧ ✦ ✧ ✦ ✧ ✦ ✧ ✦ ✧ ✦ ✧</div>
-        <div class="timebar" id="timebar4"><i></i></div>
-        <div class="machine" id="machine"><div class="m-top">FIRST AID</div><div class="m-glass" id="icGlass">🩹🌡️💊</div><div class="m-base"></div></div>
-        <div class="heal-meter" id="healMeter"><i></i><span>💗</span></div>
-        <img data-char="penguin" class="pc-clerk" alt="小醫生">
-        <div class="pc-cust away" id="pcCust"><div class="pc-bub" id="pcBub">⏰ 15</div><img id="pcCustImg" alt="客人"></div>
-        <div class="pc-over hidden" id="pcOver"></div>
+      <div class="catch-wrap" id="catchWrap">
+        <canvas id="catchCanvas" width="360" height="400"></canvas>
       </div>
+      <div class="catch-hint">👆 手指按住畫面左右滑，移動小醫生</div>
       <div class="feedback-box" id="feedback-4">🩹</div>
       <div class="finish hidden" id="finish4">
         <div class="fin-title">🏆 今天的工作完成了！</div>
@@ -911,7 +919,7 @@
       '1b': { k: 'zh_h2_intro1b', t: '病人來了！仔細聽病人說哪裡痛，再點對的身體部位！' },
       2: { k: 'zh_h2_intro2', t: '第二關，換你開口問！看看病人頭上的泡泡，按嘴巴按鈕，用英文問病人：Does your，再加上身體部位，最後說 hurt！' },
       3: { k: 'zh_h2_intro3', t: '第三關，讀一讀病人的掛號單！上面寫著線索，讀讀看是哪個身體部位不舒服，再點對的部位！' },
-      4: { k: 'zh_h2_intro4', t: '最後一關！病人在等你治療。照順序點對的字母，每點對一個字母就治療一次，拼完病人就好起來了！太慢的話病人會先回家，少一顆愛心喔！' }
+      4: { k: 'zh_h2_intro4b', t: '最後一關！膠囊和針筒會從上面掉下來。手指按住畫面左右滑，移動小醫生，照順序接住字母膠囊，拼出身體部位的英文。小心針筒，被扎到會少一個字母喔！' }
     };
 
     const $ = id => document.getElementById(id);
@@ -1118,7 +1126,7 @@
       if (n === 1) startPosters();
       if (n === 2) startAsk();
       if (n === 3) startRead();
-      if (n === 4) startPop(); else PC.running = false;
+      if (n === 4) startCatch(); else stopCatch();
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
@@ -1667,281 +1675,183 @@
     }
 
     /* =========================================================
-       第 4 關：寫——爆米花機跳出字母，照順序點對的字母拼出單字
+       第 4 關：寫——接字母膠囊、躲針筒
+       小醫生在下面左右移動，接住下一個字母的膠囊；接到針筒會扣掉一個拼好的字母。
+       前 3 個字有提示（下一個字母亮橘色），後 3 個字要自己想。
        ========================================================= */
-    // 每個單字要點的字母（其他字母先幫忙填好）
     const SPELL = {
-      head: { word: 'HEAD', fill: [0, 1, 2, 3] },
-      eye: { word: 'EYE', fill: [0, 1, 2] },
-      ear: { word: 'EAR', fill: [0, 1, 2] },
-      tooth: { word: 'TOOTH', fill: [0, 1, 2, 3, 4] },
-      tummy: { word: 'TUMMY', fill: [0, 1, 2, 3, 4] },
-      leg: { word: 'LEG', fill: [0, 1, 2] }
+      head: { word: 'HEAD' }, eye: { word: 'EYE' }, ear: { word: 'EAR' },
+      tooth: { word: 'TOOTH' }, tummy: { word: 'TUMMY' }, leg: { word: 'LEG' }
     };
-    const PW = 360;                 // 爆米花場的邏輯大小（正方形）
-    const GRAV = 170;               // 往下掉的速度變化（越小飄越久）
-    let WAIT = 20;                // 每個單字客人等幾秒
-    const PC = { running: false, words: [], wi: 0, pos: 0, kernels: [], spawnT: 0, busy: true, wrong: 0, taps: 0, last: 0,
-                 hearts: 5, earned: 0, timeLeft: WAIT, guest: 0, round: 0 };
-    window.__PC = PC;   // 給自動測試讀爆米花位置
+    const ALPHABET = 'ABCDEFGHIJKLMNOPRSTUVWY';
+    const canvas = $('catchCanvas');
+    const ctx = canvas.getContext('2d');
+    const CAP = 24;                 // 膠囊半長
+    const G = { running: false, raf: 0, last: 0, W: 360, H: 400, words: [], wi: 0, pos: 0, items: [], spawn: 0,
+                x: 180, pointer: false, pause: 0, after: null, flash: null, popups: [], hitT: 0, hint: true };
+    window.__G = G;   // 給自動測試用
 
-    function curWord() { return SPELL[PC.words[PC.wi].id]; }
-    function needLetter() { const w = curWord(); return w.word[w.fill[PC.pos]]; }
-
-    function startPop() {
-      PC.words = shuffle(MOVIES);
-      PC.wi = 0;
-      PC.taps = 0;
-      PC.hearts = 5;
-      PC.earned = 0;
-      PC.guest = 0;
-      renderHearts();
-      $('pcOver').classList.add('hidden');
-      $('finish4').classList.add('hidden');
-      $('popArena').classList.remove('hidden');
-      $('wordCard4').classList.remove('hidden');
-      clearKernels();
-      popWord(true);
-      setTimeout(() => { if (currentStage === 4) $('wordCard4').scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 700);
-      if (!PC.running) {
-        PC.running = true;
-        PC.last = performance.now();
-        requestAnimationFrame(popLoop);
-      }
+    function curWord() { return SPELL[G.words[G.wi].id].word; }
+    function needLetter() { return curWord()[G.pos]; }
+    function kidImg() {
+      const g = (Wallet.data().gender || 'girl') === 'boy' ? 'boy' : 'girl';
+      return IMG['doctor_' + g] || IMG[Wallet.avatar()] || IMG[g];
+    }
+    const sprites = {};
+    function sprite(src) {
+      if (!src) return null;
+      if (!sprites[src]) { const im = new Image(); im.src = src; sprites[src] = im; }
+      const im = sprites[src];
+      return im.complete && im.naturalWidth ? im : null;
+    }
+    function kidBox() {
+      const im = sprite(kidImg());
+      const h = Math.min(130, G.H * 0.34);
+      const w = im ? h * im.naturalWidth / im.naturalHeight : h * 0.6;
+      return { w, h, top: G.H - h - 4, left: G.x - w / 2 };
     }
 
-    function popWord(withIntro) {
-      renderProgress('progress-4', MOVIES.length, PC.wi);
-      const m = PC.words[PC.wi];
-      PC.pos = 0;
-      PC.wrong = 0;
-      PC.spawnT = 0.6;
-      PC.bag = [];
-      PC.busy = true;
-      WAIT = 14 + 2 * SPELL[m.id].fill.length;   // 字越長，病人等越久
-      PC.timeLeft = WAIT;
-      showTimer();
-      $('wcMv4').innerHTML = posterHTML(m, false);
-      renderSlots();
-      $('feedback-4').textContent = PC.taps === 0 ? '👆 點跳出來的字母，一個字母治療一次！' : '🩹 找下一個字母！';
-      // 新的客人走過來等爆米花
-      const c = $('pcCust');
-      $('pcCustImg').src = patient(m, PC.guest++);
-      healReset();   // 治療進度歸零
-      c.style.transition = 'none';
-      c.className = 'pc-cust away';
-      void c.offsetWidth;
-      c.style.transition = '';
-      c.classList.add('hop');
-      setTimeout(() => c.classList.remove('away'), 50);
-      setTimeout(() => c.classList.remove('hop'), 1000);
-      const items = [wordClip(m)];
-      if (withIntro) items.unshift(intro(4), { pause: 300 });
-      // 說完話才開始倒數
-      const round = ++PC.round;   // 每位客人一個編號，舊的計時器不會干擾新的客人
-      const go = () => { if (currentStage === 4 && PC.round === round && PC.busy && PC.pos === 0) PC.busy = false; };
-      say(items).then(go);
-      setTimeout(go, withIntro ? 12000 : 3000);
+    function resizeCanvas() {
+      const r = canvas.getBoundingClientRect();
+      const dpr = window.devicePixelRatio || 1;
+      G.W = Math.max(240, r.width || 360);
+      G.H = Math.round(r.height) || 400;
+      canvas.width = Math.round(G.W * dpr);
+      canvas.height = Math.round(G.H * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      G.x = Math.min(Math.max(G.x, 30), G.W - 30);
     }
-
-    function renderHearts(breakIdx) {
-      $('hearts4').innerHTML = [0, 1, 2, 3, 4].map(i =>
-        `<span class="${i >= PC.hearts ? 'lost' : ''}${i === breakIdx ? ' breaking' : ''}">${i >= PC.hearts ? '🤍' : '❤️'}</span>`).join('');
+    function fitCatch() {
+      const top = $('wordCard4').getBoundingClientRect().top + window.scrollY;
+      const h = Math.max(260, Math.min(440, window.innerHeight - $('wordCard4').offsetHeight - 70));
+      canvas.style.height = h + 'px';
+      resizeCanvas();
+      window.scrollTo({ top: Math.max(0, top - 8), behavior: 'smooth' });
     }
+    window.addEventListener('resize', () => { if (currentStage === 4) resizeCanvas(); });
 
-    function showTimer() {
-      const t = Math.max(0, PC.timeLeft);
-      const low = t <= 5;
-      $('timebar4').firstElementChild.style.width = (t / WAIT * 100) + '%';
-      $('timebar4').classList.toggle('low', low);
-      const bub = $('pcBub');
-      bub.textContent = (low ? '😤 ' : '⏰ ') + Math.ceil(t);
-      bub.classList.toggle('low', low);
-      $('pcCust').classList.toggle('pace', low && !PC.busy);
-    }
-
-    // 時間到還沒拼完：客人生氣走掉，少一顆愛心
-    function popTimeout() {
-      PC.busy = true;
-      PC.timeLeft = 0;
-      showTimer();
-      PC.kernels.forEach(x => { if (!x.done) { x.done = true; x.el.style.transition = 'opacity 0.4s'; x.el.style.opacity = '0'; } });
-      PC.hearts--;
-      renderHearts(PC.hearts);
-      sfx.cry();
-      const c = $('pcCust');
-      c.classList.remove('pace');
-      c.classList.add('angry');
-      $('pcBub').textContent = '😠 Hmph!';
-      $('feedback-4').textContent = PC.hearts > 0
-        ? `⌛ 時間到！病人先回家了 💔 還有 ${PC.hearts} 顆愛心`
-        : '⌛ 時間到！病人先回家了 💔';
-      setTimeout(() => c.classList.add('away'), 1300);
-      setTimeout(() => {
-        if (currentStage !== 4) return;
-        clearKernels();
-        if (PC.hearts <= 0) popGameOver();
-        else popWord(false);   // 下一位客人，再拼一次同一個字
-      }, 2500);
-    }
-
-    // 五顆愛心都沒了：這一關重玩，扣掉這一關賺的錢
-    function popGameOver() {
-      PC.busy = true;
-      PC.round++;
-      const lose = PC.earned;
-      if (lose > 0) addStars(-lose);
-      PC.earned = 0;
-      $('pcOver').innerHTML = `<div class="big">💔</div><div>愛心用完了！<br>這一關要重玩${lose > 0 ? `<br>扣掉這一關賺的 🪙 ${lose}` : ''}</div><button onclick="startPop()">🔄 重玩這一關</button>`;
-      $('pcOver').classList.remove('hidden');
-      $('feedback-4').textContent = '💪 再試一次，你可以的！';
-    }
-
-    function renderSlots(peek) {
-      const w = curWord();
-      const box = $('slots4');
-      box.innerHTML = '';
-      box.classList.toggle('long', w.word.length > 7);
-      const nowIdx = w.fill[PC.pos];
-      [...w.word].forEach((ch, i) => {
-        const s = document.createElement('span');
-        s.className = 'slot';
-        const k = w.fill.indexOf(i);
-        if (ch === ' ') s.classList.add('gap');
-        else if (k < 0) { s.classList.add('given'); s.textContent = ch; }
-        else if (k < PC.pos) s.textContent = ch;
-        else if (i === nowIdx) { s.classList.add('now'); if (peek) { s.classList.add('peek'); s.textContent = ch; } }
-        box.appendChild(s);
-      });
+    function renderSlots() {
+      const word = curWord();
+      $('slots4').innerHTML = [...word].map((ch, i) => {
+        if (i < G.pos) return `<span class="slot got">${ch}</span>`;
+        if (i === G.pos) return `<span class="slot now${G.hint ? ' peek' : ''}">${G.hint ? ch : '?'}</span>`;
+        return `<span class="slot">${G.hint ? `<small style="opacity:.35">${ch}</small>` : ''}</span>`;
+      }).join('');
+      $('healMeter').firstElementChild.style.width = (G.pos / word.length * 100) + '%';
     }
 
     function hearWord4() {
-      if (currentStage !== 4 || !PC.words[PC.wi]) return;
-      say([wordClip(PC.words[PC.wi])]);
+      if (currentStage !== 4 || !G.words[G.wi]) return;
+      say([wordClip(G.words[G.wi])]);
     }
 
-    function clearKernels() {
-      PC.kernels.forEach(k => k.el.remove());
-      PC.kernels = [];
-    }
-
-    // 爆米花機跳出的字母是隨機的：單字裡還沒拼的字母＋幾個不相干的字母，洗牌後一個一個跳出來。
-    // 小朋友要自己判斷下一個是哪個字母（每一袋都一定有要找的字母，所以不會等太久）
-    function nextFromBag() {
-      if (!PC.bag || !PC.bag.length) {
-        const w = curWord();
-        const left = w.fill.slice(PC.pos).map(i => w.word[i]);
-        const abc = 'ABCDEFGHIJKLMNOPRSTUVWY'.split('').filter(c => !left.includes(c));
-        PC.bag = shuffle(left.concat(shuffle(abc).slice(0, 3)));
-      }
-      // 畫面上沒有要找的字母時，讓它在接下來 1～3 顆裡出現（還是隨機順序）
-      const need = needLetter();
-      const onScreen = PC.kernels.some(k => !k.done && k.ch === need && k.y < 280);
-      if (!onScreen && !PC.bag.slice(-3).includes(need)) {
-        PC.bag.splice(Math.max(0, PC.bag.length - Math.floor(Math.random() * 3)), 0, need);
-      }
-      return PC.bag.pop();
-    }
-    function spawnKernel() {
-      const alive = PC.kernels.filter(k => !k.done);
-      if (alive.length >= 7) return;
-      const ch = nextFromBag();
-      const el = document.createElement('button');
-      el.className = 'kernel';
-      el.textContent = ch;
-      const k = {
-        ch, el, done: false,
-        x: 209 + (Math.random() * 40 - 20), y: 268,
-        vx: Math.random() * 150 - 75, vy: -(225 + Math.random() * 55),
-        rot: Math.random() * 40 - 20, spin: Math.random() * 120 - 60
-      };
-      el.addEventListener('pointerdown', e => { e.preventDefault(); tapKernel(k); });
-      $('popArena').appendChild(el);
-      PC.kernels.push(k);
-      placeKernel(k);
-      const mc = $('machine');
-      mc.classList.remove('puff');
-      void mc.offsetWidth;
-      mc.classList.add('puff');
-      beep([1400], 0.03, 'square', 0.025);
-    }
-
-    function placeKernel(k) {
-      k.el.style.left = (k.x / PW * 100) + '%';
-      k.el.style.top = (k.y / PW * 100) + '%';
-      k.el.style.transform = `rotate(${k.rot}deg)`;
-    }
-
-    function tapKernel(k) {
-      if (currentStage !== 4 || PC.busy || k.done) return;
-      PC.taps++;
-      const need = needLetter();
-      if (k.ch !== need) {
-        sfx.bad();
-        k.done = true;
-        k.el.classList.add('bad');
-        PC.wrong++;
-        $('feedback-4').textContent = `🙅 這是 ${k.ch}，不是下一個字母喔！` + (PC.wrong >= 2 ? ' 💡 看看格子裡的提示！' : '');
-        if (PC.wrong >= 2) renderSlots(true);
-        setTimeout(() => { k.el.style.opacity = '0'; }, 350);
-        setTimeout(() => removeKernel(k), 700);
-        return;
-      }
-      sfx.good();
-      k.done = true;
-      k.el.classList.add('got');
-      setTimeout(() => removeKernel(k), 450);
-      PC.pos++;
-      PC.wrong = 0;
+    function setupWord(withIntro) {
+      const m = G.words[G.wi];
+      G.pos = 0; G.items = []; G.spawn = 0.8; G.pause = 0;
+      G.hint = G.wi < 3;
+      $('phaseBadge4').textContent = G.hint ? `🎨 ${G.wi + 1}/6 · 有提示` : `🧠 ${G.wi + 1}/6 · 沒提示`;
+      $('phaseBadge4').classList.toggle('hard', !G.hint);
+      $('wcMv4').innerHTML = posterHTML(m, false);
+      $('patientImg4').src = patient(m, G.wi);
+      $('patientImg4').parentElement.classList.remove('healed');
+      renderProgress('progress-4', MOVIES.length, G.wi);
       renderSlots();
-      const w = curWord();
-      const got = $('slots4').children[w.fill[PC.pos - 1]];
-      if (got) got.classList.add('got');
-      healStep(PC.pos, w.fill.length);
-      if (PC.pos < w.fill.length) {
-        $('feedback-4').textContent = `👍 ${k.ch}！下一個字母～`;
+      $('feedback-4').textContent = G.hint ? '🟠 接住橘色的字母膠囊！💉 要躲開' : '🧠 自己想想下一個字母！💉 要躲開';
+      const items = [requestClip(m)];
+      if (withIntro) items.unshift(intro(4), { pause: 300 });
+      G.pause = withIntro ? 0 : 0.6;
+      say(items);
+    }
+
+    function startCatch() {
+      G.words = shuffle(MOVIES);
+      G.wi = 0;
+      $('finish4').classList.add('hidden');
+      $('catchWrap').classList.remove('hidden');
+      document.querySelector('.catch-hint').classList.remove('hidden');
+      $('wordCard4').classList.remove('hidden');
+      setupWord(true);
+      setTimeout(() => { if (currentStage === 4) fitCatch(); }, 300);
+      if (!G.running) { G.running = true; G.last = performance.now(); G.raf = requestAnimationFrame(loop); }
+    }
+    function stopCatch() { G.running = false; cancelAnimationFrame(G.raf); }
+
+    function spawnItem() {
+      const need = needLetter();
+      const needFalling = G.items.some(it => it.type === 'cap' && it.ch === need);
+      const speed = 75 + Math.random() * 40 + G.wi * 6;
+      const x = 30 + Math.random() * (G.W - 60);
+      const r = Math.random();
+      let kind = (!needFalling && r < 0.55) ? 'need' : (r < 0.3 ? 'needle' : (r < 0.55 ? 'need' : 'other'));
+      if (kind === 'needle') { G.items.push({ type: 'needle', x, y: -30, speed: speed * 1.1, rot: Math.random() * 0.6 - 0.3 }); return; }
+      let ch = need;
+      if (kind === 'other') do { ch = ALPHABET[Math.floor(Math.random() * ALPHABET.length)]; } while (ch === need);
+      G.items.push({ type: 'cap', ch, x, y: -30, speed, rot: Math.random() * 0.5 - 0.25, color: Math.floor(Math.random() * 4) });
+    }
+
+    function catchItem(it) {
+      const word = curWord();
+      if (it.type === 'needle') {
+        G.flash = { color: 'rgba(230, 57, 70, 0.3)', t: 0.3 };
+        G.hitT = 0.6;
+        sfx.boom ? sfx.boom() : sfx.bad();
+        if (navigator.vibrate) navigator.vibrate(120);
+        if (G.pos > 0) { G.pos--; $('feedback-4').textContent = '💉 哎喲！被針筒扎到了，少一個字母'; }
+        else $('feedback-4').textContent = '💉 哎喲！小心針筒';
+        renderSlots();
         return;
       }
-      // 一個單字拼完了
-      const m = PC.words[PC.wi];
-      PC.busy = true;
+      if (it.ch === needLetter()) {
+        G.pos++;
+        sfx.good();
+        G.flash = { color: 'rgba(82, 183, 136, 0.22)', t: 0.25 };
+        G.popups.push({ ch: it.ch, x: G.x, y: kidBox().top - 10, t: 0.9 });
+        renderSlots();
+        if (G.pos >= word.length) wordDone(it.ch);
+        else { say([letterClip(it.ch)]); $('feedback-4').textContent = `👍 ${it.ch}！`; }
+      } else {
+        sfx.bad();
+        G.flash = { color: 'rgba(255, 209, 102, 0.3)', t: 0.25 };
+        $('feedback-4').textContent = G.hint ? `🙈 ${it.ch} ✖ ➜ 🟠 ${needLetter()}` : `🙈 ${it.ch} ✖`;
+      }
+    }
+    const letterClip = ch => en('l_' + ch, ch === 'A' ? 'A.' : ch);
+
+    function wordDone(last) {
+      const m = G.words[G.wi];
       addStars(1);
-      PC.earned++;
-      $('feedback-4').textContent = `🎉 ${m.art} ${w.word}！⭐+1`;
-      PC.kernels.forEach(x => { if (!x.done) { x.done = true; x.el.style.transition = 'opacity 0.4s'; x.el.style.opacity = '0'; } });
-      // 小店長把爆米花拿給客人，客人說謝謝，開心地走掉
-      const c = $('pcCust');
-      c.classList.remove('pace');
-      // 治好了：病人換成笑臉（有 Muse 畫的治好版就用），說謝謝
-      if (IMG['well_' + m.id]) $('pcCustImg').src = IMG['well_' + m.id];
-      c.classList.add('healed');
-      setTimeout(() => { $('pcBub').textContent = '😊 Thank you, doctor!'; $('pcBub').classList.remove('low'); }, 800);
-      setTimeout(() => c.classList.add('hop', 'away'), 1700);
-      say([{ pause: 300 }, wordClip(m), { pause: 200 }, thanksClip()]);
-      setTimeout(() => {
-        if (currentStage !== 4) return;
-        clearKernels();
-        PC.wi++;
-        if (PC.wi >= PC.words.length) popFinished();
-        else popWord(false);
-      }, 2600);
+      sfx.win();
+      G.items = [];
+      if (IMG['well_' + m.id]) $('patientImg4').src = IMG['well_' + m.id];
+      $('patientImg4').parentElement.classList.add('healed');
+      // 治好了：病人身上貼一樣醫療用品（Muse 畫的 kit_*）
+      const kits = Object.keys(IMG).filter(k => k.startsWith('kit_'));
+      if (kits.length) {
+        const st = document.createElement('img');
+        st.className = 'kit-sticker';
+        st.src = IMG[kits[G.wi % kits.length]];
+        $('patientImg4').parentElement.appendChild(st);
+        setTimeout(() => st.remove(), 3200);
+      }
+      $('feedback-4').textContent = `🎉 ${m.art} ${curWord()}！治好了 ⭐+1`;
+      say([letterClip(last), { pause: 250 }, wordClip(m), { pause: 300 }, en('hp_thanks', 'Thank you, doctor!', 1)]);
+      G.pause = 3.4;
+      G.after = () => {
+        G.wi++;
+        if (G.wi >= G.words.length) catchFinished();
+        else setupWord(false);
+      };
     }
 
-    function removeKernel(k) {
-      k.el.remove();
-      PC.kernels = PC.kernels.filter(x => x !== k);
-    }
-
-    function popFinished() {
-      PC.busy = true;
-      clearKernels();
+    function catchFinished() {
+      stopCatch();
       renderProgress('progress-4', MOVIES.length, MOVIES.length);
       sfx.win();
       stageDone.add(4);
       refreshPills();
       $('feedback-4').textContent = '🏆 🩺 HEAD · EYE · EAR · TOOTH · TUMMY · LEG';
-      $('pcCust').classList.add('away');
-      $('popArena').classList.add('hidden');
+      $('catchWrap').classList.add('hidden');
+      document.querySelector('.catch-hint').classList.add('hidden');
       $('wordCard4').classList.add('hidden');
       $('finName').textContent = Wallet.data().name || '';
       $('finStars').textContent = stars;
@@ -1949,29 +1859,135 @@
       setTimeout(() => $('finish4').scrollIntoView({ behavior: 'smooth', block: 'center' }), 300);
     }
 
-    function popLoop(now) {
-      if (!PC.running || currentStage !== 4) { PC.running = false; clearKernels(); return; }
-      const dt = Math.min(0.05, (now - PC.last) / 1000);
-      PC.last = now;
-      if (!PC.busy) {
-        PC.spawnT -= dt;
-        if (PC.spawnT <= 0) { spawnKernel(); PC.spawnT = 0.7; }
-        PC.timeLeft -= dt;
-        showTimer();
-        if (PC.timeLeft <= 0) popTimeout();
+    function update(dt) {
+      G.popups.forEach(p => { p.t -= dt; p.y -= 40 * dt; });
+      G.popups = G.popups.filter(p => p.t > 0);
+      if (G.flash && (G.flash.t -= dt) <= 0) G.flash = null;
+      if (G.hitT > 0) G.hitT -= dt;
+      if (G.pause > 0) {
+        G.pause -= dt;
+        if (G.pause <= 0 && G.after) { const fn = G.after; G.after = null; fn(); }
+        return;
       }
-      PC.kernels.slice().forEach(k => {
-        k.vy += GRAV * dt;
-        k.x += k.vx * dt;
-        k.y += k.vy * dt;
-        k.rot += k.spin * dt;
-        if (k.x < 32) { k.x = 32; k.vx = Math.abs(k.vx); }
-        if (k.x > PW - 32) { k.x = PW - 32; k.vx = -Math.abs(k.vx); }
-        if (k.y > PW + 40) { removeKernel(k); return; }
-        placeKernel(k);
-      });
-      requestAnimationFrame(popLoop);
+      if ((G.spawn -= dt) <= 0) { spawnItem(); G.spawn = G.hint ? 0.95 : 0.85; }
+      const kb = kidBox();
+      for (let i = G.items.length - 1; i >= 0; i--) {
+        const it = G.items[i];
+        it.y += it.speed * dt;
+        // 接住：碰到小醫生上半身（手和頭）
+        const inX = Math.abs(it.x - G.x) <= kb.w * 0.42;
+        const inY = it.y >= kb.top + 4 && it.y <= kb.top + kb.h * 0.55;
+        if (inX && inY) { G.items.splice(i, 1); catchItem(it); if (G.pause > 0) return; }
+        else if (it.y - 30 > G.H) G.items.splice(i, 1);
+      }
     }
+
+    const CAP_COLORS = [['#FF8FA3', '#FFFFFF'], ['#7FD1C7', '#FFFFFF'], ['#FFC857', '#FFFFFF'], ['#A79BF5', '#FFFFFF']];
+    function drawCapsule(it, guide) {
+      const img = sprite(IMG.capsule);
+      ctx.save();
+      ctx.translate(it.x, it.y);
+      ctx.rotate(it.rot);
+      if (guide) { ctx.shadowColor = 'rgba(244, 140, 66, 0.9)'; ctx.shadowBlur = 16; }
+      let ly = 1;   // 字母寫在哪裡（Muse 的膠囊是直的，字母寫在下面白色那半）
+      if (img) {
+        const h = 70, w = h * img.naturalWidth / img.naturalHeight;
+        if (guide) {   // 有提示時：下一個字母的膠囊外面一圈橘色光
+          ctx.beginPath(); ctx.ellipse(0, 0, w / 2 + 6, h / 2 + 6, 0, 0, Math.PI * 2);
+          ctx.fillStyle = 'rgba(255, 170, 90, 0.55)'; ctx.fill();
+        }
+        ctx.drawImage(img, -w / 2, -h / 2, w, h);
+        ly = h * 0.24;
+      } else {
+        const [c1, c2] = guide ? ['#F48C42', '#FFE3CC'] : CAP_COLORS[it.color];
+        const r = 15, L = CAP;
+        ctx.beginPath(); ctx.moveTo(0, -r); ctx.lineTo(-L + r, -r); ctx.arc(-L + r, 0, r, -Math.PI / 2, Math.PI / 2, true); ctx.lineTo(0, r); ctx.closePath();
+        ctx.fillStyle = c1; ctx.fill();
+        ctx.beginPath(); ctx.moveTo(0, -r); ctx.lineTo(L - r, -r); ctx.arc(L - r, 0, r, -Math.PI / 2, Math.PI / 2); ctx.lineTo(0, r); ctx.closePath();
+        ctx.fillStyle = c2; ctx.fill();
+        ctx.shadowBlur = 0;
+        ctx.lineWidth = 2.5; ctx.strokeStyle = guide ? '#D95D1E' : 'rgba(0,0,0,0.25)';
+        ctx.beginPath(); ctx.moveTo(-L + r, -r); ctx.lineTo(L - r, -r); ctx.arc(L - r, 0, r, -Math.PI / 2, Math.PI / 2); ctx.lineTo(-L + r, r); ctx.arc(-L + r, 0, r, Math.PI / 2, -Math.PI / 2); ctx.stroke();
+      }
+      ctx.restore();
+      if (img) { const c = Math.cos(it.rot), sn = Math.sin(it.rot); it._lx = it.x - sn * ly; it._ly = it.y + c * ly; } else { it._lx = it.x; it._ly = it.y + 1; }
+      // 字母（不跟著轉，比較好讀）
+      ctx.shadowBlur = 0;
+      ctx.font = 'bold 22px "Segoe UI", Arial, sans-serif';
+      ctx.lineWidth = 5; ctx.strokeStyle = '#FFFFFF';
+      ctx.strokeText(it.ch, it._lx, it._ly);
+      ctx.fillStyle = guide ? '#C2410C' : '#3A2A20';
+      ctx.fillText(it.ch, it._lx, it._ly);
+    }
+    function drawNeedle(it) {
+      const img = sprite(IMG.syringe);
+      ctx.save();
+      ctx.translate(it.x, it.y);
+      ctx.rotate(it.rot);
+      if (img) {
+        const h = 62, w = h * img.naturalWidth / img.naturalHeight;
+        ctx.drawImage(img, -w / 2, -h / 2, w, h);
+      } else {
+        ctx.font = '40px "Segoe UI Emoji", "Apple Color Emoji", sans-serif';
+        ctx.rotate(Math.PI * 0.75);   // 針頭朝下
+        ctx.fillText('💉', 0, 0);
+      }
+      ctx.restore();
+    }
+
+    function draw() {
+      const { W, H } = G;
+      ctx.clearRect(0, 0, W, H);
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      const need = needLetter();
+      G.items.forEach(it => it.type === 'needle' ? drawNeedle(it) : drawCapsule(it, G.hint && it.ch === need));
+      // 小醫生
+      const kb = kidBox();
+      ctx.fillStyle = 'rgba(0, 0, 0, 0.12)';
+      ctx.beginPath(); ctx.ellipse(G.x, H - 6, kb.w * 0.35, 5, 0, 0, Math.PI * 2); ctx.fill();
+      const im = sprite(kidImg());
+      if (im) {
+        ctx.save();
+        if (G.hitT > 0) { ctx.translate(G.x, kb.top + kb.h); ctx.rotate(Math.sin(G.hitT * 40) * 0.08); ctx.translate(-G.x, -(kb.top + kb.h)); }
+        ctx.drawImage(im, kb.left, kb.top, kb.w, kb.h);
+        ctx.restore();
+      }
+      if (G.hitT > 0) { ctx.font = '30px "Segoe UI Emoji", "Apple Color Emoji", sans-serif'; ctx.fillText('😣', G.x + kb.w * 0.45, kb.top + 6); }
+      G.popups.forEach(p => {
+        ctx.globalAlpha = Math.max(0, Math.min(1, p.t / 0.5));
+        ctx.font = 'bold 40px "Segoe UI", Arial, sans-serif';
+        ctx.lineWidth = 6; ctx.strokeStyle = '#FFFFFF'; ctx.strokeText(p.ch, p.x, p.y);
+        ctx.fillStyle = '#2A9D8F'; ctx.fillText(p.ch, p.x, p.y);
+        ctx.globalAlpha = 1;
+      });
+      if (G.flash) { ctx.fillStyle = G.flash.color; ctx.fillRect(0, 0, W, H); }
+      if (G.pause > 0 && G.after) {
+        ctx.font = '60px "Segoe UI Emoji", "Apple Color Emoji", sans-serif';
+        ctx.fillText('💖', W / 2, H / 2 - 20);
+      }
+    }
+
+    function loop(now) {
+      if (!G.running) return;
+      if (currentStage !== 4) { G.running = false; return; }
+      const dt = Math.min(0.05, (now - G.last) / 1000);
+      G.last = now;
+      update(dt);
+      if (G.running) { draw(); G.raf = requestAnimationFrame(loop); }
+    }
+
+    // 操作：手指（或滑鼠）按住左右滑；鍵盤左右鍵也可以
+    function pointerX(e) { const r = canvas.getBoundingClientRect(); G.x = Math.min(Math.max((e.clientX - r.left) * (G.W / r.width), 24), G.W - 24); }
+    canvas.addEventListener('pointerdown', e => { G.pointer = true; try { canvas.setPointerCapture(e.pointerId); } catch (err) {} pointerX(e); e.preventDefault(); });
+    canvas.addEventListener('pointermove', e => { if (G.pointer || e.pointerType === 'mouse') pointerX(e); });
+    canvas.addEventListener('pointerup', () => { G.pointer = false; });
+    canvas.addEventListener('pointercancel', () => { G.pointer = false; });
+    window.addEventListener('keydown', e => {
+      if (currentStage !== 4) return;
+      if (e.key === 'ArrowLeft') { G.x = Math.max(24, G.x - 28); e.preventDefault(); }
+      if (e.key === 'ArrowRight') { G.x = Math.min(G.W - 24, G.x + 28); e.preventDefault(); }
+    });
 
     /* =========================================================
        啟動
@@ -1981,26 +1997,11 @@
     if (IMG.front) { $('zooGate').src = IMG.front; document.querySelector('.zoo-hero').classList.add('has-gate'); }
     $('zooAnimals').innerHTML = MOVIES.map((m, i) => `<div class="zoo-a" data-i="${i}" style="background:${m.bg}"><img src="${IMG['p_' + m.id] || ''}" alt=""><b>${m.en}</b><small>${m.zh}</small></div>`).join('');
     if (IMG.clinic) document.documentElement.style.setProperty('--hall', `url(${IMG.clinic})`);
-    // 第 4 關：每拼對一個字母，就有一樣醫療用品飛去治療病人
-    const TOOLS = ['🩹', '🌡️', '💊', '🧊', '🩺', '💧', '🍬'];
-    function healReset() {
-      const c = $('pcCust'); c.classList.remove('healed');
-      $('healMeter').firstElementChild.style.width = '0%';
-    }
-    function healStep(done, total) {
-      $('healMeter').firstElementChild.style.width = (done / total * 100) + '%';
-      const t = document.createElement('div');
-      t.className = 'pc-gift heal-tool';
-      t.textContent = TOOLS[(done - 1) % TOOLS.length];
-      t.style.left = '16%';
-      $('popArena').appendChild(t);
-      setTimeout(() => { t.style.left = '76%'; t.style.bottom = '22%'; }, 30);
-      setTimeout(() => t.remove(), 800);
-    }
     $('zooAnimals').querySelectorAll('.zoo-a').forEach(el => el.onclick = e => { e.stopPropagation(); say([wordClip(MOVIES[+el.dataset.i])]); });
     // 服務員換成玩家自己的小店長（女生或男生，穿著在商店買的衣服）；動物們當客人
     (function meAsShopkeeper() {
-      const me = IMG[Wallet.avatar()] || IMG[Wallet.data().gender || 'girl'];
+      const g = (Wallet.data().gender || 'girl') === 'boy' ? 'boy' : 'girl';
+      const me = IMG['doctor_' + g] || IMG[Wallet.avatar()] || IMG[g];   // 醫院裡穿醫師袍
       if (!me) return;
       document.querySelectorAll('img[data-char="penguin"]').forEach(img => { img.src = me; img.classList.add('me'); img.alt = '小店長'; });
     })();
