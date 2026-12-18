@@ -28,7 +28,7 @@ def file_url(path, mime=None):
 
 LETTERS = ['l_' + c for c in 'ABCDEFGHIJKLMNOPQRSTUVWXYZ']   # 咖啡廳錄好的字母（拼字關卡共用）
 KIDS = ['kids/girl', 'kids/boy', 'kids/girl_pink', 'kids/girl_mint', 'kids/girl_strawberry',
-        'kids/boy_caramel', 'kids/boy_blueberry', 'kids/boy_matcha']   # 玩家的小店長（原本的制服＋買來的衣服）
+        'kids/boy_caramel', 'kids/boy_blueberry', 'kids/boy_matcha', 'kids/boy_pilot', 'kids/girl_pilotg']   # 玩家的小店長（原本的制服＋買來的衣服）
 BAGS = ['kids/bag_' + c for c in ['pink', 'mint', 'strawberry', 'caramel', 'blueberry', 'matcha']]   # 商店的包包
 GAMES = {
     'cafe': {
@@ -105,7 +105,7 @@ GAMES = {
         'audio': [],
     },
     'shop': {
-        'images': KIDS + ['kids/pink', 'kids/mint', 'kids/strawberry', 'kids/caramel', 'kids/blueberry', 'kids/matcha'] + BAGS
+        'images': KIDS + ['kids/pink', 'kids/mint', 'kids/strawberry', 'kids/caramel', 'kids/blueberry', 'kids/matcha', 'kids/pilot', 'kids/pilotg'] + BAGS
                   + ['vehicles/' + v for v in ['bike', 'scooter', 'car', 'plane', 'spaceship']]
                   + ['pets/' + p.stem for p in sorted((root / 'images' / 'pets').glob('*.webp'))]
                   + ['acc/' + p.stem for p in sorted((root / 'images' / 'acc').glob('*.webp'))]   # 配件：小店長戴
