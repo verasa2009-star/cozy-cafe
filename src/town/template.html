@@ -109,6 +109,11 @@
       border: 4px solid var(--c, #E9B44C); padding: 12px 14px; display: flex; align-items: center; gap: 10px;
       box-shadow: 0 8px 22px rgba(0,0,0,0.25); animation: up 0.3s ease; }
     @keyframes up { from { transform: translateY(120%); } }
+    .panel { flex-wrap: wrap; }
+    body:has(#panel:not(.hidden)) .howq { display: none !important; }   /* 面板打開時，❓ 不要蓋住「進去」 */
+    .panel .btn { white-space: nowrap; }
+    .panel.home .p-txt { flex: 1 1 calc(100% - 110px); }
+    .panel.home .btn.go:not(.up) { flex: 1 1 auto; }
     .panel .p-ico { font-size: 2.2rem; }
     .panel .p-txt { flex: 1; min-width: 0; }
     .panel .p-name { font-weight: 900; font-size: 1.15rem; color: #4A3428; }
@@ -1102,6 +1107,7 @@
     function openPanel(b) {
       const p = $('panel');
       p.style.setProperty('--c', b.c);
+      p.classList.toggle('home', !!b.home);
       p.innerHTML = `<div class="p-ico">${b.ico}</div><div class="p-txt"><div class="p-name">${b.zh}</div><div class="p-en">${b.en}</div></div>` +
         (b.home ? `<button class="btn go" id="goHome">進去 ▶</button>` : '') +
         (b.href ? `<button class="btn go" id="goIn">進去 ▶</button>` :

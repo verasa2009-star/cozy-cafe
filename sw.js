@@ -1,7 +1,7 @@
 // 快樂小鎮的離線快取：圖片和配音下載過一次就存在手機裡，下次打開幾乎不用等。
 // 圖片和配音的網址後面有 ?v=<檔案指紋>，圖換了指紋就變，所以可以放心一直用存起來的。
 // 遊戲頁面本身每次都先上網拿最新版；沒有網路時才用存起來的。
-const CACHE = 'happy-town-v1';
+const CACHE = 'happy-town-v1';   // sw 更新：2026-12-18 頁面不用瀏覽器舊快取
 
 self.addEventListener('install', () => self.skipWaiting());
 self.addEventListener('activate', e => e.waitUntil(self.clients.claim()));
@@ -30,7 +30,8 @@ self.addEventListener('fetch', e => {
 
   // 頁面：先上網拿最新的，沒網路時用存起來的
   if (req.mode === 'navigate' || url.pathname.endsWith('.html') || url.pathname.endsWith('/')) {
-    e.respondWith(fetch(req).then(res => {
+    // cache: 'no-cache'：每次都跟伺服器確認有沒有新版（不然瀏覽器會用 10 分鐘內的舊頁面）
+    e.respondWith(fetch(req.url, { cache: 'no-cache', credentials: 'same-origin' }).then(res => {
       if (res.ok) { const copy = res.clone(); caches.open(CACHE).then(c => c.put(req, copy)); }
       return res;
     }).catch(() => caches.match(req)));
