@@ -515,6 +515,31 @@
     }
     .pop-arena .stars-bg { position: absolute; inset: 0; color: rgba(255,255,255,0.35); font-size: 0.7rem; letter-spacing: 30px; line-height: 2.6; padding: 6px; pointer-events: none; }
     .machine { position: absolute; left: 50%; bottom: 0; width: 36%; transform: translateX(-50%); z-index: 2; pointer-events: none; }
+    /* 釣魚：釣竿、釣線、魚鉤、食人魚 */
+    .machine { left: auto; right: 30%; width: 22%; transform: none; }
+    .machine .m-glass { height: 44px; border: 4px solid #8D5A2B; border-top: none; border-radius: 0 0 14px 14px; background: rgba(255,255,255,0.35); font-size: 1.2rem; }
+    .machine.puff { animation: none; }
+    .rod { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 5; pointer-events: none; overflow: visible; }
+    .rod-pole { stroke: #8D5A2B; stroke-width: 7; stroke-linecap: round; }
+    .rod-reel { fill: #555; stroke: #222; stroke-width: 2; }
+    .rod-line { stroke: #FFFFFF; stroke-width: 2; stroke-dasharray: none; filter: drop-shadow(0 0 1px rgba(0,0,0,0.6)); }
+    .rod-line.snap { stroke: #E63946; stroke-dasharray: 6 5; }
+    .hook { position: absolute; z-index: 6; width: 8%; margin: -2% 0 0 -4%; font-size: 1.3rem; text-align: center; pointer-events: none; transform: rotate(-12deg); }
+    .chomp { position: absolute; z-index: 7; font-weight: 900; font-size: 1.4rem; color: #E63946; -webkit-text-stroke: 1px #FFF; pointer-events: none; transform: translate(-50%, -50%) rotate(-10deg); animation: chompPop 0.7s ease-out forwards; }
+    @keyframes chompPop { 0% { transform: translate(-50%, -50%) scale(0.4); } 30% { transform: translate(-50%, -50%) scale(1.3) rotate(-10deg); } 100% { transform: translate(-50%, -90%) scale(1) rotate(-10deg); opacity: 0; } }
+    .kernel.fish { width: 15%; margin: -7.5% 0 0 -7.5%; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #FFFFFF, #E3F6FF 55%, #9ED8F5); box-shadow: 0 0 0 3px rgba(255,255,255,0.8), 0 3px 0 rgba(0,0,0,0.25); }
+    .kernel.fish.hooked { box-shadow: 0 0 0 4px #FFD166, 0 3px 0 rgba(0,0,0,0.25); }
+    .kernel.fish.eaten { transition: transform 0.25s, opacity 0.25s; opacity: 0; }
+    .piranha { position: absolute; z-index: 4; width: 17%; margin: -6% 0 0 -8.5%; pointer-events: none; transition: none; }
+    .piranha svg { width: 100%; height: auto; display: block; overflow: visible; filter: drop-shadow(0 2px 1px rgba(0,0,0,0.3)); }
+    .piranha.left svg { transform: scaleX(-1); }
+    .piranha .jaw { transform-origin: 70% 60%; transform-box: fill-box; }
+    .piranha.bite .jaw { animation: jaw 0.16s ease-in-out 4; }
+    .piranha.bite svg { animation: lunge 0.64s ease-in-out; }
+    @keyframes jaw { 50% { transform: rotate(-28deg); } }
+    @keyframes lunge { 30% { transform: scale(1.25); } }
+    .piranha.left.bite svg { animation: lungeL 0.64s ease-in-out; }
+    @keyframes lungeL { 0%, 100% { transform: scaleX(-1); } 30% { transform: scaleX(-1.25) scaleY(1.25); } }
     .machine .m-top {
       background: #E63946; border-radius: 14px 14px 0 0; color: #FFD166; font-weight: 900; font-size: 0.75rem;
       text-align: center; padding: 4px 0; letter-spacing: 1px; border: 3px solid #A4161A; border-bottom: none;
@@ -778,7 +803,7 @@
       <div class="guide compact">
         <img data-char="penguin" class="guide-img" alt="小導覽員" onclick="replayIntro()">
         <div class="bubble" onclick="replayIntro()">
-          🥕 動物在等點心！<br>20 秒內照順序點對字母
+          🎣 動物在等點心！<br>20 秒內照順序釣起字母
           <span class="replay">🔊</span>
         </div>
       </div>
@@ -793,7 +818,14 @@
       <div class="pop-arena" id="popArena">
         <div class="stars-bg">✦ ✧ ✦ ✧ ✦ ✧ ✦ ✧ ✦ ✧ ✦ ✧ ✦ ✧ ✦ ✧ ✦ ✧</div>
         <div class="timebar" id="timebar4"><i></i></div>
-        <div class="machine" id="machine"><div class="m-top">SNACKS</div><div class="m-glass">🥕🍎🎋</div><div class="m-base"></div></div>
+        <div class="machine" id="machine"><div class="m-glass">🥕🍎🎋</div></div>
+        <svg class="rod" id="rodSvg" viewBox="0 0 360 360" aria-hidden="true">
+          <line class="rod-pole" x1="58" y1="318" x2="128" y2="132"/>
+          <circle class="rod-reel" cx="72" cy="282" r="7"/>
+          <line class="rod-line" id="rodLine" x1="128" y1="132" x2="128" y2="190"/>
+        </svg>
+        <div class="hook" id="hook">🪝</div>
+        <div class="chomp hidden" id="chomp">CHOMP!</div>
         <img data-char="penguin" class="pc-clerk" alt="小導覽員">
         <div class="pc-cust away" id="pcCust"><div class="pc-bub" id="pcBub">⏰ 15</div><img id="pcCustImg" alt="客人"></div>
         <div class="pc-over hidden" id="pcOver"></div>
@@ -1686,6 +1718,8 @@
       $('popArena').classList.remove('hidden');
       $('wordCard4').classList.remove('hidden');
       clearKernels();
+      makePiranhas();
+      FISH.cast = null; FISH.hook.tx = ROD_TIP.x; FISH.hook.ty = ROD_TIP.y + 58;
       popWord(true);
       setTimeout(() => { if (currentStage === 4) $('wordCard4').scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 700);
       if (!PC.running) {
@@ -1707,7 +1741,7 @@
       showTimer();
       $('wcMv4').innerHTML = posterHTML(m, false);
       renderSlots();
-      $('feedback-4').textContent = PC.taps === 0 ? '👆 點跳出來的點心，找下一個字母！' : '🥕 找下一個字母！';
+      $('feedback-4').textContent = PC.taps === 0 ? '🎣 點水裡的字母，把下一個字母釣上來！' : '🎣 釣下一個字母！';
       // 新的客人走過來等爆米花
       const c = $('pcCust');
       $('pcCustImg').src = IMG['a_' + m.id] || IMG[CUSTOMERS[PC.guest++ % CUSTOMERS.length]];   // 等點心的是動物自己
@@ -1806,6 +1840,7 @@
     function clearKernels() {
       PC.kernels.forEach(k => k.el.remove());
       PC.kernels = [];
+      FISH.cast = null;
     }
 
     // 爆米花機跳出的字母是隨機的：單字裡還沒拼的字母＋幾個不相干的字母，洗牌後一個一個跳出來。
@@ -1825,28 +1860,76 @@
       }
       return PC.bag.pop();
     }
+    // 釣魚：字母在河裡游，點一下魚鉤就放下去釣；旁邊有食人魚游來游去，偶爾咬走不是答案的字母
+    const ROD_TIP = { x: 128, y: 132 };
+    const WATER = { top: 170, bottom: 262 };
+    const FISH = { hook: { x: 128, y: 190, tx: 128, ty: 190 }, cast: null, piranhas: [], biteT: 3 };
+    const PIRANHA_SVG = `<svg viewBox="0 0 100 70"><path d="M8 35 L-10 18 L-6 35 L-10 52 Z" fill="#B23A48"/><ellipse cx="45" cy="35" rx="40" ry="27" fill="#C8475A"/><ellipse cx="45" cy="44" rx="30" ry="14" fill="#F2A65A"/><path d="M30 12 Q45 0 60 12" fill="#9E2F40"/><circle cx="66" cy="25" r="7" fill="#FFF"/><circle cx="68" cy="25" r="4" fill="#222"/><path d="M62 15 L74 20" stroke="#222" stroke-width="3" stroke-linecap="round"/><g class="jaw"><path d="M60 40 L92 36 L88 56 Q70 60 60 50 Z" fill="#9E2F40"/><path d="M64 41 L68 48 L72 40 L76 47 L80 39 L84 46 L88 38" fill="#FFF" stroke="#FFF" stroke-width="1"/></g><path d="M62 40 L90 37" stroke="#7A1F2D" stroke-width="2"/><path d="M66 39 L70 33 L74 38 L78 32 L82 37 L86 31 L89 36" fill="#FFF"/></svg>`;
+    function makePiranhas() {
+      FISH.piranhas.forEach(p => p.el.remove());
+      FISH.piranhas = [0, 1].map(i => {
+        const el = document.createElement('div');
+        el.className = 'piranha';
+        el.innerHTML = PIRANHA_SVG;
+        $('popArena').appendChild(el);
+        const p = { el, x: i ? 300 : 90, y: i ? 245 : 200, vx: i ? -38 : 30, target: null, busy: false };
+        placePiranha(p);
+        return p;
+      });
+    }
+    function placePiranha(p) {
+      p.el.style.left = (p.x / PW * 100) + '%';
+      p.el.style.top = (p.y / PW * 100) + '%';
+      p.el.classList.toggle('left', p.vx < 0);
+    }
+    function placeHook() {
+      const h = FISH.hook;
+      $('rodLine').setAttribute('x2', h.x); $('rodLine').setAttribute('y2', h.y);
+      $('hook').style.left = (h.x / PW * 100) + '%';
+      $('hook').style.top = (h.y / PW * 100) + '%';
+    }
+    function showChomp(x, y) {
+      const c = $('chomp');
+      c.classList.add('hidden'); void c.offsetWidth;
+      c.style.left = (x / PW * 100) + '%'; c.style.top = (y / PW * 100) + '%';
+      c.classList.remove('hidden');
+      beep([220, 160], 0.07, 'square', 0.08);
+      setTimeout(() => c.classList.add('hidden'), 700);
+    }
+    // 食人魚衝過去咬（字母或魚鉤），咬完再游開
+    function piranhaBite(x, y, then) {
+      const p = FISH.piranhas.slice().sort((a, b) => Math.hypot(a.x - x, a.y - y) - Math.hypot(b.x - x, b.y - y))[0];
+      if (!p) { if (then) then(); return; }
+      p.busy = true;
+      p.vx = x >= p.x ? Math.abs(p.vx) || 30 : -(Math.abs(p.vx) || 30);
+      p.el.style.transition = 'left 0.28s ease-in, top 0.28s ease-in';
+      p.x = x + (p.vx > 0 ? -22 : 22); p.y = y + 6;
+      placePiranha(p);
+      setTimeout(() => {
+        p.el.classList.remove('bite'); void p.el.offsetWidth; p.el.classList.add('bite');
+        showChomp(x, y - 18);
+        if (then) then();
+      }, 300);
+      setTimeout(() => { p.el.style.transition = ''; p.el.classList.remove('bite'); p.busy = false; }, 1000);
+    }
     function spawnKernel() {
       const alive = PC.kernels.filter(k => !k.done);
-      if (alive.length >= 7) return;
+      if (alive.length >= 6) return;
       const ch = nextFromBag();
       const el = document.createElement('button');
-      el.className = 'kernel';
+      el.className = 'kernel fish';
       el.textContent = ch;
+      const fromLeft = Math.random() < 0.5;
       const k = {
         ch, el, done: false,
-        x: 180 + (Math.random() * 40 - 20), y: 268,
-        vx: Math.random() * 150 - 75, vy: -(225 + Math.random() * 55),
-        rot: Math.random() * 40 - 20, spin: Math.random() * 120 - 60
+        x: fromLeft ? -20 : PW + 20, y: WATER.top + Math.random() * (WATER.bottom - WATER.top),
+        vx: (fromLeft ? 1 : -1) * (34 + Math.random() * 26), vy: 0, ph: Math.random() * 6, rot: 0, spin: 0
       };
       el.addEventListener('pointerdown', e => { e.preventDefault(); tapKernel(k); });
       $('popArena').appendChild(el);
       PC.kernels.push(k);
       placeKernel(k);
-      const mc = $('machine');
-      mc.classList.remove('puff');
-      void mc.offsetWidth;
-      mc.classList.add('puff');
-      beep([1400], 0.03, 'square', 0.025);
+      beep([900], 0.03, 'sine', 0.02);
     }
 
     function placeKernel(k) {
@@ -1856,24 +1939,43 @@
     }
 
     function tapKernel(k) {
-      if (currentStage !== 4 || PC.busy || k.done) return;
+      if (currentStage !== 4 || PC.busy || k.done || FISH.cast) return;
       PC.taps++;
+      // 魚鉤放下去，游過去勾住字母
+      FISH.cast = k;
+      k.done = true;
+      k.el.classList.add('hooked');
+      FISH.hook.tx = k.x; FISH.hook.ty = k.y - 10;
+      beep([700, 500], 0.05, 'triangle', 0.06);
+      setTimeout(() => landKernel(k), 320);
+    }
+    function landKernel(k) {
+      if (currentStage !== 4) { FISH.cast = null; return; }
       const need = needLetter();
-      if (k.ch !== need) {
+      if (PC.busy || k.ch !== need) {
+        // 釣錯了：食人魚衝過來把字母咬走，釣線也被咬斷
         sfx.bad();
-        k.done = true;
-        k.el.classList.add('bad');
         PC.wrong++;
-        $('feedback-4').textContent = `🙅 這是 ${k.ch}，不是下一個字母喔！` + (PC.wrong >= 2 ? ' 💡 看看格子裡的提示！' : '');
+        $('feedback-4').textContent = `🐟 咬！這是 ${k.ch}，不是下一個字母喔！` + (PC.wrong >= 2 ? ' 💡 看看格子裡的提示！' : '');
         if (PC.wrong >= 2) renderSlots(true);
-        setTimeout(() => { k.el.style.opacity = '0'; }, 350);
-        setTimeout(() => removeKernel(k), 700);
+        piranhaBite(k.x, k.y, () => {
+          k.el.classList.add('eaten');
+          $('rodLine').classList.add('snap');
+          setTimeout(() => removeKernel(k), 300);
+        });
+        setTimeout(() => { $('rodLine').classList.remove('snap'); FISH.hook.tx = ROD_TIP.x; FISH.hook.ty = ROD_TIP.y + 58; FISH.cast = null; }, 800);
         return;
       }
+      // 釣到了：捲線把字母拉上來
       sfx.good();
-      k.done = true;
-      k.el.classList.add('got');
-      setTimeout(() => removeKernel(k), 450);
+      k.reel = true;
+      FISH.hook.tx = ROD_TIP.x; FISH.hook.ty = ROD_TIP.y + 20;
+      setTimeout(() => {
+        k.el.classList.add('got');
+        setTimeout(() => removeKernel(k), 450);
+        FISH.hook.ty = ROD_TIP.y + 58;
+        FISH.cast = null;
+      }, 420);
       PC.pos++;
       PC.wrong = 0;
       renderSlots();
@@ -1940,21 +2042,48 @@
       PC.last = now;
       if (!PC.busy) {
         PC.spawnT -= dt;
-        if (PC.spawnT <= 0) { spawnKernel(); PC.spawnT = 0.7; }
+        if (PC.spawnT <= 0) { spawnKernel(); PC.spawnT = 1.1; }
+        // 食人魚偶爾咬走一個「不是答案」的字母
+        FISH.biteT -= dt;
+        if (FISH.biteT <= 0) {
+          FISH.biteT = 3 + Math.random() * 3;
+          const need = needLetter();
+          const prey = PC.kernels.filter(k => !k.done && k.ch !== need && k.x > 30 && k.x < PW - 30);
+          if (prey.length) {
+            const k = prey[Math.floor(Math.random() * prey.length)];
+            k.done = true;
+            piranhaBite(k.x, k.y, () => { k.el.classList.add('eaten'); setTimeout(() => removeKernel(k), 300); });
+          }
+        }
         PC.timeLeft -= dt;
         showTimer();
         if (PC.timeLeft <= 0) popTimeout();
       }
       PC.kernels.slice().forEach(k => {
-        k.vy += GRAV * dt;
+        if (k.reel) { k.x = FISH.hook.x; k.y = FISH.hook.y + 14; placeKernel(k); return; }
+        if (k.done && FISH.cast === k) { placeKernel(k); return; }
         k.x += k.vx * dt;
-        k.y += k.vy * dt;
-        k.rot += k.spin * dt;
-        if (k.x < 32) { k.x = 32; k.vx = Math.abs(k.vx); }
-        if (k.x > PW - 32) { k.x = PW - 32; k.vx = -Math.abs(k.vx); }
-        if (k.y > PW + 40) { removeKernel(k); return; }
+        k.ph += dt * 3;
+        k.rot = Math.sin(k.ph) * 8;
+        k.y += Math.sin(k.ph) * 6 * dt;
+        if (k.x < -40 || k.x > PW + 40) { removeKernel(k); return; }
         placeKernel(k);
       });
+      // 食人魚在水裡游來游去
+      FISH.piranhas.forEach(p => {
+        if (p.busy) return;
+        p.x += p.vx * dt;
+        if (p.x < 40) { p.x = 40; p.vx = Math.abs(p.vx); }
+        if (p.x > PW - 40) { p.x = PW - 40; p.vx = -Math.abs(p.vx); }
+        p.y += Math.sin(now / 400 + p.vx) * 0.3;
+        p.y = Math.min(WATER.bottom + 10, Math.max(WATER.top, p.y));
+        placePiranha(p);
+      });
+      // 魚鉤慢慢移到目標，停著的時候輕輕晃
+      const h = FISH.hook, sp = Math.min(1, dt * 14);
+      h.x += (h.tx - h.x) * sp; h.y += (h.ty - h.y) * sp;
+      if (!FISH.cast) h.x = h.tx + Math.sin(now / 500) * 3;
+      placeHook();
       requestAnimationFrame(popLoop);
     }
 
