@@ -9,6 +9,7 @@
 #   icecream/index.html   ← 冰淇淋店遊戲（src/icecream/template.html）
 #   hospital/index.html   ← 醫院遊戲（src/hospital/template.html）
 #   airport/index.html    ← 機場遊戲（src/airport/template.html）
+#   market/index.html     ← 市場遊戲（src/market/template.html）
 #   shop/index.html       ← 商店（src/shop/template.html），用遊戲賺的金幣買衣服
 # 所有頁面共用 src/wallet.js（金幣錢包）。
 # 每個遊戲用到的角色圖片和配音，用網址（../images/…、../audio/…）載入。
@@ -80,6 +81,12 @@ GAMES = {
         'images': ['penguin', 'frog', 'chick', 'koala', 'pig'] + KIDS
                   + ['airport/' + p.stem for p in sorted((root / 'images' / 'airport').glob('*.webp'))],
         'audio': [('hotel', ['h_no', 'h_thanks']), ('cafe', ['zh_retry', 'zh_clear'] + LETTERS)],
+    },
+    'market': {
+        # 市場：images/market/ 蔬果 it_<名稱>、菜籃 basket、收銀機 register、金幣 coins、攤位 stall、圍裙小主人公 seller_<girl|boy>
+        'images': ['penguin', 'frog', 'chick', 'koala', 'pig'] + KIDS
+                  + ['market/' + p.stem for p in sorted((root / 'images' / 'market').glob('*.webp'))],
+        'audio': [('hotel', ['h_no', 'h_thanks']), ('cafe', ['zh_retry', 'zh_clear', 'yes_please'] + LETTERS)],
     },
     'town': {
         # 小鎮地圖：動物居民、小店長、交通工具；images/town/b_<建築>.webp 有圖就用圖，沒有就畫方塊
