@@ -721,7 +721,41 @@
         });
         return out;
       }
-      return { data, save, add, render, setupBadges, openBook, avatar, askProfile, ensureProfile, speakGuard, speakReset, oddWords, ACC, accLayers, get coins() { return data().coins; } };
+      /* ---------- 怎麼玩：每一關開始時，畫面下面出現說明卡（跟語音說的一樣），關掉後留一個 ❓ 可以再打開 ---------- */
+      let howEl = null, howQ = null, howReplay = null;
+      // replay：再聽一次要做什麼；'tts' = 用手機的語音唸中文。key：只有第一次來才自動打開，之後只留 ❓
+      function ttsZh(t) { try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(t); u.lang = 'zh-TW'; u.rate = 1; speechSynthesis.speak(u); } catch (e) {} }
+      function howTo(text, replay, key) {
+        if (replay === 'tts') replay = () => ttsZh(text);
+        if (!howEl) {
+          const st = document.createElement('style');
+          st.textContent = `.howto { position: fixed; left: 50%; bottom: 12px; transform: translateX(-50%); width: min(94vw, 520px); z-index: 9000;
+              background: #FFFDF5; border: 4px solid #F4B400; border-radius: 22px; padding: 12px 14px 10px; box-shadow: 0 8px 24px rgba(0,0,0,0.25);
+              font-family: inherit; color: #4A3428; animation: howIn 0.35s ease-out; }
+            .howto h4 { margin: 0 0 4px; font-size: 1.05rem; color: #C77B00; }
+            .howto p { margin: 0; font-size: 1.02rem; font-weight: 700; line-height: 1.5; }
+            .howto .hb { display: flex; gap: 8px; margin-top: 10px; }
+            .howto button { flex: 1; border: none; border-radius: 99px; padding: 9px 6px; font-size: 1.02rem; font-weight: 900; cursor: pointer; font-family: inherit; }
+            .howto .h-say { background: #E8F4FF; color: #2B6CB0; } .howto .h-ok { background: #52B788; color: #FFF; box-shadow: 0 4px 0 #2D7A57; }
+            .howq { position: fixed; left: 12px; bottom: 86px; z-index: 8999; width: 48px; height: 48px; border-radius: 50%; border: 3px solid #F4B400;
+              background: #FFFDF5; font-size: 1.5rem; box-shadow: 0 4px 10px rgba(0,0,0,0.2); cursor: pointer; }
+            @keyframes howIn { from { transform: translate(-50%, 40px); opacity: 0; } to { transform: translate(-50%, 0); opacity: 1; } }`;
+          document.head.appendChild(st);
+          howEl = document.createElement('div'); howEl.className = 'howto'; howEl.style.display = 'none';
+          howQ = document.createElement('button'); howQ.className = 'howq'; howQ.textContent = '❓'; howQ.title = '怎麼玩'; howQ.style.display = 'none';
+          howQ.onclick = () => { howEl.style.display = ''; howQ.style.display = 'none'; if (howReplay) howReplay(); };
+          document.body.appendChild(howEl); document.body.appendChild(howQ);
+        }
+        howReplay = replay || null;
+        howEl.innerHTML = `<h4>💡 怎麼玩</h4><p></p><div class="hb">${replay ? '<button class="h-say">🔊 再聽一次</button>' : ''}<button class="h-ok">👌 知道了</button></div>`;
+        howEl.querySelector('p').textContent = text;
+        if (replay) howEl.querySelector('.h-say').onclick = () => replay();
+        howEl.querySelector('.h-ok').onclick = () => { howEl.style.display = 'none'; howQ.style.display = ''; };
+        let seen = false;
+        if (key) { try { seen = !!localStorage.getItem('happyTown.how.' + key); localStorage.setItem('happyTown.how.' + key, '1'); } catch (e) {} }
+        howEl.style.display = seen ? 'none' : ''; howQ.style.display = seen ? '' : 'none';
+      }
+      return { data, save, add, render, setupBadges, openBook, avatar, askProfile, ensureProfile, speakGuard, speakReset, oddWords, ACC, accLayers, howTo, get coins() { return data().coins; } };
     })();
 
     const IMG = {
@@ -1140,6 +1174,8 @@
     }
     if (!Wallet.ensureProfile({ girl: IMG.girl, boy: IMG.boy }, start)) start();
     else { drawMe(false); renderGrid(); }
+      // 第一次來的時候說明怎麼玩（之後左下角的 ❓ 可以再打開）
+    Wallet.howTo('用打工賺的金幣買東西！先點一個商品，可以試穿、試戴看看，喜歡就按「購買」。還可以買交通工具、寵物和寵物零食，寵物會跟著你在小鎮裡走喔！逛完了按左上角的「🚪 出去」回小鎮。', 'tts', 'shop');
   </script>
 </body>
 </html>

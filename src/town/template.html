@@ -1375,6 +1375,8 @@
     window.addEventListener('resize', () => { follow = true; });
     Wallet.ensureProfile({ girl: IMG.girl, boy: IMG.boy }, () => location.reload());
     // 剛從遊戲回來站在門口，不要馬上跳出面板
+      // 第一次來的時候說明怎麼玩（之後左下角的 ❓ 可以再打開）
+    Wallet.howTo('點地面，小店長就會走過去；點房子，就能走進去打工學英文、買東西！打工賺到金幣，可以買衣服、配件、寵物和交通工具，還能把自己的家升級喔！', 'tts', 'town');
   </script>
 </body>
 </html>

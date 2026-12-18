@@ -773,7 +773,9 @@
     const INTRO = {
       '1a': { k: 'zh_h_intro1a', t: '歡迎來到快樂大飯店！今天你是大廳服務員。先點點看牆上的四張活動海報，聽聽英文怎麼說吧！' },
       '1b': { k: 'zh_h_intro1b', t: '客人來了！仔細聽客人想去玩什麼，再點對的那扇門，帶客人去玩喔！' },
-      2: { k: 'zh_h_intro2', t: '第二關，換你開口說！看看客人頭上的泡泡，按嘴巴按鈕，用英文問客人想不想去玩！' }
+      2: { k: 'zh_h_intro2', t: '第二關，換你開口說！看看客人頭上的泡泡，按嘴巴按鈕，用英文問客人想不想去玩！' },
+      3: { k: 'zh_h_intro3', t: '第三關，讀一讀！客人會拿一張英文卡片給你，讀讀看客人想去玩什麼，再點對的那扇門，帶客人去玩喔！' },
+      4: { k: 'zh_h_intro4', t: '最後一關，射箭拼字！先聽聽看是哪一個活動，然後按住畫面往下拉弓，放開就會射箭。照順序射中對的字母，拼出活動的英文吧！' }
     };
 
     const $ = id => document.getElementById(id);
@@ -897,6 +899,8 @@
           els.forEach(el => el.classList.remove('talking'));
           resolve();
         };
+        // 每一關的說明：畫面上也出現文字卡（沒開聲音也看得懂）
+        if (item.lang === 'zh' && /intro/.test(item.k || '') && !/intro5$/.test(item.k)) Wallet.howTo(item.t, () => replayIntro());
         if (AUDIO[item.k]) {
           player.src = AUDIO[item.k];
           const rate = item.rate || 1;
@@ -1554,6 +1558,7 @@
       $('rcGuest3').src = IMG[RD.who];
       $('rcText3').textContent = q.text;
       $('rcTag3').textContent = q.clue ? '🔎' : '📝';
+      if (RD.idx === 0) say([intro(3)]);
       const card = $('readCard3');
       card.classList.remove('pop');
       void card.offsetWidth;
@@ -1696,7 +1701,7 @@
       renderSlots();
       newTargets();
       $('feedback-4').textContent = AR.shots === 0 ? '👇 按住往下拉，放開就射箭！' : '🏹 射中下一個字母！';
-      setTimeout(() => { if (currentStage === 4) say([wordClip(a)]); }, 400);
+      setTimeout(() => { if (currentStage === 4) say(AR.wi === 0 && AR.shots === 0 ? [intro(4), { pause: 300 }, wordClip(a)] : [wordClip(a)]); }, 400);
     }
 
     function renderSlots(peek) {

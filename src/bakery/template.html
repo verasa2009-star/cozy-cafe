@@ -413,6 +413,8 @@
       if (location.hash === '#party' && CAKES.some(mine)) startParty();
     }
     if (!Wallet.ensureProfile({ girl: IMG.girl, boy: IMG.boy }, start)) start();
+      // 第一次來的時候說明怎麼玩（之後左下角的 ❓ 可以再打開）
+    Wallet.howTo('選一個你喜歡的生日蛋糕，用打工賺的金幣買下來，就會開生日派對！大家唱完生日快樂歌，許個願，再對著手機吹氣（或按 💨 按鈕）把蠟燭吹熄喔！每個限量蛋糕只能買一次。', 'tts', 'bakery');
   </script>
 </body>
 </html>

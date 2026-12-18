@@ -609,6 +609,8 @@
     }
     if (!Wallet.ensureProfile({ girl: IMG.girl, boy: IMG.boy }, start)) start();
     else { drawMe(false); renderGrid(); }
+      // 第一次來的時候說明怎麼玩（之後左下角的 ❓ 可以再打開）
+    Wallet.howTo('用打工賺的金幣買東西！先點一個商品，可以試穿、試戴看看，喜歡就按「購買」。還可以買交通工具、寵物和寵物零食，寵物會跟著你在小鎮裡走喔！逛完了按左上角的「🚪 出去」回小鎮。', 'tts', 'shop');
   </script>
 </body>
 </html>

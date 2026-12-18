@@ -1183,6 +1183,8 @@
           if (bub) bub.classList.remove('talking');
           resolve();
         };
+        // 每一關的說明：畫面上也出現文字卡（沒開聲音也看得懂）
+        if (item.lang === 'zh' && /intro/.test(item.k || '') && !/intro5$/.test(item.k)) Wallet.howTo(item.t, () => replayIntro());
         if (AUDIO[item.k]) {
           player.src = AUDIO[item.k];
           const rate = item.rate || 1;
