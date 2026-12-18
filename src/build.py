@@ -6,6 +6,7 @@
 #   hotel/index.html      ← 飯店遊戲（src/hotel/template.html）
 #   cinema/index.html     ← 電影院遊戲（src/cinema/template.html）
 #   zoo/index.html        ← 動物園遊戲（src/zoo/template.html）
+#   icecream/index.html   ← 冰淇淋店遊戲（src/icecream/template.html）
 #   shop/index.html       ← 商店（src/shop/template.html），用遊戲賺的金幣買衣服
 # 所有頁面共用 src/wallet.js（金幣錢包）。
 # 每個遊戲會把用到的角色圖片和配音直接包進檔案裡，所以單獨一個 html 檔也能玩。
@@ -50,6 +51,12 @@ GAMES = {
         # 動物園：images/zoo/a_<動物>.webp（無尾熊、袋熊、台灣黑熊、小熊貓、樹懶、狐獴）
         'images': ['penguin', 'frog', 'chick', 'pig'] + KIDS
                   + ['zoo/' + p.stem for p in sorted((root / 'images' / 'zoo').glob('*.webp'))],
+        'audio': [('hotel', ['h_no', 'h_thanks']), ('cafe', ['zh_retry', 'zh_clear', 'yes_please'])],
+    },
+    'icecream': {
+        # 冰淇淋店：images/icecream/ 甜筒 ic_<口味>、冰淇淋球 sc_<口味>、空甜筒 ic_cone、店門口 front
+        'images': ['penguin', 'frog', 'chick', 'koala', 'pig'] + KIDS
+                  + ['icecream/' + p.stem for p in sorted((root / 'images' / 'icecream').glob('*.webp'))],
         'audio': [('hotel', ['h_no', 'h_thanks']), ('cafe', ['zh_retry', 'zh_clear', 'yes_please'])],
     },
     'town': {
