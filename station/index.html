@@ -565,6 +565,10 @@
     .hidden { display: none !important; }
     .home-btn.exit-btn { width: auto; padding: 0 12px 0 8px; gap: 3px; font-size: 1.15rem; border-radius: 99px; background: #FFF; box-shadow: 0 3px 0 rgba(0,0,0,0.18); }
     .home-btn.exit-btn span { font-size: 0.95rem; font-weight: 900; color: #6D4C3D; }
+    .splash#stage-0 .hero { height: var(--fillH, auto); display: flex; flex-direction: column; }
+    .splash#stage-0 .hero-scene { flex: 1; justify-content: space-evenly; }
+    .splash#stage-0 .station-scene .crew img { height: min(78px, 11vh); }
+    .splash#stage-0 .station-scene .crew img.boss { height: min(170px, 24vh); }
   </style>
 </head>
 <body>
@@ -2665,6 +2669,16 @@
     drawMap('mapSvg1');
     placeAt($('deskStaff1'), DESK);
     refreshPills();
+  
+    // 首頁畫面（開始前）撐滿整個手機畫面：量出還剩多少高度給大圖
+    function fitSplash() {
+      const h = document.querySelector('#stage-0 .hero, #stage-0 .hall-wrap');
+      if (!h || !h.offsetParent) return;
+      const top = h.getBoundingClientRect().top + window.scrollY;
+      h.style.setProperty('--fillH', Math.max(440, window.innerHeight - top - 30) + 'px');
+    }
+    window.addEventListener('resize', fitSplash);
+    fitSplash(); setTimeout(fitSplash, 300);
   </script>
 </body>
 </html>

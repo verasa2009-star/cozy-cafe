@@ -925,6 +925,13 @@
     .hidden { display: none !important; }
     .home-btn.exit-btn { width: auto; padding: 0 12px 0 8px; gap: 3px; font-size: 1.15rem; border-radius: 99px; background: #FFF; box-shadow: 0 3px 0 rgba(0,0,0,0.18); }
     .home-btn.exit-btn span { font-size: 0.95rem; font-weight: 900; color: #6D4C3D; }
+    .splash#stage-0 .hero { height: var(--fillH, auto); display: flex; flex-direction: column; background: #FBEBD8; }
+    .splash#stage-0 .storefront { flex: none; }
+    .hero-drinks { flex: 1; min-height: 0; display: grid; grid-template-columns: repeat(2, 1fr); grid-auto-rows: 1fr; gap: 8px; padding: 8px 8px 96px; }
+    .hero-drink { background: #FFF; border-radius: 16px; border: 3px solid #E3C49F; box-shadow: 0 3px 0 #E3C49F; display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 0; padding: 4px; }
+    .hero-drink svg { flex: 1; min-height: 0; width: 100%; max-height: 90px; }
+    .hero-drink b { font-size: clamp(1rem, 5vw, 1.3rem); font-weight: 900; color: #7A4A22; }
+    .hero-drink small { font-size: 0.8rem; font-weight: 800; color: #A0785A; }
   </style>
 </head>
 <body>
@@ -974,6 +981,7 @@
           <div class="sign">Cozy Café</div>
           <div class="board" id="storeBoard"></div>
         </div>
+        <div class="hero-drinks" id="heroDrinks"></div>
         <div class="hero-bar">
           <div class="hero-title"><b>快樂咖啡廳</b><small>☕ COZY CAFÉ</small></div>
           <button class="play-btn" aria-label="開始">
@@ -3279,6 +3287,9 @@
     // 還沒寫名字、選男生女生的話，先問一下
     Wallet.ensureProfile({ girl: IMG.girl, boy: IMG.boy }, () => location.reload());
     document.querySelectorAll('img[data-img]').forEach(img => { img.src = IMG[img.dataset.img]; });
+    // 開始畫面：今天要賣的四種飲料，點一下聽英文
+    $('heroDrinks').innerHTML = DRINKS.map((d, i) => `<div class="hero-drink" data-i="${i}">${d.svg}<b>${d.en}</b><small>${d.zh}</small></div>`).join('');
+    $('heroDrinks').querySelectorAll('.hero-drink').forEach(el => el.onclick = e => { e.stopPropagation(); say([wordClip(DRINKS[+el.dataset.i])]); });
     $('storeBoard').innerHTML = DRINKS.map(d => d.svg.replace('width="64" height="64"', 'width="60%" height="22%"')).join('');
     document.querySelectorAll('.icon-btn.ear').forEach(b => b.insertAdjacentHTML('afterbegin', ICONS.ear));
     document.querySelectorAll('.icon-btn.mouth').forEach(b => b.insertAdjacentHTML('afterbegin', ICONS.mouth));
@@ -3286,6 +3297,16 @@
     document.querySelectorAll('.next-arrow').forEach(b => { b.innerHTML = ICONS.arrow; });
     cupImg.src = IMG.cupgirl;
     refreshPills();
+  
+    // 首頁畫面（開始前）撐滿整個手機畫面：量出還剩多少高度給大圖
+    function fitSplash() {
+      const h = document.querySelector('#stage-0 .hero, #stage-0 .hall-wrap');
+      if (!h || !h.offsetParent) return;
+      const top = h.getBoundingClientRect().top + window.scrollY;
+      h.style.setProperty('--fillH', Math.max(440, window.innerHeight - top - 30) + 'px');
+    }
+    window.addEventListener('resize', fitSplash);
+    fitSplash(); setTimeout(fitSplash, 300);
   </script>
 </body>
 </html>
