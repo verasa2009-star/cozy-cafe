@@ -717,12 +717,14 @@
     .bk-n { top: -8%; font-size: 1.05rem; }
     .pile-it.sz2 { width: 52px; height: 52px; } .pile-it.sz1 { width: 24px; height: 24px; }
     span.pile-it.sz2 { font-size: 2.6rem; } span.pile-it.sz1 { font-size: 1.2rem; }
-    .think-pile.sizebox { min-width: 90px; max-width: none; min-height: 56px; align-items: flex-end; flex-wrap: nowrap; gap: 4px; }
-    .pile-it.dim { opacity: 0.22; filter: grayscale(0.7); }
-    .pile-it.want { border-radius: 12px; background: radial-gradient(circle, #FFF1A8 55%, rgba(255,241,168,0) 72%); }
-    .mini-pile.sizebox { flex-wrap: nowrap; gap: 2px; max-width: none; }
-    .mini-pile.sizebox { align-items: flex-end; min-height: 34px; }
-    .mini-pile .pile-it.sz2 { width: 34px; height: 34px; } .mini-pile .pile-it.sz1 { width: 17px; height: 17px; }
+    .sizebox { display: inline-flex; flex-direction: column; align-items: center; gap: 3px; vertical-align: middle; }
+    .szframe { width: 66px; height: 66px; display: flex; align-items: flex-end; justify-content: flex-start; border: 2px dashed #E8B98A; border-radius: 12px; background: #FFF8EE; padding: 2px; box-sizing: border-box; }
+    .szframe .pile-it { margin: 0; }
+    .szframe .pile-it.sz2 { width: 100%; height: 100%; } .szframe .pile-it.sz1 { width: 46%; height: 46%; }
+    .sztag { font-size: 0.78rem; font-weight: 800; line-height: 1; color: #fff; border-radius: 999px; padding: 3px 8px; white-space: nowrap; }
+    .sztag.b { background: #E8553F; } .sztag.s { background: #3D8BE0; }
+    .mini-pile.sizebox { flex-direction: row; gap: 4px; }
+    .mini-pile .szframe { width: 40px; height: 40px; border-radius: 8px; }
     .tix-it.sz1 { width: 1em; height: 1em; } .tix-it.sz2 { width: 1.9em; height: 1.9em; }
     /* 第 4 關：禮物標籤 */
     .reg-screen { left: 20%; right: 20%; top: 54%; height: 29%; }
@@ -1689,7 +1691,7 @@
       askRound(true);
     }
 
-    const pileHTML = (m, n, cls) => `<span class="${cls} sizebox">${sizedImg(m, 2, 'pile-it ' + (n === 2 ? 'want' : 'dim'))}${sizedImg(m, 1, 'pile-it ' + (n === 1 ? 'want' : 'dim'))}</span>`;   // 大小一起畫，客人要的那個亮起來
+    const pileHTML = (m, n, cls) => `<span class="${cls} sizebox"><span class="szframe">${sizedImg(m, n, 'pile-it')}</span><b class="sztag ${n === 2 ? 'b' : 's'}">${n === 2 ? '大 BIG' : '小 SMALL'}</b></span>`;   // 一個框框：大的塞滿、小的縮在角落，再加大／小標籤
     function showAskFrame(m, n, done) {
       $('sayFrame2').innerHTML = done
         ? `🗣️ ${askText(m, n)}`
