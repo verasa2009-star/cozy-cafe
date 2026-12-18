@@ -101,6 +101,12 @@ GAMES = {
                   + ['toys/' + p.stem for p in sorted((root / 'images' / 'toys').glob('*.webp'))],
         'audio': [('hotel', ['h_no', 'h_thanks']), ('cafe', ['zh_retry', 'zh_clear', 'yes_please'] + LETTERS)],
     },
+    'police': {
+        # 警察局（失物招領）：images/police/ 失物 it_<名稱>、箱子 box、桌子 table、失物單 form、局裡 stall、門口 front、警察裝小主人公 seller_<girl|boy>
+        'images': ['penguin', 'frog', 'chick', 'koala', 'pig'] + KIDS + ['market/coins']
+                  + ['police/' + p.stem for p in sorted((root / 'images' / 'police').glob('*.webp'))],
+        'audio': [('hotel', ['h_no', 'h_thanks']), ('cafe', ['zh_retry', 'zh_clear'] + LETTERS)],
+    },
     'home': {
         # 我的家：images/home/room_<裝潢>.webp（娃娃屋圖），小主人穿的衣服、配件、寵物
         'images': KIDS + ['home/' + p.stem for p in sorted((root / 'images' / 'home').glob('*.webp'))]

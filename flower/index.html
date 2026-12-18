@@ -386,19 +386,19 @@
        電影院
        ========================================================= */
     .think {
-      position: absolute; right: 96%; bottom: 38%; width: 74px; z-index: 6;
+      position: absolute; right: 92%; bottom: 30%; width: 124px; z-index: 6;
       background: #FFF; border: 3px solid #B9C7E8; border-radius: 16px; padding: 6px;
       box-shadow: 0 3px 0 rgba(0,0,0,0.15); animation: thinkBob 2s ease-in-out infinite;
     }
     .think::after { content: ''; position: absolute; right: -12px; bottom: -6px; width: 12px; height: 12px; border-radius: 50%; background: #FFF; border: 3px solid #B9C7E8; }
-    .think .mv { font-size: 9px; }
+    .think .mv { font-size: 15px; }
     @keyframes thinkBob { 50% { transform: translateY(-4px); } }
     .say-frame {
       width: 100%; background: #FFF5E6; border: 3px solid var(--yellow); border-radius: 20px;
       padding: 8px 10px; text-align: center; font-size: 1.15rem; font-weight: 900; color: var(--text-main); line-height: 1.5; min-height: 50px;
     }
-    .say-frame .mini-mv { display: inline-block; width: 34px; vertical-align: middle; }
-    .say-frame .mini-mv .mv { font-size: 5px; border-radius: 4px; }
+    .say-frame .mini-mv { display: inline-block; width: 56px; vertical-align: middle; }
+    .say-frame .mini-mv .mv { font-size: 8px; border-radius: 6px; }
     .read-card { display: flex; align-items: center; gap: 10px; width: 100%; }
     .read-card .rc-guest { width: 64px; height: auto; flex: none; }
     .read-card.pop .rc-paper { animation: cardPop 0.45s cubic-bezier(0.2, 0.9, 0.3, 1.4); }
@@ -977,7 +977,7 @@
       const PLACES = {
         cafe: '☕ 咖啡廳', restaurant: '🍝 餐廳', station: '🚉 火車站', hotel: '🏨 飯店', shop: '🛍️ 商店',
         cinema: '🎬 電影院', zoo: '🦁 動物園', icecream: '🍦 冰淇淋店', hospital: '🏥 醫院', bakery: '🥐 麵包店', town: '🗺️ 小鎮',
-        airport: '✈️ 機場', market: '🥕 市場', flower: '💐 花店', home: '🏠 我的家'
+        airport: '✈️ 機場', market: '🥕 市場', flower: '💐 花店', home: '🏠 我的家', toys: '🧸 玩具店', police: '🚓 警察局'
       };
       const here = (location.pathname.match(/\/([a-z]+)\/(?:index\.html)?$/) || [])[1];   // 在哪個遊戲資料夾裡（首頁是 undefined）
       // 離線快取（sw.js）：圖片和配音存在手機裡，第二次打開就很快
