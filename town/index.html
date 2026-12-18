@@ -184,6 +184,8 @@
         cinema: '🎬 電影院', zoo: '🦁 動物園', icecream: '🍦 冰淇淋店', hospital: '🏥 醫院', bakery: '🥐 麵包店', town: '🗺️ 小鎮'
       };
       const here = (location.pathname.match(/\/([a-z]+)\/(?:index\.html)?$/) || [])[1];   // 在哪個遊戲資料夾裡（首頁是 undefined）
+      // 離線快取（sw.js）：圖片和配音存在手機裡，第二次打開就很快
+      try { if ('serviceWorker' in navigator && location.protocol !== 'file:') navigator.serviceWorker.register((here ? '../' : '') + 'sw.js').catch(() => {}); } catch (e) {}
       let mem = null;
       function data() {
         if (mem) return mem;
@@ -689,94 +691,94 @@
       "chick": "../images/chick.webp?v=6651e627",
       "koala": "../images/koala.webp?v=07660b19",
       "pig": "../images/pig.webp?v=375b0119",
-      "girl": "../images/kids/girl.webp?v=cbc8875f",
-      "boy": "../images/kids/boy.webp?v=1270f3cc",
-      "girl_pink": "../images/kids/girl_pink.webp?v=042bdb8d",
-      "girl_mint": "../images/kids/girl_mint.webp?v=da5cbdab",
-      "girl_strawberry": "../images/kids/girl_strawberry.webp?v=a0d1b572",
-      "boy_caramel": "../images/kids/boy_caramel.webp?v=e16d2f2b",
-      "boy_blueberry": "../images/kids/boy_blueberry.webp?v=e575a43c",
-      "boy_matcha": "../images/kids/boy_matcha.webp?v=dfd74186",
-      "girl_back": "../images/kids/girl_back.webp?v=9fa93b26",
-      "boy_back": "../images/kids/boy_back.webp?v=ecea1567",
-      "girl_pink_back": "../images/kids/girl_pink_back.webp?v=ba9df07d",
-      "girl_mint_back": "../images/kids/girl_mint_back.webp?v=77407ef7",
-      "girl_strawberry_back": "../images/kids/girl_strawberry_back.webp?v=e7cb78a8",
-      "boy_caramel_back": "../images/kids/boy_caramel_back.webp?v=3c1c42c3",
-      "boy_blueberry_back": "../images/kids/boy_blueberry_back.webp?v=ad1ce3b8",
-      "boy_matcha_back": "../images/kids/boy_matcha_back.webp?v=2f4c4a7e",
-      "girl_front_right": "../images/kids/girl_front_right.webp?v=6592b1bc",
-      "girl_back_right": "../images/kids/girl_back_right.webp?v=822f0d54",
-      "boy_front_right": "../images/kids/boy_front_right.webp?v=c3a21fba",
-      "boy_back_right": "../images/kids/boy_back_right.webp?v=9db494bd",
-      "girl_pink_front_right": "../images/kids/girl_pink_front_right.webp?v=a6c428bf",
-      "girl_pink_back_right": "../images/kids/girl_pink_back_right.webp?v=dcd538b8",
-      "girl_mint_front_right": "../images/kids/girl_mint_front_right.webp?v=0faee5a5",
-      "girl_mint_back_right": "../images/kids/girl_mint_back_right.webp?v=1d508f1e",
-      "girl_strawberry_front_right": "../images/kids/girl_strawberry_front_right.webp?v=fc8ae6df",
-      "girl_strawberry_back_right": "../images/kids/girl_strawberry_back_right.webp?v=bde5035e",
-      "boy_caramel_front_right": "../images/kids/boy_caramel_front_right.webp?v=0e15d33f",
-      "boy_caramel_back_right": "../images/kids/boy_caramel_back_right.webp?v=3697e5a8",
-      "boy_blueberry_front_right": "../images/kids/boy_blueberry_front_right.webp?v=8d762a34",
-      "boy_blueberry_back_right": "../images/kids/boy_blueberry_back_right.webp?v=cbafa46a",
-      "boy_matcha_front_right": "../images/kids/boy_matcha_front_right.webp?v=1e6613db",
-      "boy_matcha_back_right": "../images/kids/boy_matcha_back_right.webp?v=78be25b4",
+      "girl": "../images/kids/girl.webp?v=7b5cea1f",
+      "boy": "../images/kids/boy.webp?v=62fe7639",
+      "girl_pink": "../images/kids/girl_pink.webp?v=62c0217c",
+      "girl_mint": "../images/kids/girl_mint.webp?v=6d007bc2",
+      "girl_strawberry": "../images/kids/girl_strawberry.webp?v=eeede37d",
+      "boy_caramel": "../images/kids/boy_caramel.webp?v=b8ec17ff",
+      "boy_blueberry": "../images/kids/boy_blueberry.webp?v=4950b23e",
+      "boy_matcha": "../images/kids/boy_matcha.webp?v=b18dd207",
+      "girl_back": "../images/kids/girl_back.webp?v=4921b680",
+      "boy_back": "../images/kids/boy_back.webp?v=f2539227",
+      "girl_pink_back": "../images/kids/girl_pink_back.webp?v=e73a2d78",
+      "girl_mint_back": "../images/kids/girl_mint_back.webp?v=589314ca",
+      "girl_strawberry_back": "../images/kids/girl_strawberry_back.webp?v=cfab98ee",
+      "boy_caramel_back": "../images/kids/boy_caramel_back.webp?v=4a2dffe4",
+      "boy_blueberry_back": "../images/kids/boy_blueberry_back.webp?v=a7263659",
+      "boy_matcha_back": "../images/kids/boy_matcha_back.webp?v=1b1cd9c4",
+      "girl_front_right": "../images/kids/girl_front_right.webp?v=1db885e4",
+      "girl_back_right": "../images/kids/girl_back_right.webp?v=9f7c442d",
+      "boy_front_right": "../images/kids/boy_front_right.webp?v=6a348b85",
+      "boy_back_right": "../images/kids/boy_back_right.webp?v=84cd7d81",
+      "girl_pink_front_right": "../images/kids/girl_pink_front_right.webp?v=8f15a736",
+      "girl_pink_back_right": "../images/kids/girl_pink_back_right.webp?v=637be0cb",
+      "girl_mint_front_right": "../images/kids/girl_mint_front_right.webp?v=75df8239",
+      "girl_mint_back_right": "../images/kids/girl_mint_back_right.webp?v=bad9a157",
+      "girl_strawberry_front_right": "../images/kids/girl_strawberry_front_right.webp?v=e9df7180",
+      "girl_strawberry_back_right": "../images/kids/girl_strawberry_back_right.webp?v=c7697f21",
+      "boy_caramel_front_right": "../images/kids/boy_caramel_front_right.webp?v=6114f7b5",
+      "boy_caramel_back_right": "../images/kids/boy_caramel_back_right.webp?v=0e3013b1",
+      "boy_blueberry_front_right": "../images/kids/boy_blueberry_front_right.webp?v=45a159d6",
+      "boy_blueberry_back_right": "../images/kids/boy_blueberry_back_right.webp?v=62b06a53",
+      "boy_matcha_front_right": "../images/kids/boy_matcha_front_right.webp?v=ed827f80",
+      "boy_matcha_back_right": "../images/kids/boy_matcha_back_right.webp?v=5d6f54c4",
       "bike": "../images/vehicles/bike.webp?v=01547521",
       "car": "../images/vehicles/car.webp?v=ae62da86",
       "plane": "../images/vehicles/plane.webp?v=463b9204",
       "ride_girl_bike": "../images/vehicles/ride_girl_bike.webp?v=853a2ce0",
       "scooter": "../images/vehicles/scooter.webp?v=bf2b9c96",
       "spaceship": "../images/vehicles/spaceship.webp?v=7c4af88e",
-      "b_airport": "../images/town/b_airport.webp?v=eaaa3c41",
-      "b_bakery": "../images/town/b_bakery.webp?v=9565d950",
-      "b_bank": "../images/town/b_bank.webp?v=b6836737",
-      "b_cafe": "../images/town/b_cafe.webp?v=2748a313",
-      "b_cinema": "../images/town/b_cinema.webp?v=0c4cd467",
-      "b_farm": "../images/town/b_farm.webp?v=e97ccbba",
-      "b_fire_station": "../images/town/b_fire_station.webp?v=b41ebf72",
-      "b_flower_shop": "../images/town/b_flower_shop.webp?v=b276ae3a",
-      "b_harbor": "../images/town/b_harbor.webp?v=cb6495e5",
-      "b_home": "../images/town/b_home.webp?v=bf3e97db",
-      "b_home2": "../images/town/b_home2.webp?v=f63ff98a",
-      "b_home3": "../images/town/b_home3.webp?v=b1333f1b",
-      "b_home3_night": "../images/town/b_home3_night.webp?v=c3ffc367",
-      "b_home4": "../images/town/b_home4.webp?v=5322bb94",
-      "b_hospital": "../images/town/b_hospital.webp?v=9a8e4703",
-      "b_hotel": "../images/town/b_hotel.webp?v=423ba7d9",
-      "b_ice_cream": "../images/town/b_ice_cream.webp?v=fa7aee97",
-      "b_library": "../images/town/b_library.webp?v=15b5200f",
-      "b_market": "../images/town/b_market.webp?v=9462ac96",
-      "b_museum": "../images/town/b_museum.webp?v=58cb2014",
-      "b_park": "../images/town/b_park.webp?v=a182bd64",
-      "b_pet_shop": "../images/town/b_pet_shop.webp?v=dd8cd2e0",
-      "b_police": "../images/town/b_police.webp?v=9bab40c3",
-      "b_post_office": "../images/town/b_post_office.webp?v=559a2c84",
-      "b_restaurant": "../images/town/b_restaurant.webp?v=fe0606b1",
-      "b_school": "../images/town/b_school.webp?v=0ea8facc",
-      "b_shop": "../images/town/b_shop.webp?v=58438de3",
-      "b_station": "../images/town/b_station.webp?v=4f99cf49",
-      "b_toys": "../images/town/b_toys.webp?v=74dea635",
-      "b_zoo": "../images/town/b_zoo.webp?v=75cc036b",
-      "d_bench": "../images/town/d_bench.webp?v=72a3b1be",
-      "d_flower_bed": "../images/town/d_flower_bed.webp?v=626f6498",
-      "d_flower_bush": "../images/town/d_flower_bush.webp?v=f1be6652",
-      "d_fountain": "../images/town/d_fountain.webp?v=50af3f92",
-      "d_lighthouse": "../images/town/d_lighthouse.webp?v=f649a1ad",
-      "d_mailbox": "../images/town/d_mailbox.webp?v=38d84c13",
-      "d_playground": "../images/town/d_playground.webp?v=7d724aac",
-      "d_street_lamp": "../images/town/d_street_lamp.webp?v=effa52e6",
-      "d_tree_big": "../images/town/d_tree_big.webp?v=fcbc1ddc",
-      "d_tree_small": "../images/town/d_tree_small.webp?v=a533baa3",
-      "d_windmill": "../images/town/d_windmill.webp?v=d51ce302",
-      "p_crab": "../images/town/p_crab.webp?v=53b9b694",
-      "p_foottree": "../images/town/p_foottree.webp?v=708ff5dc",
-      "p_lifeguard": "../images/town/p_lifeguard.webp?v=42a8ee50",
-      "p_palm": "../images/town/p_palm.webp?v=eee38dcf",
-      "p_peak": "../images/town/p_peak.webp?v=3a0abcb3",
-      "p_pier": "../images/town/p_pier.webp?v=b8e1511b",
-      "p_rock": "../images/town/p_rock.webp?v=769c884c",
-      "p_umbrella": "../images/town/p_umbrella.webp?v=9c24e46e",
-      "s_forest": "../images/town/s_forest.webp?v=cbdb34a3",
+      "b_airport": "../images/town/b_airport.webp?v=e79f386e",
+      "b_bakery": "../images/town/b_bakery.webp?v=f05349c2",
+      "b_bank": "../images/town/b_bank.webp?v=7b8e76ab",
+      "b_cafe": "../images/town/b_cafe.webp?v=a32fafc6",
+      "b_cinema": "../images/town/b_cinema.webp?v=e57c2719",
+      "b_farm": "../images/town/b_farm.webp?v=5e822fd6",
+      "b_fire_station": "../images/town/b_fire_station.webp?v=be17b9fa",
+      "b_flower_shop": "../images/town/b_flower_shop.webp?v=b83260ad",
+      "b_harbor": "../images/town/b_harbor.webp?v=5fa2b115",
+      "b_home": "../images/town/b_home.webp?v=b8cb6e33",
+      "b_home2": "../images/town/b_home2.webp?v=714bc727",
+      "b_home3": "../images/town/b_home3.webp?v=e96687c3",
+      "b_home3_night": "../images/town/b_home3_night.webp?v=02361d29",
+      "b_home4": "../images/town/b_home4.webp?v=7545a907",
+      "b_hospital": "../images/town/b_hospital.webp?v=22ec3419",
+      "b_hotel": "../images/town/b_hotel.webp?v=223ff7d8",
+      "b_ice_cream": "../images/town/b_ice_cream.webp?v=48cf94b6",
+      "b_library": "../images/town/b_library.webp?v=51991162",
+      "b_market": "../images/town/b_market.webp?v=d317fcda",
+      "b_museum": "../images/town/b_museum.webp?v=488563f8",
+      "b_park": "../images/town/b_park.webp?v=912865fc",
+      "b_pet_shop": "../images/town/b_pet_shop.webp?v=7b57e9bc",
+      "b_police": "../images/town/b_police.webp?v=2fcb0338",
+      "b_post_office": "../images/town/b_post_office.webp?v=2de32918",
+      "b_restaurant": "../images/town/b_restaurant.webp?v=b17da8a1",
+      "b_school": "../images/town/b_school.webp?v=b44f4f44",
+      "b_shop": "../images/town/b_shop.webp?v=468e3420",
+      "b_station": "../images/town/b_station.webp?v=5dd4f16c",
+      "b_toys": "../images/town/b_toys.webp?v=6937be4f",
+      "b_zoo": "../images/town/b_zoo.webp?v=8d48cf6e",
+      "d_bench": "../images/town/d_bench.webp?v=5065b2a2",
+      "d_flower_bed": "../images/town/d_flower_bed.webp?v=d07bc88e",
+      "d_flower_bush": "../images/town/d_flower_bush.webp?v=9b376187",
+      "d_fountain": "../images/town/d_fountain.webp?v=5b7c2e2a",
+      "d_lighthouse": "../images/town/d_lighthouse.webp?v=6c2fe240",
+      "d_mailbox": "../images/town/d_mailbox.webp?v=60af1748",
+      "d_playground": "../images/town/d_playground.webp?v=d450faac",
+      "d_street_lamp": "../images/town/d_street_lamp.webp?v=c32c8193",
+      "d_tree_big": "../images/town/d_tree_big.webp?v=70371d31",
+      "d_tree_small": "../images/town/d_tree_small.webp?v=cf635c71",
+      "d_windmill": "../images/town/d_windmill.webp?v=ec421f0f",
+      "p_crab": "../images/town/p_crab.webp?v=42685eb9",
+      "p_foottree": "../images/town/p_foottree.webp?v=a52086a7",
+      "p_lifeguard": "../images/town/p_lifeguard.webp?v=fa591526",
+      "p_palm": "../images/town/p_palm.webp?v=9e864363",
+      "p_peak": "../images/town/p_peak.webp?v=3e1f6a4f",
+      "p_pier": "../images/town/p_pier.webp?v=510d9cf6",
+      "p_rock": "../images/town/p_rock.webp?v=28bd7af6",
+      "p_umbrella": "../images/town/p_umbrella.webp?v=f656c49f",
+      "s_forest": "../images/town/s_forest.webp?v=d2e03864",
       "pet_bird": "../images/pets/pet_bird.webp?v=d7b9477a",
       "pet_cat": "../images/pets/pet_cat.webp?v=3af37ba8",
       "pet_dog": "../images/pets/pet_dog.webp?v=38c68c8a",
@@ -1332,7 +1334,7 @@
           const L = iso(b.x, b.y + b.d), R = iso(b.x + b.w, b.y);
           const k = (R.x - L.x) / (m.R[0] - m.L[0]);         // 圖片縮放比例
           const W = m.W * k;
-          el.innerHTML = `<img src="${art}" alt="${b.zh}" style="width:${W.toFixed(1)}px;display:block">`;
+          el.innerHTML = `<img loading="lazy" decoding="async" src="${art}" alt="${b.zh}" style="width:${W.toFixed(1)}px;display:block">`;
           const nightArt = IMG['b_' + (b.art || b.id) + '_night'];
           if (nightArt) { el.firstChild.dataset.day = art; el.firstChild.dataset.night = nightArt; }
           place(el, L.x - m.L[0] * k, L.y - (m.L[1] + m.R[1]) / 2 * k, 0);
@@ -1353,7 +1355,7 @@
     function addSprite(name, x, y, n = 1, sz = n) {     // n = 佔幾格（大噴水池是 3×3），sz = 畫多大（幾格寬）
       const m = DECO[name], k = TW * sz / m.W, c = iso(x + n / 2, y + n / 2);
       const el = document.createElement('img');
-      el.className = 'ent deco'; el.src = IMG['d_' + name]; el.alt = '';
+      el.className = 'ent deco'; el.loading = 'lazy'; el.decoding = 'async'; el.src = IMG['d_' + name]; el.alt = '';
       el.style.width = TW * sz + 'px';
       place(el, c.x - TW * sz / 2, c.y - m.y * k, c.y);
       world.appendChild(el);
@@ -1363,7 +1365,7 @@
       PALMS.forEach(([x, y, flip]) => {
         const c = iso(x + 0.5, y + 0.5), w = TW * 1.15;
         const el = document.createElement('img');
-        el.className = 'ent deco'; el.src = IMG.p_palm; el.alt = '';
+        el.className = 'ent deco'; el.loading = 'lazy'; el.decoding = 'async'; el.src = IMG.p_palm; el.alt = '';
         el.style.width = w + 'px';
         if (flip) el.style.transform = 'scaleX(-1)';
         place(el, c.x - w * 0.55, c.y + 10 - w * 260 / 242, c.y);
@@ -1374,7 +1376,7 @@
       PEAKS.forEach(m => {
         const c = iso(m.x, m.y), w = m.n * TW, h = w * 215 / 410;
         const el = document.createElement('img');
-        el.className = 'ent deco scn' + (m.far ? ' far' : ''); el.src = IMG.p_peak; el.alt = '';
+        el.className = 'ent deco scn' + (m.far ? ' far' : ''); el.loading = 'lazy'; el.decoding = 'async'; el.src = IMG.p_peak; el.alt = '';
         el.style.width = w.toFixed(1) + 'px';
         el.style.transformOrigin = '50% 100%';
         el.style.transform = `scale(${((m.flip ? -1 : 1) * m.sx).toFixed(2)}, ${m.sy.toFixed(2)})`;
@@ -1383,7 +1385,7 @@
       });
       FOOT.forEach(t => {
         const w = TW * t.k * (t.big ? 1.05 : 0.8), h = w * 215 / 213, c = iso(t.x, t.y), el = document.createElement('img');
-        el.className = 'ent deco'; el.src = IMG.p_foottree; el.alt = '';
+        el.className = 'ent deco'; el.loading = 'lazy'; el.decoding = 'async'; el.src = IMG.p_foottree; el.alt = '';
         el.style.width = w.toFixed(1) + 'px';
         if (t.big) el.style.transform = 'scaleX(-1)';
         place(el, c.x - w / 2, c.y - h * 0.97, c.y);
@@ -1394,7 +1396,7 @@
       BEACH.forEach(([k, x, y, wt, foot, , anim]) => {
         const c = iso(x + 0.5, y + 0.5), w = TW * wt, src = IMG['p_' + k];
         const el = document.createElement('img');
-        el.className = 'ent deco' + (anim ? ' ' + anim : ''); el.src = src; el.alt = '';
+        el.className = 'ent deco' + (anim ? ' ' + anim : ''); el.loading = 'lazy'; el.decoding = 'async'; el.src = src; el.alt = '';
         el.style.width = w + 'px';
         const h = w * BEACH_H[k];
         place(el, c.x - w / 2, c.y - h * foot, c.y);
@@ -1407,7 +1409,7 @@
         const m = SCN[c.k], L = iso(c.x, c.y + c.n), R = iso(c.x + c.n, c.y);
         const k = (R.x - L.x) / m.W;
         const el = document.createElement('img');
-        el.className = 'ent deco scn'; el.src = IMG['s_' + c.k]; el.alt = '';
+        el.className = 'ent deco scn'; el.loading = 'lazy'; el.decoding = 'async'; el.src = IMG['s_' + c.k]; el.alt = '';
         el.style.width = (m.W * k).toFixed(1) + 'px';
         if (c.flip) el.style.transform = 'scaleX(-1)';
         place(el, L.x, L.y - m.y * k, iso(c.x + c.n / 2, c.y + c.n / 2).y - 0.5);

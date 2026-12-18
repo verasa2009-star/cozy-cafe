@@ -9,6 +9,8 @@
         cinema: '🎬 電影院', zoo: '🦁 動物園', icecream: '🍦 冰淇淋店', hospital: '🏥 醫院', bakery: '🥐 麵包店', town: '🗺️ 小鎮'
       };
       const here = (location.pathname.match(/\/([a-z]+)\/(?:index\.html)?$/) || [])[1];   // 在哪個遊戲資料夾裡（首頁是 undefined）
+      // 離線快取（sw.js）：圖片和配音存在手機裡，第二次打開就很快
+      try { if ('serviceWorker' in navigator && location.protocol !== 'file:') navigator.serviceWorker.register((here ? '../' : '') + 'sw.js').catch(() => {}); } catch (e) {}
       let mem = null;
       function data() {
         if (mem) return mem;

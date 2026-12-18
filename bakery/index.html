@@ -162,6 +162,8 @@
         cinema: '🎬 電影院', zoo: '🦁 動物園', icecream: '🍦 冰淇淋店', hospital: '🏥 醫院', bakery: '🥐 麵包店', town: '🗺️ 小鎮'
       };
       const here = (location.pathname.match(/\/([a-z]+)\/(?:index\.html)?$/) || [])[1];   // 在哪個遊戲資料夾裡（首頁是 undefined）
+      // 離線快取（sw.js）：圖片和配音存在手機裡，第二次打開就很快
+      try { if ('serviceWorker' in navigator && location.protocol !== 'file:') navigator.serviceWorker.register((here ? '../' : '') + 'sw.js').catch(() => {}); } catch (e) {}
       let mem = null;
       function data() {
         if (mem) return mem;
@@ -662,14 +664,14 @@
     })();
 
     const IMG = {
-      "girl": "../images/kids/girl.webp?v=cbc8875f",
-      "boy": "../images/kids/boy.webp?v=1270f3cc",
-      "girl_pink": "../images/kids/girl_pink.webp?v=042bdb8d",
-      "girl_mint": "../images/kids/girl_mint.webp?v=da5cbdab",
-      "girl_strawberry": "../images/kids/girl_strawberry.webp?v=a0d1b572",
-      "boy_caramel": "../images/kids/boy_caramel.webp?v=e16d2f2b",
-      "boy_blueberry": "../images/kids/boy_blueberry.webp?v=e575a43c",
-      "boy_matcha": "../images/kids/boy_matcha.webp?v=dfd74186",
+      "girl": "../images/kids/girl.webp?v=7b5cea1f",
+      "boy": "../images/kids/boy.webp?v=62fe7639",
+      "girl_pink": "../images/kids/girl_pink.webp?v=62c0217c",
+      "girl_mint": "../images/kids/girl_mint.webp?v=6d007bc2",
+      "girl_strawberry": "../images/kids/girl_strawberry.webp?v=eeede37d",
+      "boy_caramel": "../images/kids/boy_caramel.webp?v=b8ec17ff",
+      "boy_blueberry": "../images/kids/boy_blueberry.webp?v=4950b23e",
+      "boy_matcha": "../images/kids/boy_matcha.webp?v=b18dd207",
       "cake_boy_blue": "../images/bakery/cake_boy_blue.webp?v=a8e56fe5",
       "cake_boy_blue_out": "../images/bakery/cake_boy_blue_out.webp?v=265b7793",
       "cake_boy_car": "../images/bakery/cake_boy_car.webp?v=11d82a49",

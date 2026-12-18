@@ -876,6 +876,8 @@
         cinema: '🎬 電影院', zoo: '🦁 動物園', icecream: '🍦 冰淇淋店', hospital: '🏥 醫院', bakery: '🥐 麵包店', town: '🗺️ 小鎮'
       };
       const here = (location.pathname.match(/\/([a-z]+)\/(?:index\.html)?$/) || [])[1];   // 在哪個遊戲資料夾裡（首頁是 undefined）
+      // 離線快取（sw.js）：圖片和配音存在手機裡，第二次打開就很快
+      try { if ('serviceWorker' in navigator && location.protocol !== 'file:') navigator.serviceWorker.register((here ? '../' : '') + 'sw.js').catch(() => {}); } catch (e) {}
       let mem = null;
       function data() {
         if (mem) return mem;
@@ -1381,14 +1383,14 @@
       "chick": "../images/chick.webp?v=6651e627",
       "koala": "../images/koala.webp?v=07660b19",
       "pig": "../images/pig.webp?v=375b0119",
-      "girl": "../images/kids/girl.webp?v=cbc8875f",
-      "boy": "../images/kids/boy.webp?v=1270f3cc",
-      "girl_pink": "../images/kids/girl_pink.webp?v=042bdb8d",
-      "girl_mint": "../images/kids/girl_mint.webp?v=da5cbdab",
-      "girl_strawberry": "../images/kids/girl_strawberry.webp?v=a0d1b572",
-      "boy_caramel": "../images/kids/boy_caramel.webp?v=e16d2f2b",
-      "boy_blueberry": "../images/kids/boy_blueberry.webp?v=e575a43c",
-      "boy_matcha": "../images/kids/boy_matcha.webp?v=dfd74186",
+      "girl": "../images/kids/girl.webp?v=7b5cea1f",
+      "boy": "../images/kids/boy.webp?v=62fe7639",
+      "girl_pink": "../images/kids/girl_pink.webp?v=62c0217c",
+      "girl_mint": "../images/kids/girl_mint.webp?v=6d007bc2",
+      "girl_strawberry": "../images/kids/girl_strawberry.webp?v=eeede37d",
+      "boy_caramel": "../images/kids/boy_caramel.webp?v=b8ec17ff",
+      "boy_blueberry": "../images/kids/boy_blueberry.webp?v=4950b23e",
+      "boy_matcha": "../images/kids/boy_matcha.webp?v=b18dd207",
       "capsule": "../images/hospital/capsule.webp?v=974f66df",
       "clinic": "../images/hospital/clinic.webp?v=7184f20c",
       "doctor_boy": "../images/hospital/doctor_boy.webp?v=de166d6a",
@@ -1399,6 +1401,7 @@
       "kit_heart": "../images/hospital/kit_heart.webp?v=4eb3bac8",
       "kit_icepack": "../images/hospital/kit_icepack.webp?v=737bb298",
       "kit_stethoscope": "../images/hospital/kit_stethoscope.webp?v=280bd324",
+      "kit_swab": "../images/hospital/kit_swab.webp?v=04c5251b",
       "kit_syrup": "../images/hospital/kit_syrup.webp?v=71d2bf79",
       "kit_thermometer": "../images/hospital/kit_thermometer.webp?v=2af17b6f",
       "p_ear": "../images/hospital/p_ear.webp?v=ae6890c2",
@@ -1407,7 +1410,13 @@
       "p_leg": "../images/hospital/p_leg.webp?v=48028d94",
       "p_tooth": "../images/hospital/p_tooth.webp?v=efdec484",
       "p_tummy": "../images/hospital/p_tummy.webp?v=6db6f6f1",
-      "syringe": "../images/hospital/syringe.webp?v=1f2a2a45"
+      "sick_eye": "../images/hospital/sick_eye.webp?v=3f5566b2",
+      "sick_head": "../images/hospital/sick_head.webp?v=b3370312",
+      "sick_leg": "../images/hospital/sick_leg.webp?v=28a2a4c2",
+      "syringe": "../images/hospital/syringe.webp?v=1f2a2a45",
+      "well_eye": "../images/hospital/well_eye.webp?v=5380c33e",
+      "well_head": "../images/hospital/well_head.webp?v=60f30d23",
+      "well_leg": "../images/hospital/well_leg.webp?v=c8b57605"
 };
     const AUDIO = {
       "h_no": "../audio/hotel/h_no.mp3?v=e949cb9a",

@@ -703,7 +703,7 @@
           const L = iso(b.x, b.y + b.d), R = iso(b.x + b.w, b.y);
           const k = (R.x - L.x) / (m.R[0] - m.L[0]);         // 圖片縮放比例
           const W = m.W * k;
-          el.innerHTML = `<img src="${art}" alt="${b.zh}" style="width:${W.toFixed(1)}px;display:block">`;
+          el.innerHTML = `<img loading="lazy" decoding="async" src="${art}" alt="${b.zh}" style="width:${W.toFixed(1)}px;display:block">`;
           const nightArt = IMG['b_' + (b.art || b.id) + '_night'];
           if (nightArt) { el.firstChild.dataset.day = art; el.firstChild.dataset.night = nightArt; }
           place(el, L.x - m.L[0] * k, L.y - (m.L[1] + m.R[1]) / 2 * k, 0);
@@ -724,7 +724,7 @@
     function addSprite(name, x, y, n = 1, sz = n) {     // n = 佔幾格（大噴水池是 3×3），sz = 畫多大（幾格寬）
       const m = DECO[name], k = TW * sz / m.W, c = iso(x + n / 2, y + n / 2);
       const el = document.createElement('img');
-      el.className = 'ent deco'; el.src = IMG['d_' + name]; el.alt = '';
+      el.className = 'ent deco'; el.loading = 'lazy'; el.decoding = 'async'; el.src = IMG['d_' + name]; el.alt = '';
       el.style.width = TW * sz + 'px';
       place(el, c.x - TW * sz / 2, c.y - m.y * k, c.y);
       world.appendChild(el);
@@ -734,7 +734,7 @@
       PALMS.forEach(([x, y, flip]) => {
         const c = iso(x + 0.5, y + 0.5), w = TW * 1.15;
         const el = document.createElement('img');
-        el.className = 'ent deco'; el.src = IMG.p_palm; el.alt = '';
+        el.className = 'ent deco'; el.loading = 'lazy'; el.decoding = 'async'; el.src = IMG.p_palm; el.alt = '';
         el.style.width = w + 'px';
         if (flip) el.style.transform = 'scaleX(-1)';
         place(el, c.x - w * 0.55, c.y + 10 - w * 260 / 242, c.y);
@@ -745,7 +745,7 @@
       PEAKS.forEach(m => {
         const c = iso(m.x, m.y), w = m.n * TW, h = w * 215 / 410;
         const el = document.createElement('img');
-        el.className = 'ent deco scn' + (m.far ? ' far' : ''); el.src = IMG.p_peak; el.alt = '';
+        el.className = 'ent deco scn' + (m.far ? ' far' : ''); el.loading = 'lazy'; el.decoding = 'async'; el.src = IMG.p_peak; el.alt = '';
         el.style.width = w.toFixed(1) + 'px';
         el.style.transformOrigin = '50% 100%';
         el.style.transform = `scale(${((m.flip ? -1 : 1) * m.sx).toFixed(2)}, ${m.sy.toFixed(2)})`;
@@ -754,7 +754,7 @@
       });
       FOOT.forEach(t => {
         const w = TW * t.k * (t.big ? 1.05 : 0.8), h = w * 215 / 213, c = iso(t.x, t.y), el = document.createElement('img');
-        el.className = 'ent deco'; el.src = IMG.p_foottree; el.alt = '';
+        el.className = 'ent deco'; el.loading = 'lazy'; el.decoding = 'async'; el.src = IMG.p_foottree; el.alt = '';
         el.style.width = w.toFixed(1) + 'px';
         if (t.big) el.style.transform = 'scaleX(-1)';
         place(el, c.x - w / 2, c.y - h * 0.97, c.y);
@@ -765,7 +765,7 @@
       BEACH.forEach(([k, x, y, wt, foot, , anim]) => {
         const c = iso(x + 0.5, y + 0.5), w = TW * wt, src = IMG['p_' + k];
         const el = document.createElement('img');
-        el.className = 'ent deco' + (anim ? ' ' + anim : ''); el.src = src; el.alt = '';
+        el.className = 'ent deco' + (anim ? ' ' + anim : ''); el.loading = 'lazy'; el.decoding = 'async'; el.src = src; el.alt = '';
         el.style.width = w + 'px';
         const h = w * BEACH_H[k];
         place(el, c.x - w / 2, c.y - h * foot, c.y);
@@ -778,7 +778,7 @@
         const m = SCN[c.k], L = iso(c.x, c.y + c.n), R = iso(c.x + c.n, c.y);
         const k = (R.x - L.x) / m.W;
         const el = document.createElement('img');
-        el.className = 'ent deco scn'; el.src = IMG['s_' + c.k]; el.alt = '';
+        el.className = 'ent deco scn'; el.loading = 'lazy'; el.decoding = 'async'; el.src = IMG['s_' + c.k]; el.alt = '';
         el.style.width = (m.W * k).toFixed(1) + 'px';
         if (c.flip) el.style.transform = 'scaleX(-1)';
         place(el, L.x, L.y - m.y * k, iso(c.x + c.n / 2, c.y + c.n / 2).y - 0.5);

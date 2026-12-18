@@ -274,6 +274,8 @@
         cinema: '🎬 電影院', zoo: '🦁 動物園', icecream: '🍦 冰淇淋店', hospital: '🏥 醫院', bakery: '🥐 麵包店', town: '🗺️ 小鎮'
       };
       const here = (location.pathname.match(/\/([a-z]+)\/(?:index\.html)?$/) || [])[1];   // 在哪個遊戲資料夾裡（首頁是 undefined）
+      // 離線快取（sw.js）：圖片和配音存在手機裡，第二次打開就很快
+      try { if ('serviceWorker' in navigator && location.protocol !== 'file:') navigator.serviceWorker.register((here ? '../' : '') + 'sw.js').catch(() => {}); } catch (e) {}
       let mem = null;
       function data() {
         if (mem) return mem;
@@ -774,26 +776,26 @@
     })();
 
     const IMG = {
-      "girl": "../images/kids/girl.webp?v=cbc8875f",
-      "boy": "../images/kids/boy.webp?v=1270f3cc",
-      "girl_pink": "../images/kids/girl_pink.webp?v=042bdb8d",
-      "girl_mint": "../images/kids/girl_mint.webp?v=da5cbdab",
-      "girl_strawberry": "../images/kids/girl_strawberry.webp?v=a0d1b572",
-      "boy_caramel": "../images/kids/boy_caramel.webp?v=e16d2f2b",
-      "boy_blueberry": "../images/kids/boy_blueberry.webp?v=e575a43c",
-      "boy_matcha": "../images/kids/boy_matcha.webp?v=dfd74186",
-      "pink": "../images/kids/pink.webp?v=39174b12",
-      "mint": "../images/kids/mint.webp?v=9c68c539",
-      "strawberry": "../images/kids/strawberry.webp?v=2a86c43a",
-      "caramel": "../images/kids/caramel.webp?v=f6e301b9",
-      "blueberry": "../images/kids/blueberry.webp?v=6b124263",
-      "matcha": "../images/kids/matcha.webp?v=b864fd72",
-      "bag_pink": "../images/kids/bag_pink.webp?v=92966cda",
-      "bag_mint": "../images/kids/bag_mint.webp?v=a3b8bd98",
-      "bag_strawberry": "../images/kids/bag_strawberry.webp?v=c36db9c8",
-      "bag_caramel": "../images/kids/bag_caramel.webp?v=1a7a17b9",
-      "bag_blueberry": "../images/kids/bag_blueberry.webp?v=6c88c238",
-      "bag_matcha": "../images/kids/bag_matcha.webp?v=32af19f4",
+      "girl": "../images/kids/girl.webp?v=7b5cea1f",
+      "boy": "../images/kids/boy.webp?v=62fe7639",
+      "girl_pink": "../images/kids/girl_pink.webp?v=62c0217c",
+      "girl_mint": "../images/kids/girl_mint.webp?v=6d007bc2",
+      "girl_strawberry": "../images/kids/girl_strawberry.webp?v=eeede37d",
+      "boy_caramel": "../images/kids/boy_caramel.webp?v=b8ec17ff",
+      "boy_blueberry": "../images/kids/boy_blueberry.webp?v=4950b23e",
+      "boy_matcha": "../images/kids/boy_matcha.webp?v=b18dd207",
+      "pink": "../images/kids/pink.webp?v=044fa34e",
+      "mint": "../images/kids/mint.webp?v=9fa5267c",
+      "strawberry": "../images/kids/strawberry.webp?v=593c5b72",
+      "caramel": "../images/kids/caramel.webp?v=ee91af97",
+      "blueberry": "../images/kids/blueberry.webp?v=4167b11c",
+      "matcha": "../images/kids/matcha.webp?v=18fc032f",
+      "bag_pink": "../images/kids/bag_pink.webp?v=f5747215",
+      "bag_mint": "../images/kids/bag_mint.webp?v=9da334b8",
+      "bag_strawberry": "../images/kids/bag_strawberry.webp?v=0cd0eca8",
+      "bag_caramel": "../images/kids/bag_caramel.webp?v=fc9b7634",
+      "bag_blueberry": "../images/kids/bag_blueberry.webp?v=1bf32802",
+      "bag_matcha": "../images/kids/bag_matcha.webp?v=7f3090cf",
       "bike": "../images/vehicles/bike.webp?v=01547521",
       "scooter": "../images/vehicles/scooter.webp?v=bf2b9c96",
       "car": "../images/vehicles/car.webp?v=ae62da86",
