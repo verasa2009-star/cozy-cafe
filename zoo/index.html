@@ -2524,7 +2524,8 @@
     const WATER = { top: 170, bottom: 262 };
     const REST = { x: ROD_TIP.x, y: ROD_TIP.y + 18 };   // 魚鉤休息的位置（水面上）
     const REEL = 75;      // 放開手時自動收線的速度
-    const CHASE = 68;     // 食人魚追魚鉤的速度
+    const CHASE = 40;     // 食人魚追魚鉤的速度（比收線慢，拖著躲得掉）
+    const SWIM = 45;      // 食人魚游去咬字母的速度
     const FISH = { hook: { x: REST.x, y: REST.y, tx: REST.x, ty: REST.y }, cast: null, piranhas: [], biteT: 3,
                    drag: false, pid: null, armT: 0, snapT: 0, graceT: 0 };
     window.FISH = FISH;
@@ -2646,7 +2647,7 @@
         $('feedback-4').textContent = `🐟 咬！這是 ${k.ch}，不是下一個字母喔！` + (PC.wrong >= 2 ? ' 💡 看看格子裡的提示！' : '');
         if (PC.wrong >= 2) renderSlots(true);
         $('rodLine').classList.add('snap');
-        piranhaBite(k.x, k.y, () => { k.el.classList.add('eaten'); setTimeout(() => removeKernel(k), 300); });
+        showChomp(k.x, k.y - 18); k.el.classList.add('eaten'); setTimeout(() => removeKernel(k), 300);
         setTimeout(() => $('rodLine').classList.remove('snap'), 800);
         return;
       }
@@ -2672,13 +2673,9 @@
         const left = MAX_BITES - k.bites;
         $('feedback-4').textContent = `🐟 咬了一口！再被咬 ${left} 次字母就會掉，快拉上岸！`;
         // 食人魚被彈開，游一下才回來
-        setTimeout(() => {
-          p.el.classList.remove('bite');
-          p.vx = p.x < h.x ? -(Math.abs(p.vx) || 30) : (Math.abs(p.vx) || 30);
-          p.x = Math.max(40, Math.min(PW - 40, p.x + (p.vx > 0 ? 60 : -60)));
-          p.el.style.transition = 'left 0.3s ease-out'; placePiranha(p);
-        }, 350);
-        setTimeout(() => { p.el.style.transition = ''; p.busy = false; }, 1300);
+        p.vx = p.x < h.x ? -(Math.abs(p.vx) || 30) : (Math.abs(p.vx) || 30);
+        p.cool = 2.5;
+        setTimeout(() => { p.el.classList.remove('bite'); p.busy = false; }, 500);
         return;
       }
       FISH.cast = null; FISH.drag = false; FISH.armT = 0; FISH.snapT = 0.9;
@@ -2696,7 +2693,8 @@
       sfx.bad();
       if (navigator.vibrate) navigator.vibrate(80);
       $('feedback-4').textContent = '🐟 被咬了 3 次，字母掉回水裡了～再勾一次，拖著魚鉤躲開食人魚！';
-      setTimeout(() => { $('rodLine').classList.remove('snap'); p.el.classList.remove('bite'); p.busy = false; }, 1000);
+      p.vx = p.x < h.x ? -(Math.abs(p.vx) || 30) : (Math.abs(p.vx) || 30); p.cool = 2.5;
+      setTimeout(() => { $('rodLine').classList.remove('snap'); p.el.classList.remove('bite'); p.busy = false; }, 600);
     }
     // 拉上岸了
     function landKernel(k) {
@@ -2777,14 +2775,12 @@
         // 食人魚偶爾咬走一個「不是答案」的字母
         FISH.biteT -= dt;
         if (FISH.biteT <= 0) {
-          FISH.biteT = 3 + Math.random() * 3;
+          FISH.biteT = 6 + Math.random() * 4;
           const need = needLetter();
-          const prey = PC.kernels.filter(k => !k.done && k.ch !== need && k.x > 30 && k.x < PW - 30);
-          if (prey.length) {
-            const k = prey[Math.floor(Math.random() * prey.length)];
-            k.done = true;
-            piranhaBite(k.x, k.y, () => { k.el.classList.add('eaten'); setTimeout(() => removeKernel(k), 300); });
-          }
+          const p = FISH.piranhas.find(p => !p.busy && !p.target && !(p.cool > 0));
+          const prey = PC.kernels.filter(k => !k.done && k.ch !== need && k.x > 40 && k.x < PW - 40)
+            .sort((a, b) => p ? Math.hypot(a.x - p.x, a.y - p.y) - Math.hypot(b.x - p.x, b.y - p.y) : 0);
+          if (p && prey.length) { p.target = prey[0]; p.targetT = 4; }
         }
         PC.timeLeft -= dt;
         showTimer();
@@ -2817,9 +2813,31 @@
       } else { h.tx = REST.x; h.ty = REST.y; }
       // 食人魚在水裡游來游去；魚鉤勾著字母在水裡時，最近的那隻會追過來
       const carrying = FISH.cast && h.y + 30 > WATER.top + 4 && FISH.graceT <= 0;
-      const chaser = carrying ? FISH.piranhas.filter(p => !p.busy).sort((a, b) => Math.hypot(a.x - h.x, a.y - h.y) - Math.hypot(b.x - h.x, b.y - h.y))[0] : null;
+      const chaser = carrying ? FISH.piranhas.filter(p => !p.busy && !(p.cool > 0)).sort((a, b) => Math.hypot(a.x - h.x, a.y - h.y) - Math.hypot(b.x - h.x, b.y - h.y))[0] : null;
       FISH.piranhas.forEach(p => {
+        if (p.cool > 0) p.cool -= dt;
         if (p.busy) return;
+        if (p.target && p !== chaser) {
+          const k = p.target;
+          p.targetT -= dt;
+          if (k.done || !PC.kernels.includes(k) || k.ch === needLetter() || p.targetT <= 0 || PC.busy) { p.target = null; }
+          else {
+            const dx = k.x - p.x, dy = k.y - p.y, d = Math.hypot(dx, dy) || 1;
+            if (d < 22) {
+              p.target = null; k.done = true; p.busy = true; p.cool = 2;
+              p.el.classList.remove('bite'); void p.el.offsetWidth; p.el.classList.add('bite');
+              showChomp(k.x, k.y - 18);
+              k.el.classList.add('eaten'); setTimeout(() => removeKernel(k), 300);
+              setTimeout(() => { p.el.classList.remove('bite'); p.busy = false; }, 650);
+              return;
+            }
+            p.x += dx / d * SWIM * dt; p.y += dy / d * SWIM * dt;
+            p.vx = dx >= 0 ? Math.abs(p.vx) || 30 : -(Math.abs(p.vx) || 30);
+            p.y = Math.min(WATER.bottom + 10, Math.max(WATER.top, p.y));
+            placePiranha(p);
+            return;
+          }
+        }
         if (p === chaser) {
           const dx = h.x - p.x, dy = h.y + 30 - p.y, d = Math.hypot(dx, dy) || 1;
           if (d < 20) { biteHook(p); return; }
