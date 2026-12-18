@@ -704,15 +704,16 @@
     .scene > * { position: absolute; }
     .sc-box { left: 20%; width: 27%; bottom: 3%; height: 44%; object-fit: contain; object-position: 50% 100%; z-index: 2; }
     span.sc-box { display: flex; align-items: flex-end; justify-content: center; font-size: 3.2em; line-height: 1; }
-    .sc-table { left: 52%; width: 46%; bottom: 3%; height: 62%; object-fit: fill; z-index: 1; }
+    .sc-table { left: 52%; width: 46%; bottom: 3%; height: 62%; object-fit: contain; object-position: 50% 100%; z-index: 1; }
+    .sc-box.front { z-index: 4; clip-path: inset(44% 0 0 0); pointer-events: none; }
+    span.sc-table.css { object-fit: fill; }
     .sc-table.css i { position: absolute; background: #A0673A; border-radius: 3px; }
     .sc-table.css .tt { left: 0; right: 0; top: 0; height: 12%; background: #C58A55; box-shadow: 0 2px 0 #7A4A24; }
     .sc-table.css .tl { left: 7%; width: 7%; top: 10%; bottom: 0; } .sc-table.css .tr { right: 7%; width: 7%; top: 10%; bottom: 0; }
     .sc-it, .sc-q { width: 19%; height: 30%; object-fit: contain; object-position: 50% 100%; filter: drop-shadow(0 2px 2px rgba(0,0,0,0.25)); }
     span.sc-it, .sc-q { display: flex; align-items: flex-end; justify-content: center; line-height: 1; font-size: 2em; font-style: normal; }
-    .sc-it.at1, .sc-q.at1 { left: 24%; bottom: 20%; z-index: 3; }   /* 箱子裡：只露出上半截 */
-    .sc-it.at1 { clip-path: inset(0 0 42% 0); }
-    .sc-it.at2, .sc-q.at2 { left: 65.5%; bottom: 64%; z-index: 3; }   /* 桌子上 */
+    .sc-it.at1, .sc-q.at1 { left: 24%; bottom: 17%; z-index: 3; }   /* 箱子裡：下半截被箱子前面擋住 */
+    .sc-it.at2, .sc-q.at2 { left: 65.5%; bottom: 54%; z-index: 3; }   /* 桌子上 */
     .sc-it.at3, .sc-q.at3 { left: 65.5%; bottom: 3%; z-index: 3; }    /* 桌子下 */
     .sc-it.at4, .sc-q.at4 { left: 0%; bottom: 3%; z-index: 3; }       /* 箱子旁邊 */
     .sc-q { color: #3B6FD8; font-size: 1.6em; }
@@ -1510,6 +1511,7 @@
         acc_flower_crown:{ slot: 'head', x: 50, y: 4, w: 64, z: 1 },
         acc_straw_hat:  { slot: 'head',  x: 50, y: -3, w: 72, z: 1 },
         acc_propeller_cap:{ slot: 'head', x: 50, y: -6, w: 66, z: 1 },
+        acc_police_cap: { slot: 'head',  x: 50, y: -6, w: 62, z: 1 },
       };
       // 每張小店長圖的頭在哪裡（圖片高度的 %）：top 頭頂、eye 眼睛、neck 脖子；hx 臉的中心（寬度 %）
       // 上面 ACC 的位置是照 girl（top 3, eye 30, neck 43, hx 48）調的，別的圖照這個表移過去
@@ -1612,7 +1614,16 @@
       "boy_sun": "../images/kids/boy_sun.webp?v=4e15d9ed",
       "boy_pilot_sun": "../images/kids/boy_pilot_sun.webp?v=c23848ad",
       "girl_pilotg_sun": "../images/kids/girl_pilotg_sun.webp?v=c1125c07",
-      "coins": "../images/market/coins.webp?v=cc49eb6f"
+      "coins": "../images/market/coins.webp?v=cc49eb6f",
+      "box": "../images/police/box.webp?v=9cb587dc",
+      "form": "../images/police/form.webp?v=2912368b",
+      "it_book": "../images/police/it_book.webp?v=2f1f680f",
+      "it_cat": "../images/police/it_cat.webp?v=18c65b0f",
+      "it_sock": "../images/police/it_sock.webp?v=3ee02859",
+      "seller_boy": "../images/police/seller_boy.webp?v=7b952758",
+      "seller_girl": "../images/police/seller_girl.webp?v=0b5ee765",
+      "stall": "../images/police/stall.webp?v=09f055c1",
+      "table": "../images/police/table.webp?v=030f1fa0"
 };
     const AUDIO = {
       "h_no": "../audio/hotel/h_no.mp3?v=e949cb9a",
@@ -1676,7 +1687,7 @@
     const itemImg = (m, cls) => IMG['it_' + m.id] ? `<img class="${cls}" src="${IMG['it_' + m.id]}" alt="">` : `<span class="${cls} em">${m.art}</span>`;
     const sizedImg = (m, n, cls) => itemImg(m, cls);
     // 小場景：箱子＋桌子，東西放在第 n 個位置（n = 0 只畫箱子和桌子）
-    const boxArt = () => IMG.box ? `<img class="sc-box" src="${IMG.box}" alt="">` : `<span class="sc-box em">📦</span>`;
+    const boxArt = () => IMG.box ? `<img class="sc-box" src="${IMG.box}" alt=""><img class="sc-box front" src="${IMG.box}" alt="">` : `<span class="sc-box em">📦</span>`;   // 第二張只露出箱子前面那片，擋住放在箱子裡的東西
     const tableArt = () => IMG.table ? `<img class="sc-table" src="${IMG.table}" alt="">` : `<span class="sc-table css"><i class="tt"></i><i class="tl"></i><i class="tr"></i></span>`;
     function sceneHTML(m, n, cls, hold) {
       const it = m && n ? itemImg(m, `sc-it at${n}`) : '';
@@ -2080,7 +2091,7 @@
       if (st === 3 && (currentStage !== 3 || RD.busy || !RD.act)) return;
       const r = $('basket' + st).getBoundingClientRect();
       const x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height;
-      const n = x < 0.19 ? 4 : x < 0.48 ? 1 : (y < 0.42 ? 2 : 3);
+      const n = x < 0.19 ? 4 : x < 0.48 ? 1 : (y < 0.5 ? 2 : 3);
       BK[st].n = n;
       sfx.step();
       renderBasket(st);
