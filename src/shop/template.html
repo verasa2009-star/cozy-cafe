@@ -156,6 +156,7 @@
       background: var(--green); color: #FFF; font-size: 0.72rem; font-weight: 900; padding: 2px 8px; border-radius: 99px;
     }
     .item.ride.wearing::after { content: '騎乘中'; }
+    .item.ride.isacc.wearing::after { content: '配戴中'; }
     .item.ride.walk.wearing::after { content: '目前狀態'; }
 
     .earn {
@@ -428,7 +429,10 @@
     function drawMe(twirl) {
       const show = trying && !trying.kind ? trying.id : W.wearing;
       const img = $('me');
-      img.src = show ? IMG[`${gender()}_${show}`] : IMG[gender()];
+      const ov = trying && isAcc(trying) ? { [accSlot(trying)]: trying.id } : null;   // 試戴中的配件也先戴上去看看
+      const base = show ? `${gender()}_${show}` : gender();
+      const kk = IMG[Wallet.kidKey(base, ov)] ? Wallet.kidKey(base, ov) : base;   // 戴眼鏡有畫好的圖就換那張
+      img.src = IMG[kk];
       const bag = trying && isBag(trying) ? trying.id : W.bag;
       const bi = $('meBag');
       bi.classList.toggle('hidden', !bag || !IMG[bag]);
@@ -453,9 +457,8 @@
         pi.classList.remove('pop'); void pi.offsetWidth; pi.classList.add('pop');
       }
       pi.dataset.id = pt || '';
-      // 配件（試戴中的也先戴上去看看）
-      const ov = trying && isAcc(trying) ? { [accSlot(trying)]: trying.id } : null;
-      const L = Wallet.accLayers(IMG, false, ov, show ? `${gender()}_${show}` : gender());
+      // 配件
+      const L = Wallet.accLayers(IMG, false, ov, kk);
       $('accBehind').innerHTML = L.behind; $('accFront').innerHTML = L.front;
       if (twirl) { img.classList.remove('twirl'); void img.offsetWidth; img.classList.add('twirl'); }
       $('tryingTag').classList.toggle('hidden', !trying);
@@ -469,7 +472,7 @@
         items.forEach(o => {
           const b = document.createElement('button');
           const owned = isOwned(o), wearing = isWearing(o);
-          b.className = 'item' + (isAcc(o) || isFood(o) ? ' ride' : '') + (isBag(o) ? ' bag' : '') + (isPet(o) ? ' pet' + (!o.id ? ' walk' : '') : '') + (isRide(o) ? ' ride' + (!o.id ? ' walk' : '') : '') + (owned ? ' owned' : '') + (wearing ? ' wearing' : '') + (trying === o ? ' trying' : '');
+          b.className = 'item' + (isAcc(o) || isFood(o) ? ' ride' : '') + (isAcc(o) ? ' isacc' : '') + (isBag(o) ? ' bag' : '') + (isPet(o) ? ' pet' + (!o.id ? ' walk' : '') : '') + (isRide(o) ? ' ride' + (!o.id ? ' walk' : '') : '') + (owned ? ' owned' : '') + (wearing ? ' wearing' : '') + (trying === o ? ' trying' : '');
           const pic = picOf(o) ? `<img class="pic" src="${picOf(o)}" alt="">` : `<div class="pic none">${isRide(o) ? '🚶' : isPet(o) ? '🐾' : '🚫'}</div>`;
           b.innerHTML = pic + `<span class="en">${o.en}</span><span class="zh">${o.zh}</span>` +
             (isFood(o) ? `<span class="price">🪙 ${o.price}</span>${foodN(o) ? `<span class="have">有 ${foodN(o)} 份</span>` : ''}` :

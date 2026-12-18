@@ -28,7 +28,8 @@ def file_url(path, mime=None):
 
 LETTERS = ['l_' + c for c in 'ABCDEFGHIJKLMNOPQRSTUVWXYZ']   # 咖啡廳錄好的字母（拼字關卡共用）
 KIDS = ['kids/girl', 'kids/boy', 'kids/girl_pink', 'kids/girl_mint', 'kids/girl_strawberry',
-        'kids/boy_caramel', 'kids/boy_blueberry', 'kids/boy_matcha', 'kids/boy_pilot', 'kids/girl_pilotg']   # 玩家的小店長（原本的制服＋買來的衣服）
+        'kids/boy_caramel', 'kids/boy_blueberry', 'kids/boy_matcha', 'kids/boy_pilot', 'kids/girl_pilotg',
+        'kids/boy_sun', 'kids/boy_pilot_sun', 'kids/girl_pilotg_sun']   # 玩家的小店長（原本的制服＋買來的衣服）
 BAGS = ['kids/bag_' + c for c in ['pink', 'mint', 'strawberry', 'caramel', 'blueberry', 'matcha']]   # 商店的包包
 GAMES = {
     'cafe': {
@@ -109,8 +110,8 @@ GAMES = {
     },
     'town': {
         # 小鎮地圖：動物居民、小店長、交通工具；images/town/b_<建築>.webp 有圖就用圖，沒有就畫方塊
-        'images': ['penguin', 'frog', 'chick', 'koala', 'pig'] + KIDS + [k + '_back' for k in KIDS]   # 背面：往遠處走的時候用
-                  + [k + d for k in KIDS for d in ('_front_right', '_back_right')]   # 斜角走路（圖是面向左，往右走時翻過來）
+        'images': ['penguin', 'frog', 'chick', 'koala', 'pig'] + KIDS + [k + '_back' for k in KIDS if not k.endswith('_sun')]   # 背面：往遠處走的時候用
+                  + [k + d for k in KIDS if not k.endswith('_sun') for d in ('_front_right', '_back_right')]   # 斜角走路（圖是面向左，往右走時翻過來）
                   + ['vehicles/' + p.stem for p in sorted((root / 'images' / 'vehicles').glob('*.webp'))]
                   + ['town/' + p.stem for p in sorted((root / 'images' / 'town').glob('*.webp'))]
                   + ['pets/' + p.stem for p in sorted((root / 'images' / 'pets').glob('*.webp'))]   # 寵物：跟在小店長後面

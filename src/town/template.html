@@ -866,7 +866,7 @@
       const kid = IMG[Wallet.avatar()] || IMG[g];
       let inner;
       if (!ride) {
-        const base = IMG[Wallet.avatar()] ? Wallet.avatar() : g;
+        const base = (IMG[Wallet.avatar()] ? Wallet.avatar() : g).replace(/_sun$/, '');   // 背面、斜角圖沒有戴眼鏡版，用原本的再疊眼鏡
         const back = IMG[base + '_back'], fd = IMG[base + '_front_right'], bd = IMG[base + '_back_right'];
         inner = `<img class="face kid-face" src="${me.away && back ? back : kid}" data-front="${kid}" data-back="${back || kid}" data-fd="${fd || ''}" data-bd="${bd || ''}" style="height:${KID_H}px" alt="小店長">` +
           `<div class="accs behind"></div><div class="accs front"></div>`;
