@@ -272,8 +272,8 @@
         // 打工中：薪水先放進薪水袋，聽說讀寫四關都完成才存進皮夾
         if (inJob() && !JOB.paid) {
           if (jobDone()) payJob();
-          else if (n > 0) { JOB.pot += n; drawJob(true); return n; }
-          else if (n < 0 && JOB.pot > 0) { const take = Math.min(JOB.pot, -n); JOB.pot -= take; n += take; drawJob(true); if (!n) return -take; }
+          else if (n > 0) { JOB.pot += n * JOB_RATE; drawJob(true); return n; }
+          else if (n < 0 && JOB.pot > 0) { const take = Math.min(JOB.pot, -n * JOB_RATE); JOB.pot -= take; n = Math.min(0, n + Math.round(take / JOB_RATE)); drawJob(true); if (!n) return -take; }
         }
         const d = data();
         const before = d.coins;
@@ -399,6 +399,9 @@
          賺到的金幣先放在「薪水袋」，四關都完成才一次存進皮夾；半途出去，薪水袋就沒了
          ========================================================= */
       const JOB = { pot: 0, paid: false, el: null, timer: null };
+      // 打工的薪水：每顆星 2.5 枚金幣 → 一關 6 顆星大約 15 枚，四關玩完大約 60 枚
+      const JOB_RATE = 2.5;
+      const potNow = () => Math.round(JOB.pot);
       const JOB_ICONS = { 1: '👂', 2: '👄', 3: '📖', 4: '✍️' };
       function inJob() {
         try { return here && here !== 'shop' && typeof goStage === 'function' && typeof stageDone !== 'undefined' && !!document.getElementById('stage-4'); } catch (e) { return false; }
@@ -408,20 +411,20 @@
         if (!inJob()) return;
         if (!JOB.el) {
           JOB.el = document.createElement('div'); JOB.el.className = 'job-pot';
-          JOB.el.onclick = () => { try { ttsZhJob(JOB.paid ? '這次的薪水已經存進皮夾了！' : `薪水袋裡有 ${JOB.pot} 枚金幣。聽、說、讀、寫四關都玩完，才能把薪水存進皮夾喔！`); } catch (e) {} };
+          JOB.el.onclick = () => { try { ttsZhJob(JOB.paid ? '這次的薪水已經存進皮夾了！' : `薪水袋裡有 ${potNow()} 枚金幣。聽、說、讀、寫四關都玩完，才能把薪水存進皮夾喔！`); } catch (e) {} };
           document.body.appendChild(JOB.el);
         }
         let done = []; try { done = [1, 2, 3, 4].map(n => stageDone.has(n)); } catch (e) { done = [0, 0, 0, 0]; }
         JOB.el.classList.toggle('paid', JOB.paid);
         JOB.el.innerHTML = JOB.paid ? '💼 薪水已存進皮夾 ✔'
-          : `<b>💼 ${JOB.pot}</b><span>${[1, 2, 3, 4].map((n, i) => `<i class="${done[i] ? 'ok' : ''}">${JOB_ICONS[n]}</i>`).join('')}</span>`;
+          : `<b>💼 ${potNow()}</b><span>${[1, 2, 3, 4].map((n, i) => `<i class="${done[i] ? 'ok' : ''}">${JOB_ICONS[n]}</i>`).join('')}</span>`;
         if (bump) { JOB.el.classList.remove('bump'); void JOB.el.offsetWidth; JOB.el.classList.add('bump'); }
       }
       function ttsZhJob(t) { try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(t); u.lang = 'zh-TW'; speechSynthesis.speak(u); } catch (e) {} }
       function payJob() {
         if (JOB.paid) return;
         JOB.paid = true;
-        const p = JOB.pot; JOB.pot = 0;
+        const p = potNow(); JOB.pot = 0;
         drawJob();
         if (p > 0) {
           add(p, '薪水（聽說讀寫都完成）');
@@ -441,8 +444,8 @@
       // 薪水袋裡有錢、四關還沒玩完就要出去：先提醒
       document.addEventListener('click', e => {
         const a = e.target.closest && e.target.closest('a[href]');
-        if (!a || !inJob() || JOB.paid || JOB.pot <= 0) return;
-        if (!confirm(`現在出去的話，薪水袋裡的 🪙 ${JOB.pot} 就沒有了喔！\n聽、說、讀、寫四關都玩完才能領薪水。\n\n確定要出去嗎？`)) { e.preventDefault(); e.stopPropagation(); }
+        if (!a || !inJob() || JOB.paid || potNow() <= 0) return;
+        if (!confirm(`現在出去的話，薪水袋裡的 🪙 ${potNow()} 就沒有了喔！\n聽、說、讀、寫四關都玩完才能領薪水。\n\n確定要出去嗎？`)) { e.preventDefault(); e.stopPropagation(); }
       }, true);
 
       const SG = { hearts: {}, earned: {}, el: {} };
