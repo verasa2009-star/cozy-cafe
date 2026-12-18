@@ -9,12 +9,19 @@
 #   icecream/index.html   ← 冰淇淋店遊戲（src/icecream/template.html）
 #   shop/index.html       ← 商店（src/shop/template.html），用遊戲賺的金幣買衣服
 # 所有頁面共用 src/wallet.js（金幣錢包）。
-# 每個遊戲會把用到的角色圖片和配音直接包進檔案裡，所以單獨一個 html 檔也能玩。
+# 每個遊戲用到的角色圖片和配音，用網址（../images/…、../audio/…）載入。
 import base64, json, pathlib
 root = pathlib.Path(__file__).resolve().parent.parent
 
 def data_url(path, mime):
     return f'data:{mime};base64,' + base64.b64encode(path.read_bytes()).decode()
+
+# 圖和配音改成用網址載入（不再整包塞進 html）：頁面馬上出現，圖片同時下載，第二次打開還有快取。
+# ?v= 是檔案內容的指紋，圖換了網址就變，手機才不會一直用舊圖。
+import hashlib
+def file_url(path, mime=None):
+    v = hashlib.md5(path.read_bytes()).hexdigest()[:8]
+    return '../' + path.relative_to(root).as_posix() + '?v=' + v
 
 KIDS = ['kids/girl', 'kids/boy', 'kids/girl_pink', 'kids/girl_mint', 'kids/girl_strawberry',
         'kids/boy_caramel', 'kids/boy_blueberry', 'kids/boy_matcha']   # 玩家的小店長（原本的制服＋買來的衣服）
@@ -87,12 +94,12 @@ GAMES = {
 WALLET = (root / 'src' / 'wallet.js').read_text(encoding='utf-8')
 
 for game, cfg in GAMES.items():
-    imgs = {pathlib.Path(n).name: data_url(root / 'images' / f'{n}.webp', 'image/webp') for n in cfg['images']}
+    imgs = {pathlib.Path(n).name: file_url(root / 'images' / f'{n}.webp') for n in cfg['images']}
     audio = {}
     for folder, only in cfg['audio']:
         for f in sorted((root / 'audio' / folder).glob('*.mp3')):
             if only is None or f.stem in only:
-                audio[f.stem] = data_url(f, 'audio/mpeg')
+                audio[f.stem] = file_url(f)
     tpl = (root / 'src' / game / 'template.html').read_text(encoding='utf-8')
     assert '/*AUDIO*/' in tpl and '/*WALLET*/' in tpl, game
     out = (tpl.replace('/*IMAGES*/', json.dumps(imgs, indent=6)).replace('/*AUDIO*/', json.dumps(audio, indent=6))
