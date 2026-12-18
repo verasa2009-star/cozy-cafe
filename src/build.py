@@ -8,6 +8,7 @@
 #   zoo/index.html        ← 動物園遊戲（src/zoo/template.html）
 #   icecream/index.html   ← 冰淇淋店遊戲（src/icecream/template.html）
 #   hospital/index.html   ← 醫院遊戲（src/hospital/template.html）
+#   airport/index.html    ← 機場遊戲（src/airport/template.html）
 #   shop/index.html       ← 商店（src/shop/template.html），用遊戲賺的金幣買衣服
 # 所有頁面共用 src/wallet.js（金幣錢包）。
 # 每個遊戲用到的角色圖片和配音，用網址（../images/…、../audio/…）載入。
@@ -24,6 +25,7 @@ def file_url(path, mime=None):
     v = hashlib.md5(path.read_bytes()).hexdigest()[:8]
     return '../' + path.relative_to(root).as_posix() + '?v=' + v
 
+LETTERS = ['l_' + c for c in 'ABCDEFGHIJKLMNOPQRSTUVWXYZ']   # 咖啡廳錄好的字母（拼字關卡共用）
 KIDS = ['kids/girl', 'kids/boy', 'kids/girl_pink', 'kids/girl_mint', 'kids/girl_strawberry',
         'kids/boy_caramel', 'kids/boy_blueberry', 'kids/boy_matcha']   # 玩家的小店長（原本的制服＋買來的衣服）
 BAGS = ['kids/bag_' + c for c in ['pink', 'mint', 'strawberry', 'caramel', 'blueberry', 'matcha']]   # 商店的包包
@@ -71,7 +73,13 @@ GAMES = {
         # 醫院：images/hospital/ 身體部位 p_<部位>、病人 sick_/well_<部位>、診療室 clinic、醫院門口 front
         'images': ['penguin', 'frog', 'chick', 'koala', 'pig'] + KIDS
                   + ['hospital/' + p.stem for p in sorted((root / 'images' / 'hospital').glob('*.webp'))],
-        'audio': [('hotel', ['h_no', 'h_thanks']), ('cafe', ['zh_retry', 'zh_clear', 'yes_please'])],
+        'audio': [('hotel', ['h_no', 'h_thanks']), ('cafe', ['zh_retry', 'zh_clear', 'yes_please'] + LETTERS)],
+    },
+    'airport': {
+        # 機場：images/airport/ 明信片 place_<國家>、國旗 flag_<國家>、行李 bag_<顏色>、飛機 plane、報到櫃台 counter、行李轉盤 carousel、制服 crew_<girl|boy>
+        'images': ['penguin', 'frog', 'chick', 'koala', 'pig'] + KIDS
+                  + ['airport/' + p.stem for p in sorted((root / 'images' / 'airport').glob('*.webp'))],
+        'audio': [('hotel', ['h_no', 'h_thanks']), ('cafe', ['zh_retry', 'zh_clear'] + LETTERS)],
     },
     'town': {
         # 小鎮地圖：動物居民、小店長、交通工具；images/town/b_<建築>.webp 有圖就用圖，沒有就畫方塊
