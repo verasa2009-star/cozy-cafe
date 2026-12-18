@@ -1227,7 +1227,8 @@
         if (key) { try { seen = !!localStorage.getItem('happyTown.how.' + key); localStorage.setItem('happyTown.how.' + key, '1'); } catch (e) {} }
         howEl.style.display = seen ? 'none' : ''; howQ.style.display = seen ? '' : 'none';
         // 說明卡打開時就唸出來；手機不准還沒點過畫面就出聲音，所以第一次點畫面時再唸
-        if (!seen && replay) {
+        // （遊戲關卡的說明是遊戲自己在唸的，不要再唸一次，不然會「唸→開卡→唸」一直循環）
+        if (!seen && replay && key) {
           let spoke = false;
           const go = e => {
             document.removeEventListener('pointerdown', go, true);
