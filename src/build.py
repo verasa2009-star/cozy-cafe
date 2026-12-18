@@ -7,6 +7,7 @@
 #   cinema/index.html     ← 電影院遊戲（src/cinema/template.html）
 #   zoo/index.html        ← 動物園遊戲（src/zoo/template.html）
 #   icecream/index.html   ← 冰淇淋店遊戲（src/icecream/template.html）
+#   hospital/index.html   ← 醫院遊戲（src/hospital/template.html）
 #   shop/index.html       ← 商店（src/shop/template.html），用遊戲賺的金幣買衣服
 # 所有頁面共用 src/wallet.js（金幣錢包）。
 # 每個遊戲用到的角色圖片和配音，用網址（../images/…、../audio/…）載入。
@@ -64,6 +65,12 @@ GAMES = {
         # 冰淇淋店：images/icecream/ 甜筒 ic_<口味>、冰淇淋球 sc_<口味>、空甜筒 ic_cone、店門口 front
         'images': ['penguin', 'frog', 'chick', 'koala', 'pig'] + KIDS
                   + ['icecream/' + p.stem for p in sorted((root / 'images' / 'icecream').glob('*.webp'))],
+        'audio': [('hotel', ['h_no', 'h_thanks']), ('cafe', ['zh_retry', 'zh_clear', 'yes_please'])],
+    },
+    'hospital': {
+        # 醫院：images/hospital/ 身體部位 p_<部位>、病人 sick_/well_<部位>、診療室 clinic、醫院門口 front
+        'images': ['penguin', 'frog', 'chick', 'koala', 'pig'] + KIDS
+                  + ['hospital/' + p.stem for p in sorted((root / 'images' / 'hospital').glob('*.webp'))],
         'audio': [('hotel', ['h_no', 'h_thanks']), ('cafe', ['zh_retry', 'zh_clear', 'yes_please'])],
     },
     'town': {
