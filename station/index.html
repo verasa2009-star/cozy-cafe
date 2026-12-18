@@ -1313,6 +1313,17 @@
         let seen = false;
         if (key) { try { seen = !!localStorage.getItem('happyTown.how.' + key); localStorage.setItem('happyTown.how.' + key, '1'); } catch (e) {} }
         howEl.style.display = seen ? 'none' : ''; howQ.style.display = seen ? '' : 'none';
+        // 說明卡打開時就唸出來；手機不准還沒點過畫面就出聲音，所以第一次點畫面時再唸
+        if (!seen && replay) {
+          let spoke = false;
+          const go = e => {
+            document.removeEventListener('pointerdown', go, true);
+            if (spoke || howEl.style.display === 'none' || (e && e.target.closest && e.target.closest('.howto button'))) return;
+            spoke = true; replay();
+          };
+          try { if (navigator.userActivation && navigator.userActivation.hasBeenActive) { spoke = true; replay(); } } catch (e) {}
+          if (!spoke) document.addEventListener('pointerdown', go, true);
+        }
       }
       return { data, save, add, render, setupBadges, openBook, avatar, askProfile, ensureProfile, speakGuard, speakReset, oddWords, ACC, accLayers, howTo, get coins() { return data().coins; } };
     })();

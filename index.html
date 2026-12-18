@@ -583,6 +583,17 @@
         let seen = false;
         if (key) { try { seen = !!localStorage.getItem('happyTown.how.' + key); localStorage.setItem('happyTown.how.' + key, '1'); } catch (e) {} }
         howEl.style.display = seen ? 'none' : ''; howQ.style.display = seen ? '' : 'none';
+        // 說明卡打開時就唸出來；手機不准還沒點過畫面就出聲音，所以第一次點畫面時再唸
+        if (!seen && replay) {
+          let spoke = false;
+          const go = e => {
+            document.removeEventListener('pointerdown', go, true);
+            if (spoke || howEl.style.display === 'none' || (e && e.target.closest && e.target.closest('.howto button'))) return;
+            spoke = true; replay();
+          };
+          try { if (navigator.userActivation && navigator.userActivation.hasBeenActive) { spoke = true; replay(); } } catch (e) {}
+          if (!spoke) document.addEventListener('pointerdown', go, true);
+        }
       }
       return { data, save, add, render, setupBadges, openBook, avatar, askProfile, ensureProfile, speakGuard, speakReset, oddWords, ACC, accLayers, howTo, get coins() { return data().coins; } };
     })();
@@ -601,7 +612,10 @@
     }
     function editMe() { Wallet.askProfile({ girl: KID('girl'), boy: KID('boy') }, showMe); }
     showMe();
-    Wallet.ensureProfile({ girl: KID('girl'), boy: KID('boy') }, showMe);
+    // 首頁的說明（第一次來的時候自動打開並唸出來；之後左下角的 ❓ 可以再聽）
+    const HOW = '歡迎來到英語小店長！你是小鎮裡的英文小店長喔。按綠色的「進去」按鈕，走進快樂小鎮，在小鎮裡走來走去，點房子就能走進去打工、學英文。賺到的金幣可以買衣服、寵物和交通工具，還能把自己的家升級喔！';
+    const showHow = () => Wallet.howTo(HOW, 'tts', 'hub');
+    if (!Wallet.ensureProfile({ girl: KID('girl'), boy: KID('boy') }, () => { showMe(); showHow(); })) showHow();
 
     // 在 LINE 裡打開時，改用手機的瀏覽器（LINE 內建的瀏覽器不能使用麥克風）
     (function openInRealBrowser() {

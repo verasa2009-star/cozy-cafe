@@ -107,7 +107,10 @@
     }
     function editMe() { Wallet.askProfile({ girl: KID('girl'), boy: KID('boy') }, showMe); }
     showMe();
-    Wallet.ensureProfile({ girl: KID('girl'), boy: KID('boy') }, showMe);
+    // 首頁的說明（第一次來的時候自動打開並唸出來；之後左下角的 ❓ 可以再聽）
+    const HOW = '歡迎來到英語小店長！你是小鎮裡的英文小店長喔。按綠色的「進去」按鈕，走進快樂小鎮，在小鎮裡走來走去，點房子就能走進去打工、學英文。賺到的金幣可以買衣服、寵物和交通工具，還能把自己的家升級喔！';
+    const showHow = () => Wallet.howTo(HOW, 'tts', 'hub');
+    if (!Wallet.ensureProfile({ girl: KID('girl'), boy: KID('boy') }, () => { showMe(); showHow(); })) showHow();
 
     // 在 LINE 裡打開時，改用手機的瀏覽器（LINE 內建的瀏覽器不能使用麥克風）
     (function openInRealBrowser() {
