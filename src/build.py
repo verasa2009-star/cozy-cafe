@@ -101,6 +101,12 @@ GAMES = {
                   + ['toys/' + p.stem for p in sorted((root / 'images' / 'toys').glob('*.webp'))],
         'audio': [('hotel', ['h_no', 'h_thanks']), ('cafe', ['zh_retry', 'zh_clear', 'yes_please'] + LETTERS)],
     },
+    'fire': {
+        # 消防局：images/fire/ 地方 place_<名稱>、火焰 flame、消防車 truck、水花 water、車庫 counter、門口 front、消防員裝 crew_<girl|boy>
+        'images': ['penguin', 'frog', 'chick', 'koala', 'pig'] + KIDS
+                  + ['fire/' + p.stem for p in sorted((root / 'images' / 'fire').glob('*.webp'))],
+        'audio': [('hotel', ['h_no', 'h_thanks']), ('cafe', ['zh_retry', 'zh_clear'] + LETTERS)],
+    },
     'police': {
         # 警察局（失物招領）：images/police/ 失物 it_<名稱>、箱子 box、桌子 table、失物單 form、局裡 stall、門口 front、警察裝小主人公 seller_<girl|boy>
         'images': ['penguin', 'frog', 'chick', 'koala', 'pig'] + KIDS + ['market/coins']

@@ -202,7 +202,7 @@
       const PLACES = {
         cafe: '☕ 咖啡廳', restaurant: '🍝 餐廳', station: '🚉 火車站', hotel: '🏨 飯店', shop: '🛍️ 商店',
         cinema: '🎬 電影院', zoo: '🦁 動物園', icecream: '🍦 冰淇淋店', hospital: '🏥 醫院', bakery: '🥐 麵包店', town: '🗺️ 小鎮',
-        airport: '✈️ 機場', market: '🥕 市場', flower: '💐 花店', home: '🏠 我的家', toys: '🧸 玩具店', police: '🚓 警察局'
+        airport: '✈️ 機場', market: '🥕 市場', flower: '💐 花店', home: '🏠 我的家', toys: '🧸 玩具店', police: '🚓 警察局', fire: '🚒 消防局'
       };
       const here = (location.pathname.match(/\/([a-z]+)\/(?:index\.html)?$/) || [])[1];   // 在哪個遊戲資料夾裡（首頁是 undefined）
       // 離線快取（sw.js）：圖片和配音存在手機裡，第二次打開就很快
@@ -711,6 +711,7 @@
         acc_straw_hat:  { slot: 'head',  x: 50, y: -3, w: 72, z: 1 },
         acc_propeller_cap:{ slot: 'head', x: 50, y: -6, w: 66, z: 1 },
         acc_police_cap: { slot: 'head',  x: 50, y: -6, w: 62, z: 1 },
+        acc_fire_helmet: { slot: 'head',  x: 50, y: -4, w: 74, z: 1 },
       };
       // 每張小店長圖的頭在哪裡（圖片高度的 %）：top 頭頂、eye 眼睛、neck 脖子；hx 臉的中心（寬度 %）
       // 上面 ACC 的位置是照 girl（top 3, eye 30, neck 43, hx 48）調的，別的圖照這個表移過去
@@ -926,6 +927,7 @@
       "pet_rabbit": "../images/pets/pet_rabbit.webp?v=ef03768d",
       "pet_turtle": "../images/pets/pet_turtle.webp?v=428ff9ce",
       "acc_backpack": "../images/acc/acc_backpack.webp?v=ca841568",
+      "acc_fire_helmet": "../images/acc/acc_fire_helmet.webp?v=4d7ba52b",
       "acc_flower_crown": "../images/acc/acc_flower_crown.webp?v=191efac4",
       "acc_hat": "../images/acc/acc_hat.webp?v=5004a76e",
       "acc_headband": "../images/acc/acc_headband.webp?v=7932da0e",
@@ -1027,7 +1029,7 @@
       station:      { zh: '快樂火車站', en: 'Train Station',  ico: '🚉', c: '#2B6CB0', href: '../station/' },
       hotel:        { zh: '快樂飯店',   en: 'Hotel',          ico: '🏨', c: '#C0392B', href: '../hotel/' },
       cinema:       { zh: '快樂電影院', en: 'Cinema',         ico: '🎬', c: '#7B1E2B', href: '../cinema/' },
-      fire_station: { zh: '消防局',     en: 'Fire Station',   ico: '🚒', c: '#D62F2F' },
+      fire_station: { zh: '快樂消防局', en: 'Fire Station',   ico: '🚒', c: '#D62F2F', href: '../fire/' },
       police:       { zh: '快樂警察局', en: 'Police Station', ico: '👮', c: '#26408B', href: '../police/' },
       home:         { zh: '我的家',     en: 'My Home',        ico: '🏠', c: '#A0673A', home: true },
     };
