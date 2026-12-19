@@ -798,6 +798,7 @@
         acc_propeller_cap:{ slot: 'head', x: 50, y: -6, w: 66, z: 1 },
         acc_police_cap: { slot: 'head',  x: 50, y: -6, w: 62, z: 1 },
         acc_fire_helmet: { slot: 'head',  x: 50, y: -4, w: 74, z: 1 },
+        acc_book_beret: { slot: 'head',  x: 50, y: -2, w: 70, z: 1 },
       };
       // 每張小店長圖的頭在哪裡（圖片高度的 %）：top 頭頂、eye 眼睛、neck 脖子；hx 臉的中心（寬度 %）
       // 上面 ACC 的位置是照 girl（top 3, eye 30, neck 43, hx 48）調的，別的圖照這個表移過去
@@ -922,6 +923,7 @@
       "pet_rabbit": "../images/pets/pet_rabbit.webp?v=ef03768d",
       "pet_turtle": "../images/pets/pet_turtle.webp?v=428ff9ce",
       "acc_backpack": "../images/acc/acc_backpack.webp?v=ca841568",
+      "acc_book_beret": "../images/acc/acc_book_beret.webp?v=1fd98642",
       "acc_fire_helmet": "../images/acc/acc_fire_helmet.webp?v=4d7ba52b",
       "acc_flower_crown": "../images/acc/acc_flower_crown.webp?v=191efac4",
       "acc_hat": "../images/acc/acc_hat.webp?v=5004a76e",
@@ -1053,6 +1055,7 @@
       { id: 'acc_propeller_cap', en: 'Propeller cap', say: 'a propeller cap', zh: '竹蜻蜓帽', price: 60 },
       { id: 'acc_police_cap', en: 'Police cap', say: 'a police cap', zh: '警察帽', price: 60 },
       { id: 'acc_fire_helmet', en: 'Fire helmet', say: 'a fire helmet', zh: '消防帽', price: 60 },
+      { id: 'acc_book_beret', en: 'Beret', say: 'a beret', zh: '書本貝雷帽', price: 60 },
       { id: 'acc_wings', en: 'Wings', say: 'wings', zh: '天使翅膀', price: 200 },
     ];
     ACCS.forEach(r => { r.kind = 'acc'; });

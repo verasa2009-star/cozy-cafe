@@ -427,6 +427,7 @@
     }
     .poster-wall.cine { background: linear-gradient(180deg, rgba(178,214,245,0.15), rgba(90,143,58,0.75) 75%), var(--hall, none) center top / cover, #5A8F3A; box-shadow: inset 0 0 20px rgba(0,0,0,0.35), 0 6px 0 #1C5F9E; }
     .posters.six { grid-template-columns: repeat(3, 1fr); gap: 10px; }
+    .posters.six.four { grid-template-columns: repeat(2, 1fr); padding: 0 10%; }
     .poster .mv { font-size: 13px; border-radius: 12px 12px 0 0; }
     .poster .en { display: block; font-weight: 900; font-size: 1rem; color: var(--text-main); margin-top: 4px; }
     .poster .zh { display: block; font-size: 0.78rem; font-weight: 700; color: var(--text-muted); }
@@ -664,7 +665,7 @@
     .fw-bld:not(.has-img) { border: 8px solid #A0693A; border-radius: 10px; background:
       linear-gradient(#A0693A, #A0693A) 0 28% / 100% 7px no-repeat, linear-gradient(#A0693A, #A0693A) 0 63% / 100% 7px no-repeat, #F7E3C2; }
     .fw-fires { position: absolute; inset: 0; }
-    .book { position: absolute; width: 11%; height: 19%; margin: -9.5% 0 0 -5.5%; border: none; padding: 0; cursor: pointer; touch-action: manipulation;
+    .book { position: absolute; width: 10.5%; height: 15%; margin: 0 0 0 -5.25%; border: none; padding: 0; cursor: pointer; touch-action: manipulation;
       border-radius: 4px 6px 6px 4px; background: var(--bc, #E57373); box-shadow: inset 5px 0 0 rgba(0,0,0,0.18), inset 0 6px 0 rgba(255,255,255,0.25), 0 3px 0 rgba(0,0,0,0.25);
       transition: left 0.5s ease-in, top 0.5s ease-in, transform 0.5s ease-in, opacity 0.5s; z-index: 2; }
     .book::before, .book::after { content: ''; position: absolute; left: 12%; right: 12%; height: 3px; background: rgba(255,255,255,0.7); border-radius: 2px; }
@@ -723,16 +724,16 @@
         <div class="guide">
           <img data-char="penguin" class="guide-img" alt="小館員" onclick="replayIntro()">
           <div class="bubble" onclick="replayIntro()">
-            👆 點地方，聽英文！
+            👆 點書，聽英文！
             <span class="replay">🔊</span>
           </div>
         </div>
         <div class="poster-wall cine">
           <div class="title">📚 HAPPY LIBRARY</div>
-          <div class="posters six" id="posters"></div>
+          <div class="posters six four" id="posters"></div>
         </div>
         <div class="feedback-box" id="feedback-1a">👆 🗺️</div>
-        <button class="go-btn hidden" id="goGuestBtn" onclick="startGuests(true)" aria-label="有人求救">🚨</button>
+        <button class="go-btn hidden" id="goGuestBtn" onclick="startGuests(true)" aria-label="有人來借書">📚</button>
       </div>
 
       <!-- 1-B：聽客人想看哪一種電影，點對的海報賣票 -->
@@ -845,7 +846,7 @@
       <div class="word-card" id="wordCard4">
         <div class="wc-mv" id="wcMv4" onclick="hearWord4()"></div>
         <div class="slots" id="slots4"></div>
-        <div class="patient4"><img id="patientImg4" alt="報案的人"><div class="heal-meter" id="healMeter"><i></i></div></div>
+        <div class="patient4"><img id="patientImg4" alt="借書的人"><div class="heal-meter" id="healMeter"><i></i></div></div>
       </div>
       <div class="catch-wrap fire-wrap" id="catchWrap">
         <div class="fw-bld" id="fwBld"></div>
@@ -1433,6 +1434,7 @@
         acc_propeller_cap:{ slot: 'head', x: 50, y: -6, w: 66, z: 1 },
         acc_police_cap: { slot: 'head',  x: 50, y: -6, w: 62, z: 1 },
         acc_fire_helmet: { slot: 'head',  x: 50, y: -4, w: 74, z: 1 },
+        acc_book_beret: { slot: 'head',  x: 50, y: -2, w: 70, z: 1 },
       };
       // 每張小店長圖的頭在哪裡（圖片高度的 %）：top 頭頂、eye 眼睛、neck 脖子；hx 臉的中心（寬度 %）
       // 上面 ACC 的位置是照 girl（top 3, eye 30, neck 43, hx 48）調的，別的圖照這個表移過去
@@ -1534,7 +1536,13 @@
       "girl_pilotg": "../images/kids/girl_pilotg.webp?v=bcd47dd5",
       "boy_sun": "../images/kids/boy_sun.webp?v=4e15d9ed",
       "boy_pilot_sun": "../images/kids/boy_pilot_sun.webp?v=c23848ad",
-      "girl_pilotg_sun": "../images/kids/girl_pilotg_sun.webp?v=c1125c07"
+      "girl_pilotg_sun": "../images/kids/girl_pilotg_sun.webp?v=c1125c07",
+      "cart": "../images/library/cart.webp?v=828d382f",
+      "counter": "../images/library/counter.webp?v=abba4713",
+      "crew_boy": "../images/library/crew_boy.webp?v=a3a17258",
+      "crew_girl": "../images/library/crew_girl.webp?v=c0f64646",
+      "front": "../images/library/front.webp?v=1767d804",
+      "shelf": "../images/library/shelf.webp?v=e95cb3e6"
 };
     const AUDIO = {
       "h_no": "../audio/hotel/h_no.mp3?v=e949cb9a",
@@ -2345,7 +2353,7 @@
         showBad(b);
         custShake('3');
         $('feedback-3').textContent = RD.tries >= 2
-          ? '🙅 再讀一次報案單 📝 提示：想一想，哪個地方有這個？'
+          ? '🙅 再讀一次借書單 📝 提示：想一想，哪一類的書在講這個？'
           : `🙅 不是 ${m.en} 喔！再讀一次卡片 📝`;
         say([noClip()]);
         return;
@@ -2377,8 +2385,9 @@
     function curWord() { return SPELL[G.words[G.wi].id].word; }
     function needLetter() { return curWord()[G.pos]; }
     // 三層書架，每層 5 個位置（x, y 是書的中心，場景的 %）；左下角留給推車
-    const SHELF_Y = [25, 53, 81];
-    const SPOTS = [].concat(...SHELF_Y.map((y, r) => [16, 33, 50, 67, 84].map(x => [x, y]))).filter(([x, y]) => !(y === 81 && x < 30));
+    // SHELF_Y＝每層木板的高度（書站在木板上），配合 Muse 畫的書架量出來的
+    const SHELF_Y = IMG.shelf ? [27.9, 48.7, 69.4] : [25, 53, 81];
+    const SPOTS = [].concat(...SHELF_Y.map((y, r) => [21, 35.5, 50, 64.5, 79].map(x => [x, y]))).filter(([x, y], i) => !(y === SHELF_Y[2] && x < 30));
     const BOOK_COLORS = ['#E57373', '#64B5F6', '#81C784', '#FFB74D', '#BA68C8', '#4DB6AC', '#F06292', '#7986CB', '#A1887F'];
 
     function renderSlots() {
@@ -2414,7 +2423,7 @@
         el.className = 'book';
         el.innerHTML = `<b>${ch}</b>`;
         el.style.setProperty('--bc', colors[i % colors.length]);
-        el.style.left = spots[i][0] + '%'; el.style.top = spots[i][1] + '%';
+        el.style.left = spots[i][0] + '%'; el.style.top = (spots[i][1] - 15.3) + '%';   // 書底貼在木板上
         const f = { ch, el, out: false, x: spots[i][0], y: spots[i][1] };
         el.addEventListener('pointerdown', e => { e.preventDefault(); tapFire(f); });
         $('fwFires').appendChild(el);
