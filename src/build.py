@@ -106,6 +106,12 @@ GAMES = {
         'images': KIDS + ['thief/' + p.stem for p in sorted((root / 'images' / 'thief').glob('*.webp'))],
         'audio': [('cafe', LETTERS)],
     },
+    'school': {
+        # 學校：images/school/ 文具 item_<pencil|eraser|ruler|crayon>、置物櫃 cubby、書包 bag、教室 counter、校門 front、制服 crew_<girl|boy>
+        'images': ['penguin', 'frog', 'chick', 'koala', 'pig'] + KIDS
+                  + ['school/' + p.stem for p in sorted((root / 'images' / 'school').glob('*.webp'))],
+        'audio': [('hotel', ['h_no']), ('cafe', ['zh_retry', 'zh_clear'] + LETTERS)],
+    },
     'library': {
         # 圖書館：images/library/ 書 book_<主題>、書架 shelf、推車 cart、櫃台 counter、門口 front、館員裝 crew_<girl|boy>
         'images': ['penguin', 'frog', 'chick', 'koala', 'pig'] + KIDS
