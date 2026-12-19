@@ -440,7 +440,7 @@
       text-align: center; color: #FFD166; font-weight: 900; letter-spacing: 3px; font-size: 0.9rem; margin-bottom: 8px;
       text-shadow: 0 0 6px rgba(255, 209, 102, 0.7);
     }
-    .shows { display: grid; grid-template-columns: repeat(3, 1fr); gap: 9px; padding: 0 2px; }
+    .shows { display: grid; grid-template-columns: repeat(2, 1fr); gap: 9px; padding: 0 12%; }
     .show {
       border: none; padding: 0; background: none; cursor: pointer; border-radius: 10px; font-size: 11px; font-family: inherit;
       box-shadow: 0 0 0 3px #FFD166, 0 4px 0 3px rgba(0,0,0,0.4); transition: transform 0.15s;
@@ -740,7 +740,7 @@
         <div class="guide compact">
           <img data-char="penguin" class="guide-img" alt="小館員" onclick="replayIntro()">
           <div class="bubble" onclick="replayIntro()">
-            👂 聽小動物想借什麼書<br>👆 點對的書！
+            👂 聽小動物想借哪一類的書<br>👆 點對的書！
             <span class="replay">🔊</span>
           </div>
         </div>
@@ -771,7 +771,7 @@
       <div class="guide compact">
         <img data-char="penguin" class="guide-img" alt="小館員" onclick="replayIntro()">
         <div class="bubble" onclick="replayIntro()">
-          💭 小動物喜歡什麼？<br>按 <span class="inline-mouth"></span> 用英文問問看！
+          💭 小動物想借哪一類的書？<br>按 <span class="inline-mouth"></span> 幫牠用英文回答！
           <span class="replay">🔊</span>
         </div>
       </div>
@@ -927,12 +927,10 @@
        之後把圖片放進 images/cinema/mv_<id>.webp，重新 build 就會自動換上
        ========================================================= */
     const MOVIES = [
-      { id: 'cats', en: 'Cats', full: 'cats', zh: '貓咪', the: 'cats', art: '🐱', bg: 'linear-gradient(160deg, #FFF3E0, #FFCC80)' },
-      { id: 'dogs', en: 'Dogs', full: 'dogs', zh: '小狗', the: 'dogs', art: '🐶', bg: 'linear-gradient(160deg, #F6EEE6, #E0C3A5)' },
-      { id: 'cars', en: 'Cars', full: 'cars', zh: '汽車', the: 'cars', art: '🚗', bg: 'linear-gradient(160deg, #FFF0EC, #F8C3B5)' },
-      { id: 'stars', en: 'Stars', full: 'stars', zh: '星星', the: 'stars', art: '⭐', bg: 'linear-gradient(160deg, #ECEBFF, #B9B5F2)' },
-      { id: 'bugs', en: 'Bugs', full: 'bugs', zh: '昆蟲', the: 'bugs', art: '🐞', bg: 'linear-gradient(160deg, #F0FAE8, #C5E8A8)' },
-      { id: 'fish', en: 'Fish', full: 'fish', zh: '魚', the: 'fish', art: '🐟', bg: 'linear-gradient(160deg, #E6F6FF, #A8D8F0)' }
+      { id: 'history', en: 'History', full: 'history', zh: '歷史', the: 'history', art: '🏰', bg: 'linear-gradient(160deg, #FFF3E0, #FFCC80)' },
+      { id: 'science', en: 'Science', full: 'science', zh: '科學', the: 'science', art: '🔬', bg: 'linear-gradient(160deg, #E6F6FF, #A8D8F0)' },
+      { id: 'art', en: 'Art', full: 'art', zh: '美術', the: 'art', art: '🎨', bg: 'linear-gradient(160deg, #FFF0F6, #F5B8D2)' },
+      { id: 'music', en: 'Music', full: 'music', zh: '音樂', the: 'music', art: '🎵', bg: 'linear-gradient(160deg, #ECEBFF, #B9B5F2)' }
     ];
     const ACTS = MOVIES;   // 共用程式用的名字
 
@@ -947,13 +945,21 @@
     // 旅客：小鎮的動物們輪流來搭飛機
     const patient = (m, i) => IMG[CUSTOMERS[(i || 0) % CUSTOMERS.length]];
     const ROUNDS = 6;
+    // 四類書排成 6 題：先每類一次，再加兩題（不和前一題一樣）
+    function sixRounds() {
+      const a = shuffle(MOVIES);
+      const b = shuffle(MOVIES.filter(m => m !== a[a.length - 1])).slice(0, 2);
+      return a.concat(b);
+    }
+    // 館員先問：Which category of books would you like to borrow?
+    const whichClip = () => en('li_which', 'Which category of books would you like to borrow?', 1);
 
     const INTRO = {
-      '1a': { k: 'zh_li_intro1a', t: '歡迎來到快樂圖書館！今天你是小小館員。先點點看這六本書，聽聽它們的英文怎麼說！' },
-      '1b': { k: 'zh_li_intro1b', t: '小動物來借書了！仔細聽，牠想借關於什麼的書？點對的書，借給牠！' },
-      2: { k: 'zh_li_intro2', t: '第二關，換你問問看！看看泡泡裡小動物喜歡什麼，按嘴巴按鈕，用英文問：Do you want a book about，再加上書的名字！' },
-      3: { k: 'zh_li_intro3', t: '第三關，讀一讀借書單！讀懂小動物想借什麼書，再點對的書！' },
-      4: { k: 'zh_li_intro4', t: '最後一關，幫忙拿書！書架上每本書的書背都有一個字母，照順序點對的書，拼出書名的英文！' }
+      '1a': { k: 'zh_li_intro1a', t: '歡迎來到快樂圖書館！今天你是小小館員。圖書館的書分成四類：歷史、科學、美術、音樂。點點看，聽聽它們的英文怎麼說！' },
+      '1b': { k: 'zh_li_intro1b', t: '小動物來借書了！館員問：Which category of books would you like to borrow? 仔細聽小動物想借哪一類的書，點對的書！' },
+      2: { k: 'zh_li_intro2', t: '第二關，換你說！館員問小動物想借哪一類的書，看看泡泡，幫小動物按嘴巴按鈕，用英文回答：I would like to borrow some，再加上書的種類，最後說 books！' },
+      3: { k: 'zh_li_intro3', t: '第三關，讀一讀借書單！讀懂小動物想借哪一類的書，再點對的書！' },
+      4: { k: 'zh_li_intro4', t: '最後一關，幫忙拿書！書架上每本書的書背都有一個字母，照順序點對的書，拼出書的種類的英文！' }
     };
 
     const $ = id => document.getElementById(id);
@@ -1124,7 +1130,7 @@
     const zh = (k, t) => ({ k, t, lang: 'zh' });
     const intro = key => zh(INTRO[key].k, INTRO[key].t);
     const wordClip = (m, talk) => en('li_w_' + m.id, m.en + '.', 1, talk);
-    const requestClip = (m, rate) => en('li_q_' + m.id, `Can I borrow a book about ${m.the}?`, rate || 1, ['sayBub1']);
+    const requestClip = (m, rate) => en('li_q_' + m.id, `I'd like to borrow some ${m.the} books.`, rate || 1, ['sayBub1']);
     const noClip = talk => en('h_no', 'Hmm, no, no.', 1, talk);
     const thanksClip = () => en('li_yay', 'Yay! Thank you!', 1);
 
@@ -1147,7 +1153,7 @@
     }
 
     // 「說」關卡可以說的字（說了這些以外奇怪的話會扣愛心）
-    const SPEAK_VOCAB = { 2: [...MOVIES.flatMap(m => [m.en, m.full, m.the]), 'do you want a book about books the cats dogs cars stars bugs fish please',
+    const SPEAK_VOCAB = { 2: [...MOVIES.flatMap(m => [m.en, m.full, m.the]), 'i would like to borrow some books id history science art music please',
       'career corea thai tie land thigh french frans usa u s a united states egyptian japon'] };
 
     function goStage(n) {
@@ -1306,7 +1312,7 @@
       $('nextBtn1').classList.add('hidden');
       buildShows('1', tapShow1);
       focusBooth(1);
-      GU.queue = shuffle(MOVIES);
+      GU.queue = sixRounds();
       GU.idx = 0;
       nextGuest(withIntro);
     }
@@ -1328,7 +1334,7 @@
         sfx.chime();
         $('feedback-1b').textContent = '👂 ➜ 🗺️';
         GU.busy = false;
-        say(withIntro ? [intro('1b'), { pause: 300 }, requestClip(GU.act)] : [requestClip(GU.act)]);
+        say(withIntro ? [intro('1b'), { pause: 300 }, whichClip(), { pause: 250 }, requestClip(GU.act)] : [whichClip(), { pause: 250 }, requestClip(GU.act)]);
       });
     }
 
@@ -1501,19 +1507,17 @@
        客人頭上的泡泡畫著想看的電影（只有圖）。
        小朋友按嘴巴，用英文問：Do you want to watch a comedy?
        ========================================================= */
-    const askClip = (m, rate) => en('li_ask_' + m.id, `Do you want a book about ${m.the}?`, rate || 1, ['sayFrame2']);
+    const askClip = (m, rate) => en('li_ask_' + m.id, `I'd like to borrow some ${m.the} books.`, rate || 1, ['sayFrame2']);
     const AK = { queue: [], idx: 0, act: null, busy: true };
 
     // 小朋友說的電影種類（也接受語音辨識常見的聽錯）
     const MOVIE_WORDS = {
-      cats: /\bcats?\b|\bcat's\b|\bkitty\b|\bkittens?\b|\bcuts\b/,
-      dogs: /\bdogs?\b|\bdog's\b|\bpupp(y|ies)\b|\bducks\b/,
-      cars: /\bcars?\b|\bcar's\b|\bcards?\b|\bkars\b/,
-      stars: /\bstars?\b|\bstar's\b|\bstores\b|\bstairs\b/,
-      bugs: /\bbugs?\b|\bbug's\b|\binsects?\b|\bbags\b/,
-      fish: /\bfish(es)?\b|\bfishy\b|\bfeesh\b/
+      history: /\bhistor(y|ies|ical)\b|\bhistery\b|\bhis story\b|\bhistory's\b/,
+      science: /\bsciences?\b|\bscience's\b|\bsigns\b|\bsilence\b|\bsci\b/,
+      art: /\barts?\b|\bart's\b|\bheart\b|\bart\b|\bpart\b/,
+      music: /\bmusic(al)?\b|\bmusik\b|\bmusic's\b|\bmagic\b/
     };
-    const ASK_WORDS = /\bbooks?\b|\bbook's\b|\bbuck\b|\babout\b/;
+    const ASK_WORDS = /\bborrow\b|\bbooks?\b|\blike\b|\bi'd\b|\bid\b/;
 
     // 回傳 'ok'、'short'（電影種類對了但沒說整句）、'wrong'（說成別種電影）、'unclear'
     function judgeAsk(texts, m) {
@@ -1529,7 +1533,7 @@
     }
 
     function startAsk() {
-      AK.queue = shuffle(MOVIES);
+      AK.queue = sixRounds();
       AK.idx = 0;
       missCount[2] = 0;
       if (SR) $('skip-2').classList.add('hidden');
@@ -1541,8 +1545,8 @@
 
     function showAskFrame(m, done) {
       $('sayFrame2').innerHTML = done
-        ? `🗣️ Do you want a book about ${m.the}?`
-        : `🗣️ Do you want a book about <span class="mini-mv">${posterHTML(m, false)}</span> ?`;
+        ? `🗣️ I'd like to borrow some ${m.the} books.`
+        : `🗣️ I'd like to borrow some <span class="mini-mv">${posterHTML(m, false)}</span> books.`;
     }
 
     function askRound(withIntro) {
@@ -1552,7 +1556,7 @@
       if (AK.idx >= ROUNDS) {
         AK.act = null;
         $('micBtn2').classList.remove('nudge');
-        $('sayFrame2').textContent = '🗣️ Do you want a book about …?';
+        $('sayFrame2').textContent = '🗣️ I\'d like to borrow some … books.';
         $('feedback-2').textContent = '🏆 ⭐ × 6';
         stageClear(2);
         return;
@@ -1567,7 +1571,7 @@
         sfx.chime();
         $('micBtn2').classList.add('nudge');
         AK.busy = false;
-        if (withIntro) say([intro(2)]);
+        say(withIntro ? [intro(2), { pause: 300 }, whichClip()] : [whichClip()]);
       });
     }
 
@@ -1591,8 +1595,8 @@
           say([noClip(['think2'])]);
         }
         const msg = {
-          short: `👍 ${m.en} 說對了！要說一整句喔：Do you want a book about ${m.the}?`,
-          wrong: `🙅 我聽到「${texts[0]}」，小動物喜歡的不是那個喔！看看泡泡 💭`,
+          short: `👍 ${m.en} 說對了！要說一整句喔：I'd like to borrow some ${m.the} books.`,
+          wrong: `🙅 我聽到「${texts[0]}」，小動物想借的不是那一類喔！看看泡泡 💭`,
           unclear: `🙂 聽不太清楚「${texts[0] || '…'}」，再說一次！ 💡`
         };
         $('feedback-2').textContent = msg[result];
@@ -1613,11 +1617,11 @@
       sfx.good();
       $('micBtn2').classList.remove('nudge');
       showAskFrame(m, true);
-      $('feedback-2').textContent = `🎉 Do you want a book about ${m.the}?`;
+      $('feedback-2').textContent = `🎉 I'd like to borrow some ${m.the} books.`;
       addStars(1);
       AK.idx++;
       renderProgress('progress-2', ROUNDS, AK.idx);
-      say([askClip(m), { pause: 250 }, en('li_yes_' + m.id, `Yes, please! I love ${m.the}!`, 1, ['think2'])]).then(() => {
+      say([askClip(m), { pause: 250 }, en('li_here', 'Here you are! Enjoy your books!', 1)]).then(() => {
         if (currentStage !== 2 || AK.act !== m) return;
         document.querySelector(`#shows2 .show[data-id="${m.id}"]`).classList.add('ok');
         $('think2').classList.add('hidden');
@@ -1631,19 +1635,17 @@
        客人遞上英文卡片（不唸出來），小朋友讀懂後點對的海報。
        前 3 題直接寫電影種類，後 3 題只給線索。
        ========================================================= */
-    const NOTE_DIRECT = m => `Can I borrow a book about ${m.the}?`;
+    const NOTE_DIRECT = m => `I'd like to borrow some ${m.the} books.`;
     const NOTE_CLUE = {
-      cats: ['I want a book about pets that say meow.', 'I want a book about small pets that drink milk and chase mice.', 'My pet says meow. I want a book about it!'],
-      dogs: ['I want a book about pets that say woof.', 'I want a book about pets that wag their tails and dig for bones.', 'My pet says woof. I want a book about it!'],
-      cars: ['I want a book about things with four wheels.', 'I want a book about things that go beep beep on the road.', 'I want a book about things you drive.'],
-      stars: ['I want a book about little lights in the night sky.', 'I want a book about things that shine at night.', 'Twinkle, twinkle! I want a book about them.'],
-      bugs: ['I want a book about ants, bees and ladybugs.', 'I want a book about tiny animals with six legs.', 'I want a book about little things that crawl in the garden.'],
-      fish: ['I want a book about animals that swim in the sea.', 'I want a book about animals with fins that live in water.', 'Blub, blub! I want a book about animals in the river.']
+      history: ['I want to read about kings, queens and castles from long ago.', 'I want books about what people did a long, long time ago.', 'I like old stories about the past.'],
+      science: ['I want to learn how rockets fly and why it rains.', 'I like experiments with magnets and bubbles.', 'I want books about planets, plants and how things work.'],
+      art: ['I love drawing and painting with many colors.', 'I want books about famous paintings and crayons.', 'I like to paint pictures and make things with clay.'],
+      music: ['I love singing songs and playing the piano.', 'I want books about drums, guitars and violins.', 'I like to dance to songs and learn new tunes.']
     };
     const RD = { queue: [], idx: 0, act: null, busy: true, tries: 0 };
 
     function startRead() {
-      const order = shuffle(MOVIES);
+      const order = sixRounds();
       RD.queue = order.map((m, i) => i < 3
         ? { m, text: NOTE_DIRECT(m), clue: false }
         : { m, text: shuffle(NOTE_CLUE[m.id])[0], clue: true });
@@ -1676,7 +1678,7 @@
       card.classList.remove('pop');
       void card.offsetWidth;
       card.classList.add('pop');
-      $('feedback-3').textContent = q.clue ? '🔎 讀線索，猜猜小動物想借什麼書？' : '📖 ➜ 📚';
+      $('feedback-3').textContent = q.clue ? '🔎 讀線索，猜猜小動物想借哪一類的書？' : '📖 ➜ 📚';
       custEnter('3', who, () => {
         sfx.chime();
         RD.busy = false;
@@ -1715,8 +1717,7 @@
        前 3 個字有提示（下一個字母的行李亮橘色），後 3 個字要自己想。
        ========================================================= */
     const SPELL = {
-      cats: { word: 'CATS' }, dogs: { word: 'DOGS' }, cars: { word: 'CARS' },
-      stars: { word: 'STARS' }, bugs: { word: 'BUGS' }, fish: { word: 'FISH' }
+      history: { word: 'HISTORY' }, science: { word: 'SCIENCE' }, art: { word: 'ART' }, music: { word: 'MUSIC' }
     };
     const ALPHABET = 'ABCDEFGHJKLMNOPRSTUVWY';
     // 書架拿書：書架上每本書的書背有一個字母。照順序點對的書，書就飛進推車
@@ -1799,9 +1800,9 @@
     function setupWord(withIntro) {
       const m = G.words[G.wi];
       G.pos = 0;
-      G.hint = G.wi < 3;
+      G.hint = G.wi < 2;
       G.busy = false;
-      $('phaseBadge4').textContent = G.hint ? `🎨 ${G.wi + 1}/6 · 有提示` : `🧠 ${G.wi + 1}/6 · 沒提示`;
+      $('phaseBadge4').textContent = G.hint ? `🎨 ${G.wi + 1}/${G.words.length} · 有提示` : `🧠 ${G.wi + 1}/${G.words.length} · 沒提示`;
       $('phaseBadge4').classList.toggle('hard', !G.hint);
       $('wcMv4').innerHTML = posterHTML(m, false);
       $('patientImg4').src = patient(m, G.wi);
@@ -1834,7 +1835,7 @@
       G.fires.forEach(f => { f.out = true; setTimeout(() => f.el.classList.add('out'), 300); });
       $('patientImg4').parentElement.classList.add('healed');
       $('feedback-4').textContent = `🎉 ${m.art} ${curWord()}！書都拿齊了 📚 ⭐+1`;
-      say([letterClip(last), { pause: 250 }, wordClip(m), { pause: 300 }, en('li_thanks', 'Here is your book! Thank you!', 1)]).then(next);
+      say([letterClip(last), { pause: 250 }, wordClip(m), { pause: 300 }, en('li_thanks', 'Here are your books! Thank you!', 1)]).then(next);
       let done = false;
       function next() {
         if (done || currentStage !== 4) return;
@@ -1852,7 +1853,7 @@
       sfx.win();
       stageDone.add(4);
       refreshPills();
-      $('feedback-4').textContent = '🏆 📚 CATS · DOGS · CARS · STARS · BUGS · FISH';
+      $('feedback-4').textContent = '🏆 📚 HISTORY · SCIENCE · ART · MUSIC';
       $('catchWrap').classList.add('hidden');
       document.querySelector('.catch-hint').classList.add('hidden');
       $('wordCard4').classList.add('hidden');
