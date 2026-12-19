@@ -1869,7 +1869,7 @@
     document.querySelectorAll('img[data-char]').forEach(img => { img.src = IMG[img.dataset.char]; });
     // 開始畫面：機場大廳外觀（Muse 畫的），沒有圖就用六張明信片
     if (IMG.front) { $('zooGate').src = IMG.front; document.querySelector('.zoo-hero').classList.add('has-gate'); }
-    $('zooAnimals').innerHTML = MOVIES.map((m, i) => `<div class="zoo-a" data-i="${i}" style="background:${m.bg}"><img src="${IMG['book_' + m.id] || ''}" alt=""><b>${m.en}</b><small>${m.zh}</small></div>`).join('');
+    $('zooAnimals').innerHTML = MOVIES.map((m, i) => `<div class="zoo-a" data-i="${i}" style="background:${m.bg}">${IMG['book_' + m.id] ? `<img src="${IMG['book_' + m.id]}" alt="">` : `<span style="font-size:2.6rem;line-height:1.4">${m.art}</span>`}<b>${m.en}</b><small>${m.zh}</small></div>`).join('');
     if (IMG.counter) document.documentElement.style.setProperty('--hall', `url(${IMG.counter})`);
     if (IMG.cart) { $('catchWrap').classList.add('has-truck'); $('catchWrap').style.setProperty('--truck', `url(${IMG.cart})`); }
     $('zooAnimals').querySelectorAll('.zoo-a').forEach(el => el.onclick = e => { e.stopPropagation(); say([wordClip(MOVIES[+el.dataset.i])]); });
