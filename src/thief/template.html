@@ -16,11 +16,12 @@
     .home-btn span { font-size: 0.95rem; font-weight: 900; color: #3E5BA9; }
     .brand { font-weight: 900; font-size: 1.1rem; flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .coins-badge { background: rgba(255,255,255,0.22); padding: 4px 14px; border-radius: 99px; font-weight: 900; font-size: 1.1rem; white-space: nowrap; color: #FFF; text-decoration: none; }
-    main { max-width: 560px; margin: 0 auto; padding: 10px 10px 40px; display: flex; flex-direction: column; gap: 10px; }
+    body { display: flex; flex-direction: column; min-height: 100vh; min-height: 100dvh; }
+    main { width: 100%; max-width: 560px; margin: 0 auto; padding: 10px 10px 14px; display: flex; flex-direction: column; gap: 10px; flex: 1; }
     .hidden { display: none !important; }
 
     /* 場景：街道 */
-    .scene { position: relative; width: 100%; aspect-ratio: 1 / 0.95; border-radius: 20px; overflow: hidden; border: 4px solid var(--dark);
+    .scene { position: relative; width: 100%; flex: 1 1 0; min-height: min(95vw, 532px); border-radius: 20px; overflow: hidden; border: 4px solid var(--dark);
       background: linear-gradient(180deg, #BFE3FF 0%, #E8F6FF 60%, #CFC6B8 60%, #B7AC9C 100%); touch-action: manipulation; user-select: none; -webkit-user-select: none; }
     .street { position: absolute; left: 0; right: 0; top: 0; height: 74%; background: var(--street, none) 0 100% / auto 100% repeat-x; }
     .scene.has-street { background: linear-gradient(180deg, #CFE9FF 0%, #CFE9FF 70%, #C9BBA6 70%, #B5A68F 100%); }
@@ -42,19 +43,26 @@
     .say.pop { animation: pop 0.35s cubic-bezier(0.175, 0.885, 0.32, 1.275); }
     @keyframes pop { from { transform: scale(0.4); opacity: 0; } }
     .gapbar { position: absolute; left: 4%; right: 4%; top: 3%; height: 14px; border-radius: 99px; background: rgba(255,255,255,0.75); z-index: 5; overflow: hidden; box-shadow: 0 2px 0 rgba(0,0,0,0.15); }
-    .gapbar i { position: absolute; left: 0; top: 0; bottom: 0; width: 50%; border-radius: 99px; background: linear-gradient(90deg, #2D9F6F, #F4B400 60%, #E63946); transition: width 0.4s; }
+    .gapbar i { position: absolute; left: 0; top: 0; bottom: 0; width: 50%; border-radius: 99px; background: linear-gradient(90deg, #E63946, #F4B400 35%, #2D9F6F 70%); transition: width 0.25s linear; }
     .gaplbl { position: absolute; top: calc(3% + 16px); left: 4%; right: 4%; display: flex; justify-content: space-between; font-size: 0.75rem; font-weight: 900; color: var(--dark); z-index: 5; text-shadow: 0 1px 0 #FFF; }
 
-    /* 飛過來的手銬 */
-    .cuff { position: absolute; z-index: 4; width: 20%; aspect-ratio: 1.5; margin: -6.6% 0 0 -10%; border: none; background: none; padding: 0; cursor: pointer; touch-action: manipulation; }
-    .cuff .ci { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; font-size: 2.6rem; display: flex; align-items: center; justify-content: center; }
-    .cuff b { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: 1.6em; height: 1.6em; border-radius: 50%; background: #FFF; border: 3px solid var(--main); color: var(--dark);
-      font-size: 1.2rem; font-weight: 900; display: grid; place-items: center; box-shadow: 0 2px 0 rgba(0,0,0,0.25); }
-    .cuff.glow b { border-color: #FFB347; box-shadow: 0 0 0 4px #FFB347, 0 0 14px 4px rgba(255,179,71,0.9); }
-    .cuff.bad { animation: shake 0.4s ease; }
-    .cuff.bad b { border-color: var(--red); color: var(--red); }
-    @keyframes shake { 25% { margin-left: -12%; } 50% { margin-left: -8%; } 75% { margin-left: -11%; } }
-    .cuff.got { transition: left 0.45s ease-in, top 0.45s ease-in, transform 0.45s, opacity 0.45s; transform: scale(0.5) rotate(200deg); opacity: 0.2; pointer-events: none; }
+    /* 字母按鈕：每個字母按 6 次 */
+    .bigword { display: flex; align-items: center; justify-content: center; gap: 10px; margin: 2px 0 8px; }
+    .bigword b { font-size: clamp(2rem, 11vw, 2.8rem); letter-spacing: 0.12em; color: var(--dark); }
+    .keys { display: flex; gap: 8px; justify-content: center; flex-wrap: nowrap; }
+    .key { position: relative; flex: 1 1 0; max-width: 78px; aspect-ratio: 0.82; border: none; border-radius: 16px; background: #EEF1FB; color: #B5BCD6;
+      font: inherit; font-size: clamp(1.8rem, 9vw, 2.4rem); font-weight: 900; cursor: pointer; box-shadow: 0 5px 0 #C9D0E8; touch-action: manipulation;
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; padding: 6px 0; -webkit-tap-highlight-color: transparent; }
+    .key.now { background: #FFF4E5; color: var(--dark); box-shadow: 0 5px 0 #E8A23A, 0 0 0 3px #FFB347; animation: nudge 1s ease-in-out infinite; }
+    .key.now.hit { transform: translateY(4px); box-shadow: 0 1px 0 #E8A23A, 0 0 0 3px #FFB347; animation: none; }
+    .key.ok { background: #DDF3E8; color: var(--green); box-shadow: 0 5px 0 #A9DCC3; }
+    .key.no { animation: shake 0.35s ease; }
+    @keyframes nudge { 50% { transform: scale(1.06); } }
+    @keyframes shake { 25% { transform: translateX(-5px); } 75% { transform: translateX(5px); } }
+    .pips { display: flex; gap: 3px; }
+    .pips i { width: 7px; height: 7px; border-radius: 50%; background: #D6DCF2; }
+    .pips i.on { background: #F4A300; }
+    .key.ok .pips i { background: var(--green); }
 
     /* 單字卡 */
     .card { background: #FFF; border-radius: 18px; padding: 10px 12px; box-shadow: 0 4px 0 #D6DCF2; }
@@ -62,11 +70,6 @@
     .words span { padding: 3px 10px; border-radius: 99px; background: #EEF1FB; font-weight: 900; color: var(--muted); font-size: 0.9rem; }
     .words span.now { background: var(--main); color: #FFF; }
     .words span.ok { background: #DDF3E8; color: var(--green); }
-    .slots { display: flex; gap: 6px; justify-content: center; align-items: center; }
-    .slot { width: 42px; height: 48px; border-radius: 10px; border: 3px solid #D6DCF2; display: grid; place-items: center; font-size: 1.5rem; font-weight: 900; color: var(--dark); background: #FAFBFF; }
-    .slot.got { border-color: var(--green); background: #E9F8F0; }
-    .slot.now { border-color: #FFB347; background: #FFF4E5; }
-    .slot.now.peek { color: #E8A23A; }
     .ear { border: none; background: #EEF1FB; border-radius: 12px; font-size: 1.4rem; width: 48px; height: 48px; cursor: pointer; }
 
     .fb { text-align: center; font-weight: 900; color: var(--dark); min-height: 1.6em; font-size: 1.02rem; }
@@ -90,6 +93,8 @@
     .steps i.ok { background: var(--green); }
 
     /* 頒獎 */
+    .result.big-win { flex: 1; }
+    .result.big-win .award { flex: 1; min-height: 62vw; aspect-ratio: auto; }
     .award { position: relative; border-radius: 20px; overflow: hidden; aspect-ratio: 4 / 3; background: #FFF3D6 var(--stage, none) center / cover; border: 4px solid #E0A526; }
     .award .mayor { position: absolute; left: 8%; bottom: 2%; height: 72%; }
     .award .medal { position: absolute; left: 50%; top: 30%; width: 34%; transform: translate(-50%, -50%) scale(0); transition: transform 0.8s cubic-bezier(0.175, 0.885, 0.32, 1.275); filter: drop-shadow(0 4px 8px rgba(0,0,0,0.3)); }
@@ -116,12 +121,11 @@
       <div class="street"></div>
       <div class="road"></div>
       <div class="gapbar hidden" id="gapbar"><i></i></div>
-      <div class="gaplbl hidden" id="gaplbl"><span>🧒 追上了</span><span>小偷跑掉了 🦝💨</span></div>
+      <div class="gaplbl hidden" id="gaplbl"><span>⏱ 快追！</span><span id="timeLeft"></span></div>
       <div class="actor" id="victim"></div>
-      <div class="actor run" id="kid"></div>
+      <div class="actor run hidden" id="kid"></div>
       <div class="actor run" id="thief"></div>
       <div class="say hidden" id="say"></div>
-      <div id="cuffs"></div>
     </div>
 
     <!-- 1. 學兩句英文 -->
@@ -141,12 +145,13 @@
     <!-- 2. 追小偷：拼字 -->
     <div class="card hidden" id="spell">
       <div class="words" id="words"></div>
-      <div class="slots"><div class="slots" id="slots"></div><button class="ear" id="earBtn" aria-label="聽單字">🔊</button></div>
+      <div class="bigword"><b id="bigWord"></b><button class="ear" id="earBtn" aria-label="聽單字">🔊</button></div>
+      <div class="keys" id="keys"></div>
     </div>
     <div class="fb hidden" id="fbChase"></div>
 
     <!-- 3. 結果 -->
-    <div class="card result hidden" id="win">
+    <div class="card result big-win hidden" id="win">
       <div class="award" id="award">
         <div class="mayor" id="mayorBox"></div>
         <img class="medal" id="medal" alt="榮譽徽章">
@@ -294,138 +299,130 @@
     window.__pass = () => passPhrase();   // 給自動測試用
 
     /* =========================================================
-       2. 追小偷：手銬一個一個飛過來，照順序點字母，拼出四個單字
+       2. 追小偷：單字的字母排在下面，照順序每個字母按 6 次
        ========================================================= */
     const WORDS = ['STOP', 'RUN', 'BAG', 'THIEF'];
-    const ABC = 'ABCDEFGHIJKLMNOPRSTUVWY';
-    const C = { wi: 0, pos: 0, gap: 50, cuffs: [], spawnT: 0, running: false, busy: false, last: 0, needT: 0 };
+    const PRESS = 6;            // 每個字母按幾次
+    const TIME = 75;            // 秒（念單字的時候不算時間）
+    const TOTAL = WORDS.join('').length * PRESS;
+    const C = { wi: 0, pos: 0, n: 0, taps: 0, time: TIME, running: false, busy: true, last: 0 };
     window.__C = C;
     const curWord = () => WORDS[C.wi];
-    const need = () => curWord()[C.pos];
-    const hint = () => C.wi < 2;
+    const gap = () => 100 * (1 - C.taps / TOTAL);     // 100 = 很遠，0 = 追上
+    const kidX = () => 16 + (1 - gap() / 100) * 30;
+    function placeActors() {
+      $('kid').style.left = kidX() + '%';
+      $('thief').style.left = (kidX() + 12 + gap() * 0.4) + '%';
+    }
+    function renderTime() {
+      $('gapbar').firstElementChild.style.width = Math.max(0, C.time / TIME * 100) + '%';
+      $('timeLeft').textContent = Math.ceil(Math.max(0, C.time)) + ' 秒';
+    }
     function renderWords() {
-      $('words').innerHTML = WORDS.map((w, i) => `<span class="${i < C.wi ? 'ok' : i === C.wi ? 'now' : ''}">${i < C.wi ? '✔ ' + w : i === C.wi ? '🔗 ' + (i + 1) : (i + 1)}</span>`).join('');
+      $('words').innerHTML = WORDS.map((w, i) => `<span class="${i < C.wi ? 'ok' : i === C.wi ? 'now' : ''}">${i < C.wi ? '✔ ' : ''}${w}</span>`).join('');
       const w = curWord();
-      if (!w) return;   // 四個字都拼完了
-      $('slots').innerHTML = [...w].map((ch, i) => i < C.pos ? `<span class="slot got">${ch}</span>`
-        : i === C.pos ? `<span class="slot now${hint() ? ' peek' : ''}">${hint() ? ch : '?'}</span>`
-        : `<span class="slot">${hint() ? `<small style="opacity:.3">${ch}</small>` : ''}</span>`).join('');
-      $('gapbar').firstElementChild.style.width = C.gap + '%';
-      // 小偷和小主人公的距離
-      $('thief').style.left = (40 + C.gap * 0.45) + '%';
-      C.cuffs.forEach(c => c.el.classList.toggle('glow', hint() && c.ch === need()));
+      if (!w) return;   // 四個字都按完了
+      $('bigWord').textContent = w;
+      $('keys').innerHTML = [...w].map((ch, i) => {
+        const cnt = i < C.pos ? PRESS : i === C.pos ? C.n : 0;
+        const cls = i < C.pos ? 'ok' : i === C.pos && !C.busy ? 'now' : '';
+        return `<button class="key ${cls}" data-i="${i}" aria-label="${ch}">${ch}<span class="pips">${'<i class="on"></i>'.repeat(cnt)}${'<i></i>'.repeat(PRESS - cnt)}</span></button>`;
+      }).join('');
+    }
+    $('keys').addEventListener('pointerdown', e => {
+      const b = e.target.closest('.key'); if (!b) return;
+      e.preventDefault(); tapKey(+b.dataset.i, b);
+    });
+    function tapKey(i, b) {
+      if (C.busy || !C.running) return;
+      const w = curWord();
+      if (i !== C.pos) {
+        if (i > C.pos && b) { b.classList.remove('no'); void b.offsetWidth; b.classList.add('no'); }
+        $('fbChase').textContent = `👉 先按發亮的 ${w[C.pos]}！`;
+        return;
+      }
+      const ch = w[C.pos];
+      stopTalk(); letter(ch);
+      C.n++; C.taps++;
+      placeActors();
+      if (C.n >= PRESS) { C.pos++; C.n = 0; sfx.clank(); }
+      if (C.pos >= w.length) return wordDone();
+      renderWords();
+      const k = $('keys').children[C.pos];
+      if (k) { k.classList.add('hit'); setTimeout(() => k.classList.remove('hit'), 90); }
+      $('fbChase').textContent = C.n === 0 ? `🔗 ${ch} 按完了！換下一個字母 ${w[C.pos]}` : `👆 ${ch}！再按 ${PRESS - C.n} 次`;
+    }
+    window.__tapKey = () => { const before = C.taps; tapKey(C.pos); return C.taps > before; };   // 給自動測試用
+    // 先念單字、再一個一個念字母：Stop. S, T, O, P.
+    async function sayWord() {
+      const w = curWord(); if (!w) return;
+      await en(w.toLowerCase());
+      for (const ch of w) { await letter(ch); }
+    }
+    async function introWord(first) {
+      C.busy = true; renderWords();
+      const w = curWord();
+      $('fbChase').textContent = `👂 聽好：${w}`;
+      if (first) await zh('追上去！照順序按下面的字母，每個字母按六下！');
+      await sayWord();
+      if (!C.running) return;
+      C.busy = false; C.last = performance.now();
+      renderWords();
+      $('fbChase').textContent = `👆 按 ${w[0]}，按 ${PRESS} 次！`;
     }
     function startChase() {
       $('learn').classList.add('hidden');
       $('victim').classList.add('hidden');
+      $('kid').classList.remove('hidden');
       $('spell').classList.remove('hidden'); $('fbChase').classList.remove('hidden');
       $('gapbar').classList.remove('hidden'); $('gaplbl').classList.remove('hidden');
       $('scene').classList.add('running');
-      Object.assign(C, { wi: 0, pos: 0, gap: 50, spawnT: 0.3, busy: false, needT: 0 });
-      C.cuffs.forEach(c => c.el.remove()); C.cuffs = [];
-      renderWords();
-      $('fbChase').textContent = '🔗 點手銬上的字母，照順序拼出單字！';
-      zh('追上去！點手銬上的字母，照順序拼出單字！').then(() => sayWord());
+      Object.assign(C, { wi: 0, pos: 0, n: 0, taps: 0, time: TIME, busy: true });
+      placeActors(); renderTime(); renderWords();
       setTimeout(() => $('spell').scrollIntoView({ behavior: 'smooth', block: 'nearest' }), 200);
       if (!C.running) { C.running = true; C.last = performance.now(); requestAnimationFrame(loop); }
+      introWord(true);
     }
-    const sayWord = () => en(curWord().toLowerCase() === 'thief' ? 'thief' : curWord().toLowerCase());
-    $('earBtn').onclick = () => { stopTalk(); sayWord(); };
-    function spawnCuff() {
-      if (C.cuffs.length >= 4) return;
-      // 畫面上沒有要找的字母，就讓下一個手銬是它；不然一半機會是它
-      const onScreen = C.cuffs.some(c => c.ch === need() && c.x > 15);
-      const w = curWord().slice(C.pos);
-      const ch = !onScreen && (C.needT > 1.2 || Math.random() < 0.6) ? need()
-        : Math.random() < 0.4 ? w[Math.floor(Math.random() * w.length)] : ABC[Math.floor(Math.random() * ABC.length)];
-      const el = document.createElement('button');
-      el.className = 'cuff';
-      el.innerHTML = (IMG.cuffs ? `<img class="ci" src="${IMG.cuffs}" alt="">` : `<span class="ci">⛓️</span>`) + `<b>${ch}</b>`;
-      const c = { ch, el, x: 112, y: 22 + Math.random() * 40, vx: -(15 + Math.random() * 6), ph: Math.random() * 6, done: false };
-      el.addEventListener('pointerdown', e => { e.preventDefault(); tapCuff(c); });
-      $('cuffs').appendChild(el);
-      C.cuffs.push(c);
-      place(c);
-      renderWords();
-    }
-    function place(c) { c.el.style.left = c.x + '%'; c.el.style.top = c.y + '%'; }
-    function tapCuff(c) {
-      if (C.busy || c.done) return;
-      if (c.ch === need()) {
-        c.done = true; C.pos++; C.needT = 0;
-        sfx.clank();
-        // 手銬飛去小偷那裡
-        c.el.classList.add('got'); c.el.style.left = $('thief').style.left; c.el.style.top = '72%';
-        setTimeout(() => removeCuff(c), 460);
-        C.gap = Math.max(0, C.gap - 4);
-        letter(c.ch);
-        if (C.pos >= curWord().length) return wordDone();
-        $('fbChase').textContent = `🔗 ${c.ch}！下一個字母～`;
-        renderWords();
-      } else {
-        sfx.bad();
-        c.el.classList.remove('bad'); void c.el.offsetWidth; c.el.classList.add('bad');
-        if (navigator.vibrate) navigator.vibrate(60);
-        C.gap = Math.min(100, C.gap + 12);
-        bubble('Hehe! Catch me!', Math.min(70, 40 + C.gap * 0.45), 40);
-        setTimeout(hideBubble, 900);
-        $('fbChase').textContent = hint() ? `🙈 ${c.ch} 不對，小偷跑遠了！ ➜ 找發光的 ${need()}` : `🙈 ${c.ch} 不對，小偷跑遠了！再想想下一個字母`;
-        renderWords();
-        if (C.gap >= 100) escape();
-      }
-    }
-    function removeCuff(c) { c.el.remove(); C.cuffs = C.cuffs.filter(x => x !== c); }
+    $('earBtn').onclick = () => { if (C.busy) return; stopTalk(); sayWord(); };
     function wordDone() {
       const w = curWord();
       C.busy = true;
       sfx.good();
-      C.gap = Math.max(0, C.gap - 12);
-      C.wi++; C.pos = 0;
+      C.wi++; C.pos = 0; C.n = 0;
       $('fbChase').textContent = `🎉 ${w}！追得更近了！`;
-      C.cuffs.forEach(c => { c.done = true; c.el.style.transition = 'opacity 0.3s'; c.el.style.opacity = '0'; setTimeout(() => removeCuff(c), 320); });
-      bubble(w === 'STOP' ? 'Stop, thief!' : w === 'RUN' ? "Don't run!" : w === 'BAG' ? 'Give back the bag!' : 'Gotcha, thief!', 6, 30);
-      en(w.toLowerCase()).then(() => en(w === 'STOP' ? 'Stop, thief!' : w === 'RUN' ? "Don't run!" : w === 'BAG' ? 'Give back the bag!' : 'Gotcha!')).then(() => {
-        hideBubble();
-        if (C.wi >= WORDS.length) return caught();
-        C.busy = false;
-        renderWords();
-        $('fbChase').textContent = hint() ? '🔗 點發光的手銬！' : '🧠 自己想想下一個字母！';
-        sayWord();
-      });
+      const line = w === 'STOP' ? 'Stop, thief!' : w === 'RUN' ? "Don't run!" : w === 'BAG' ? 'Give back the bag!' : 'Gotcha, thief!';
+      bubble(line, Math.max(2, kidX() - 14), 30);
       renderWords();
+      en(w.toLowerCase()).then(() => en(line)).then(() => {
+        hideBubble();
+        if (!C.running) return;
+        if (C.wi >= WORDS.length) return caught();
+        introWord(false);
+      });
     }
     function loop(now) {
       if (!C.running) return;
       const dt = Math.min(0.05, (now - C.last) / 1000); C.last = now;
       if (!C.busy) {
-        C.spawnT -= dt; C.needT += dt;
-        if (C.spawnT <= 0) { spawnCuff(); C.spawnT = 1.15; }
+        C.time -= dt; renderTime();
+        if (C.time <= 0) { escape(); return; }
       }
-      C.cuffs.slice().forEach(c => {
-        if (c.done) return;
-        c.x += c.vx * dt; c.ph += dt * 3; c.y += Math.sin(c.ph) * 4 * dt;
-        if (c.x < -15) { removeCuff(c); return; }
-        place(c);
-      });
       requestAnimationFrame(loop);
     }
-    window.__tapCuff = ch => { const c = C.cuffs.find(x => !x.done && x.ch === ch); if (c) tapCuff(c); return !!c; };
-
     /* =========================================================
        3. 抓到了 / 跑掉了
        ========================================================= */
     function stopChase() {
       C.running = false; C.busy = true;
       $('scene').classList.remove('running');
-      C.cuffs.forEach(c => c.el.remove()); C.cuffs = [];
     }
     async function caught() {
       stopChase();
       $('spell').classList.add('hidden'); $('fbChase').classList.add('hidden');
       $('gapbar').classList.add('hidden'); $('gaplbl').classList.add('hidden');
       $('thief').innerHTML = art('thief_caught', '🦝🔗');
-      $('thief').style.left = '62%';
-      $('victim').classList.remove('hidden'); $('victim').style.left = '84%';
+      $('thief').style.left = (kidX() + 16) + '%';
+      $('victim').classList.remove('hidden'); $('victim').style.left = '86%';
       sfx.win();
       bubble("I'm sorry! Here is the bag.", 34, 18);
       await en("I'm sorry! Here is the bag.");
@@ -454,6 +451,7 @@
     function escape() {
       stopChase();
       $('spell').classList.add('hidden'); $('fbChase').classList.add('hidden');
+      $('gapbar').classList.add('hidden'); $('gaplbl').classList.add('hidden');
       $('thief').style.left = '120%';
       sfx.bad();
       setTimeout(() => { $('lose').classList.remove('hidden'); $('lose').scrollIntoView({ behavior: 'smooth', block: 'center' }); }, 700);
