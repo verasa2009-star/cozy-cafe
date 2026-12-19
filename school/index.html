@@ -1446,6 +1446,7 @@
         acc_police_cap: { slot: 'head',  x: 50, y: -6, w: 62, z: 1 },
         acc_fire_helmet: { slot: 'head',  x: 50, y: -4, w: 74, z: 1 },
         acc_book_beret: { slot: 'head',  x: 50, y: -2, w: 70, z: 1 },
+        acc_school_cap: { slot: 'head',  x: 50, y: -8, w: 72, z: 1 },
       };
       // 每張小店長圖的頭在哪裡（圖片高度的 %）：top 頭頂、eye 眼睛、neck 脖子；hx 臉的中心（寬度 %）
       // 上面 ACC 的位置是照 girl（top 3, eye 30, neck 43, hx 48）調的，別的圖照這個表移過去
@@ -1547,7 +1548,17 @@
       "girl_pilotg": "../images/kids/girl_pilotg.webp?v=bcd47dd5",
       "boy_sun": "../images/kids/boy_sun.webp?v=4e15d9ed",
       "boy_pilot_sun": "../images/kids/boy_pilot_sun.webp?v=c23848ad",
-      "girl_pilotg_sun": "../images/kids/girl_pilotg_sun.webp?v=c1125c07"
+      "girl_pilotg_sun": "../images/kids/girl_pilotg_sun.webp?v=c1125c07",
+      "bag": "../images/school/bag.webp?v=60cb6079",
+      "counter": "../images/school/counter.webp?v=0a930056",
+      "crew_boy": "../images/school/crew_boy.webp?v=56427f6b",
+      "crew_girl": "../images/school/crew_girl.webp?v=a3feaf78",
+      "cubby": "../images/school/cubby.webp?v=cc4cf6b5",
+      "front": "../images/school/front.webp?v=35e1f1bf",
+      "item_crayon": "../images/school/item_crayon.webp?v=5761ca05",
+      "item_eraser": "../images/school/item_eraser.webp?v=9741e693",
+      "item_pencil": "../images/school/item_pencil.webp?v=3cc6e8c4",
+      "item_ruler": "../images/school/item_ruler.webp?v=a1f7d706"
 };
     const AUDIO = {
       "h_no": "../audio/hotel/h_no.mp3?v=e949cb9a",
@@ -2391,7 +2402,7 @@
     function needLetter() { return curWord()[G.pos]; }
     // 三層櫃子，每層 5 個位置（x, y 是卡片的中心，場景的 %）；左下角留給書包
     // SHELF_Y＝每層木板的高度（卡片站在木板上），Muse 的櫃子圖來了要再量一次
-    const SHELF_Y = IMG.cubby ? [27.9, 48.7, 69.4] : [25, 53, 81];
+    const SHELF_Y = IMG.cubby ? [28, 48.9, 69.8] : [25, 53, 81];
     const SPOTS = [].concat(...SHELF_Y.map((y, r) => [21, 35.5, 50, 64.5, 79].map(x => [x, y]))).filter(([x, y], i) => !(y === SHELF_Y[2] && x < 30));
     const BOOK_COLORS = ['#E57373', '#64B5F6', '#81C784', '#FFB74D', '#BA68C8', '#4DB6AC', '#F06292', '#7986CB', '#A1887F'];
 
