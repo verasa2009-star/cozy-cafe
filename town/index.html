@@ -155,12 +155,32 @@
       border-radius: 99px; padding: 5px 14px; font-weight: 800; color: #6D4C3D; font-size: 0.9rem; white-space: nowrap;
       box-shadow: 0 3px 10px rgba(0,0,0,0.15); transition: opacity 0.6s; }
     .hidden { display: none !important; }
+    /* 突發事件：抓小偷 */
+    .alarm { position: fixed; inset: 0; z-index: 9000; background: rgba(20,20,40,0.6); display: flex; align-items: center; justify-content: center; padding: 16px; }
+    .alarm-card { position: relative; width: min(420px, 100%); background: #FFF; border-radius: 24px; padding: 14px 14px 16px; text-align: center; box-shadow: 0 10px 30px rgba(0,0,0,0.35); animation: alarmIn 0.45s cubic-bezier(0.175, 0.885, 0.32, 1.275); overflow: hidden; }
+    @keyframes alarmIn { from { transform: scale(0.5); opacity: 0; } }
+    .alarm-card .al-top { font-weight: 900; font-size: 1.3rem; color: #E63946; animation: blink 0.6s steps(2) 4; }
+    @keyframes blink { 50% { opacity: 0.3; } }
+    .al-scene { position: relative; height: 150px; margin: 8px 0; border-radius: 16px; background: linear-gradient(180deg, #CFE9FF 0 70%, #C9BBA6 70%); overflow: hidden; }
+    .al-scene img, .al-scene .em { position: absolute; bottom: 4%; height: 82%; }
+    .al-scene .em { font-size: 4rem; height: auto; line-height: 1; }
+    .al-v { left: 6%; }
+    .al-t { left: 46%; animation: thiefRun 2.6s ease-in infinite; }
+    @keyframes thiefRun { 0% { transform: translateX(-20%); } 100% { transform: translateX(160%); } }
+    .al-say { position: absolute; left: 4%; top: 6%; background: #FFF; border: 2px solid #283E7A; border-radius: 12px; padding: 3px 8px; font-weight: 900; font-size: 0.9rem; color: #283E7A; }
+    .alarm-card p { margin: 6px 0 12px; font-weight: 800; color: #4A4060; line-height: 1.6; }
+    .alarm-card .al-btns { display: flex; gap: 10px; }
+    .alarm-card button { flex: 1; border: none; border-radius: 16px; padding: 12px 8px; font: inherit; font-weight: 900; font-size: 1.05rem; cursor: pointer; box-shadow: 0 4px 0 rgba(0,0,0,0.2); }
+    .al-yes { background: #3E5BA9; color: #FFF; flex: 1.4 !important; }
+    .al-no { background: #EEE; color: #666; }
+    .test-thief { position: fixed; left: 6px; bottom: 36px; z-index: 9999; font: 700 12px sans-serif; background: #283E7A; color: #FFF; border: 0; border-radius: 999px; padding: 5px 10px; opacity: 0.85; }
   </style>
 </head>
 <body>
   <header>
     <a class="home-btn" href="../" aria-label="回到選單">🏠</a>
     <div class="brand">🗺️ 快樂小鎮</div>
+    <span class="coins-badge hidden" id="badgeChip" aria-label="榮譽徽章">🏅 <b>0</b></span>
     <a class="coins-badge wallet-badge" href="../shop/" aria-label="我的金幣">🪙 <span data-coins>0</span></a>
   </header>
 
@@ -202,7 +222,7 @@
       const PLACES = {
         cafe: '☕ 咖啡廳', restaurant: '🍝 餐廳', station: '🚉 火車站', hotel: '🏨 飯店', shop: '🛍️ 商店',
         cinema: '🎬 電影院', zoo: '🦁 動物園', icecream: '🍦 冰淇淋店', hospital: '🏥 醫院', bakery: '🥐 麵包店', town: '🗺️ 小鎮',
-        airport: '✈️ 機場', market: '🥕 市場', flower: '💐 花店', home: '🏠 我的家', toys: '🧸 玩具店', police: '🚓 警察局', fire: '🚒 消防局', library: '📚 圖書館'
+        airport: '✈️ 機場', market: '🥕 市場', flower: '💐 花店', home: '🏠 我的家', toys: '🧸 玩具店', police: '🚓 警察局', fire: '🚒 消防局', library: '📚 圖書館', thief: '🦝 抓小偷'
       };
       const here = (location.pathname.match(/\/([a-z]+)\/(?:index\.html)?$/) || [])[1];   // 在哪個遊戲資料夾裡（首頁是 undefined）
       // 離線快取（sw.js）：圖片和配音存在手機裡，第二次打開就很快
@@ -474,6 +494,7 @@
       function payJob() {
         if (JOB.paid) return;
         JOB.paid = true;
+        gameDone();
         const p = potNow(); JOB.pot = 0;
         drawJob();
         if (p > 0) {
@@ -485,6 +506,18 @@
           ttsZhJob(`四關都完成了！薪水 ${p} 枚金幣存進皮夾囉！`);
         }
       }
+      /* ---------- 突發事件：今天玩完幾個遊戲、抓小偷 ---------- */
+      const todayStr = () => { const t = new Date(); return t.getFullYear() + '-' + (t.getMonth() + 1) + '-' + t.getDate(); };
+      function gameDone() {
+        const d = data(), t = todayStr();
+        if (d.playDay !== t) { d.playDay = t; d.gamesToday = 0; }
+        d.gamesToday = (d.gamesToday || 0) + 1;
+        save();
+      }
+      function gamesToday() { const d = data(); return d.playDay === todayStr() ? (d.gamesToday || 0) : 0; }
+      // 抓小偷：今天玩完 2 個遊戲後回到小鎮就會發生，一天最多一次
+      function thiefDue() { return gamesToday() >= 2 && data().thiefDay !== todayStr(); }
+      function thiefSeen() { data().thiefDay = todayStr(); save(); }
       function jobTick() {
         if (!inJob()) return;
         if (!JOB.paid && jobDone()) payJob();
@@ -793,7 +826,7 @@
           if (!spoke) document.addEventListener('pointerdown', go, true);
         }
       }
-      return { data, save, add, render, setupBadges, openBook, avatar, kidKey, askProfile, ensureProfile, speakGuard, speakReset, oddWords, ACC, accLayers, howTo, get coins() { return data().coins; } };
+      return { data, save, add, render, TEST, gamesToday, thiefDue, thiefSeen, setupBadges, openBook, avatar, kidKey, askProfile, ensureProfile, speakGuard, speakReset, oddWords, ACC, accLayers, howTo, get coins() { return data().coins; } };
     })();
 
     const IMG = {
@@ -953,7 +986,9 @@
       "food_ice_cream_blue_mint": "../images/food/food_ice_cream_blue_mint.webp?v=2d512af0",
       "food_ice_cream_pink": "../images/food/food_ice_cream_pink.webp?v=c94788cf",
       "food_pizza": "../images/food/food_pizza.webp?v=2147fd08",
-      "food_sushi": "../images/food/food_sushi.webp?v=d5a3d4f9"
+      "food_sushi": "../images/food/food_sushi.webp?v=d5a3d4f9",
+      "thief_run": "../images/thief/thief_run.webp?v=845e99e2",
+      "victim": "../images/thief/victim.webp?v=e498d5ca"
 };
     const AUDIO = {};
     const $ = id => document.getElementById(id);
@@ -2168,6 +2203,40 @@
     // 剛從遊戲回來站在門口，不要馬上跳出面板
       // 第一次來的時候說明怎麼玩（之後左下角的 ❓ 可以再打開）
     Wallet.howTo('點地面，小店長就會走過去；點房子，就能走進去打工學英文、買東西！打工賺到金幣，可以買衣服、配件、寵物和交通工具，還能把自己的家升級喔！', 'tts', 'town');
+
+    /* ---------- 突發事件：抓小偷（今天玩完 2 個遊戲後，一天一次） ---------- */
+    (function thiefEvent() {
+      const badges = Wallet.data().badges || 0;
+      if (badges) { $('badgeChip').classList.remove('hidden'); $('badgeChip').querySelector('b').textContent = badges; }
+      function show() {
+        if (document.querySelector('.alarm')) return;
+        const a = document.createElement('div');
+        a.className = 'alarm';
+        const pic = (k, em, cls) => IMG[k] ? `<img class="${cls}" src="${IMG[k]}" alt="">` : `<span class="em ${cls}">${em}</span>`;
+        a.innerHTML = `<div class="alarm-card"><div class="al-top">🚨 有小偷！</div>
+          <div class="al-scene">${pic('victim', '🐰', 'al-v')}${pic('thief_run', '🦝', 'al-t')}<div class="al-say">Help! Stop, thief!</div></div>
+          <p>兔子太太的包包被偷走了！<br>你要幫忙抓小偷嗎？</p>
+          <div class="al-btns"><button class="al-no">🙅 下次再說</button><button class="al-yes">🦸 幫忙抓小偷！</button></div></div>`;
+        document.body.appendChild(a);
+        Wallet.thiefSeen();
+        try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance('Help! Stop, thief! He took my bag!'); u.lang = 'en-US'; u.rate = 0.9; speechSynthesis.speak(u);
+          const z = new SpeechSynthesisUtterance('有小偷！你要幫忙抓小偷嗎？'); z.lang = 'zh-TW'; speechSynthesis.speak(z); } catch (e) {}
+        a.querySelector('.al-no').onclick = () => { try { speechSynthesis.cancel(); } catch (e) {} a.remove(); };
+        a.querySelector('.al-yes').onclick = () => {
+          try { localStorage.setItem('happyTown.townPos', JSON.stringify({ x: me.fx, y: me.fy })); } catch (e) {}
+          location.href = '../thief/';
+        };
+      }
+      window.__thief = show;
+      if (Wallet.thiefDue()) setTimeout(show, 1800);
+      // 測試帳號：隨時叫出小偷
+      if (Wallet.TEST) {
+        const b = document.createElement('button');
+        b.className = 'test-thief'; b.textContent = '🦝 叫出小偷';
+        b.onclick = show;
+        document.body.appendChild(b);
+      }
+    })();
   </script>
 </body>
 </html>

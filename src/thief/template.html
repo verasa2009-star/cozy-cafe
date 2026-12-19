@@ -1,0 +1,481 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>抓小偷！ Stop, Thief!</title>
+  <style>
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    :root { --main: #3E5BA9; --dark: #283E7A; --text: #2F2A3A; --muted: #7A7290; --gold: #F4B400; --red: #E63946; --green: #2D9F6F; }
+    body { margin: 0; min-height: 100vh; font-family: 'Segoe UI', 'PingFang TC', 'Microsoft JhengHei', sans-serif;
+      background: linear-gradient(180deg, #E8EEFF 0%, #F7F4FF 100%); color: var(--text); overflow-x: hidden; }
+    header { position: sticky; top: 0; z-index: 20; padding: 8px 12px 0; background: #E8EEFF; }
+    .top-bar { display: flex; align-items: center; gap: 8px; background: var(--main); color: #FFF; padding: 8px 12px; border-radius: 18px; box-shadow: 0 4px 10px rgba(40,62,122,0.3); }
+    .home-btn { height: 36px; border-radius: 99px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; text-decoration: none;
+      padding: 0 12px 0 8px; gap: 3px; font-size: 1.15rem; background: #FFF; box-shadow: 0 3px 0 rgba(0,0,0,0.18); }
+    .home-btn span { font-size: 0.95rem; font-weight: 900; color: #3E5BA9; }
+    .brand { font-weight: 900; font-size: 1.1rem; flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .coins-badge { background: rgba(255,255,255,0.22); padding: 4px 14px; border-radius: 99px; font-weight: 900; font-size: 1.1rem; white-space: nowrap; color: #FFF; text-decoration: none; }
+    main { max-width: 560px; margin: 0 auto; padding: 10px 10px 40px; display: flex; flex-direction: column; gap: 10px; }
+    .hidden { display: none !important; }
+
+    /* 場景：街道 */
+    .scene { position: relative; width: 100%; aspect-ratio: 1 / 0.95; border-radius: 20px; overflow: hidden; border: 4px solid var(--dark);
+      background: linear-gradient(180deg, #BFE3FF 0%, #E8F6FF 60%, #CFC6B8 60%, #B7AC9C 100%); touch-action: manipulation; user-select: none; -webkit-user-select: none; }
+    .street { position: absolute; left: 0; right: 0; top: 0; height: 74%; background: var(--street, none) 0 100% / auto 100% repeat-x; }
+    .scene.has-street { background: linear-gradient(180deg, #CFE9FF 0%, #CFE9FF 70%, #C9BBA6 70%, #B5A68F 100%); }
+    .scene.running .street { animation: scroll 6s linear infinite; }
+    @keyframes scroll { from { background-position: 0 100%; } to { background-position: -150vw 100%; } }
+    .road { position: absolute; left: 0; right: 0; bottom: 0; height: 26%; background: repeating-linear-gradient(90deg, rgba(255,255,255,0.0) 0 40px, rgba(255,255,255,0.35) 40px 70px) 0 60% / 100% 6px no-repeat; }
+    .scene.running .road { animation: road 0.6s linear infinite; }
+    @keyframes road { from { background-position: 0 60%; } to { background-position: -70px 60%; } }
+    .actor { position: absolute; bottom: 6%; transform: translateX(-50%); z-index: 3; pointer-events: none; transition: left 0.5s ease; }
+    .actor img { display: block; height: 100%; width: auto; }
+    .actor .em { font-size: 4.2rem; line-height: 1; display: block; }
+    .scene.running .actor.run img, .scene.running .actor.run .em { animation: bob 0.32s ease-in-out infinite alternate; }
+    @keyframes bob { to { transform: translateY(-6%); } }
+    #kid { left: 16%; height: 34%; }
+    #thief { left: 70%; height: 32%; }
+    #victim { left: 16%; height: 36%; }
+    .say { position: absolute; z-index: 6; background: #FFF; border: 3px solid var(--dark); border-radius: 16px; padding: 6px 10px; font-weight: 900; font-size: 1.05rem; color: var(--dark);
+      box-shadow: 0 3px 0 rgba(0,0,0,0.2); max-width: 72%; line-height: 1.25; pointer-events: none; }
+    .say.pop { animation: pop 0.35s cubic-bezier(0.175, 0.885, 0.32, 1.275); }
+    @keyframes pop { from { transform: scale(0.4); opacity: 0; } }
+    .gapbar { position: absolute; left: 4%; right: 4%; top: 3%; height: 14px; border-radius: 99px; background: rgba(255,255,255,0.75); z-index: 5; overflow: hidden; box-shadow: 0 2px 0 rgba(0,0,0,0.15); }
+    .gapbar i { position: absolute; left: 0; top: 0; bottom: 0; width: 50%; border-radius: 99px; background: linear-gradient(90deg, #2D9F6F, #F4B400 60%, #E63946); transition: width 0.4s; }
+    .gaplbl { position: absolute; top: calc(3% + 16px); left: 4%; right: 4%; display: flex; justify-content: space-between; font-size: 0.75rem; font-weight: 900; color: var(--dark); z-index: 5; text-shadow: 0 1px 0 #FFF; }
+
+    /* 飛過來的手銬 */
+    .cuff { position: absolute; z-index: 4; width: 20%; aspect-ratio: 1.5; margin: -6.6% 0 0 -10%; border: none; background: none; padding: 0; cursor: pointer; touch-action: manipulation; }
+    .cuff .ci { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; font-size: 2.6rem; display: flex; align-items: center; justify-content: center; }
+    .cuff b { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: 1.6em; height: 1.6em; border-radius: 50%; background: #FFF; border: 3px solid var(--main); color: var(--dark);
+      font-size: 1.2rem; font-weight: 900; display: grid; place-items: center; box-shadow: 0 2px 0 rgba(0,0,0,0.25); }
+    .cuff.glow b { border-color: #FFB347; box-shadow: 0 0 0 4px #FFB347, 0 0 14px 4px rgba(255,179,71,0.9); }
+    .cuff.bad { animation: shake 0.4s ease; }
+    .cuff.bad b { border-color: var(--red); color: var(--red); }
+    @keyframes shake { 25% { margin-left: -12%; } 50% { margin-left: -8%; } 75% { margin-left: -11%; } }
+    .cuff.got { transition: left 0.45s ease-in, top 0.45s ease-in, transform 0.45s, opacity 0.45s; transform: scale(0.5) rotate(200deg); opacity: 0.2; pointer-events: none; }
+
+    /* 單字卡 */
+    .card { background: #FFF; border-radius: 18px; padding: 10px 12px; box-shadow: 0 4px 0 #D6DCF2; }
+    .words { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; margin-bottom: 8px; }
+    .words span { padding: 3px 10px; border-radius: 99px; background: #EEF1FB; font-weight: 900; color: var(--muted); font-size: 0.9rem; }
+    .words span.now { background: var(--main); color: #FFF; }
+    .words span.ok { background: #DDF3E8; color: var(--green); }
+    .slots { display: flex; gap: 6px; justify-content: center; align-items: center; }
+    .slot { width: 42px; height: 48px; border-radius: 10px; border: 3px solid #D6DCF2; display: grid; place-items: center; font-size: 1.5rem; font-weight: 900; color: var(--dark); background: #FAFBFF; }
+    .slot.got { border-color: var(--green); background: #E9F8F0; }
+    .slot.now { border-color: #FFB347; background: #FFF4E5; }
+    .slot.now.peek { color: #E8A23A; }
+    .ear { border: none; background: #EEF1FB; border-radius: 12px; font-size: 1.4rem; width: 48px; height: 48px; cursor: pointer; }
+
+    .fb { text-align: center; font-weight: 900; color: var(--dark); min-height: 1.6em; font-size: 1.02rem; }
+    .btn { border: none; border-radius: 16px; padding: 12px 18px; font: inherit; font-size: 1.1rem; font-weight: 900; cursor: pointer; box-shadow: 0 4px 0 rgba(0,0,0,0.2); }
+    .btn.go { background: var(--main); color: #FFF; }
+    .btn.no { background: #EEE; color: #666; }
+    .btn.big { width: 100%; font-size: 1.25rem; padding: 14px; }
+
+    /* 學句子 */
+    .phrase { display: flex; flex-direction: column; gap: 8px; align-items: center; text-align: center; }
+    .phrase .en { font-size: clamp(1.6rem, 8vw, 2.2rem); font-weight: 900; color: var(--dark); }
+    .phrase .zh { font-weight: 800; color: var(--muted); }
+    .phrase .row { display: flex; gap: 14px; justify-content: center; }
+    .round { width: 76px; height: 76px; border-radius: 50%; border: none; font-size: 2.1rem; cursor: pointer; box-shadow: 0 4px 0 rgba(0,0,0,0.2); }
+    .round.mic { background: #FFE3E6; }
+    .round.mic.on { background: var(--red); animation: pulse 0.9s ease-in-out infinite; }
+    @keyframes pulse { 50% { transform: scale(1.08); } }
+    .round.lis { background: #E3EEFF; }
+    .steps { display: flex; gap: 6px; justify-content: center; }
+    .steps i { width: 12px; height: 12px; border-radius: 50%; background: #D6DCF2; }
+    .steps i.ok { background: var(--green); }
+
+    /* 頒獎 */
+    .award { position: relative; border-radius: 20px; overflow: hidden; aspect-ratio: 4 / 3; background: #FFF3D6 var(--stage, none) center / cover; border: 4px solid #E0A526; }
+    .award .mayor { position: absolute; left: 8%; bottom: 2%; height: 72%; }
+    .award .medal { position: absolute; left: 50%; top: 30%; width: 34%; transform: translate(-50%, -50%) scale(0); transition: transform 0.8s cubic-bezier(0.175, 0.885, 0.32, 1.275); filter: drop-shadow(0 4px 8px rgba(0,0,0,0.3)); }
+    .award .medal.show { transform: translate(-50%, -50%) scale(1); }
+    .award .me { position: absolute; right: 8%; bottom: 2%; height: 60%; }
+    .award .em { font-size: 5rem; }
+    .award .mayor img, .award .me img { display: block; height: 100%; width: auto; filter: drop-shadow(0 3px 4px rgba(0,0,0,0.25)); }
+    .result { text-align: center; display: flex; flex-direction: column; gap: 10px; }
+    .result h2 { margin: 4px 0 0; font-size: 1.5rem; color: var(--dark); }
+    .result p { margin: 0; font-weight: 800; color: var(--muted); line-height: 1.6; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="top-bar">
+      <a class="home-btn" href="../town/" aria-label="回到小鎮">🗺️<span>小鎮</span></a>
+      <div class="brand">🦝 抓小偷！</div>
+      <a class="coins-badge wallet-badge" href="../shop/" aria-label="我的金幣">🪙 <span data-coins>0</span></a>
+    </div>
+  </header>
+
+  <main>
+    <div class="scene" id="scene">
+      <div class="street"></div>
+      <div class="road"></div>
+      <div class="gapbar hidden" id="gapbar"><i></i></div>
+      <div class="gaplbl hidden" id="gaplbl"><span>🧒 追上了</span><span>小偷跑掉了 🦝💨</span></div>
+      <div class="actor" id="victim"></div>
+      <div class="actor run" id="kid"></div>
+      <div class="actor run" id="thief"></div>
+      <div class="say hidden" id="say"></div>
+      <div id="cuffs"></div>
+    </div>
+
+    <!-- 1. 學兩句英文 -->
+    <div class="card phrase" id="learn">
+      <div class="steps" id="steps"><i></i><i></i></div>
+      <div class="zh" id="learnTip">先學兩句話，對小偷大聲喊！</div>
+      <div class="en" id="phEn">Stop, thief!</div>
+      <div class="zh" id="phZh">站住，小偷！</div>
+      <div class="row">
+        <button class="round lis" id="lisBtn" aria-label="聽一次">👂</button>
+        <button class="round mic" id="micBtn" aria-label="按下去說">🎤</button>
+      </div>
+      <div class="fb" id="fbLearn">👂 先聽，再按 🎤 大聲說！</div>
+      <button class="btn no hidden" id="skipBtn">說不出來？跳過 ➜</button>
+    </div>
+
+    <!-- 2. 追小偷：拼字 -->
+    <div class="card hidden" id="spell">
+      <div class="words" id="words"></div>
+      <div class="slots"><div class="slots" id="slots"></div><button class="ear" id="earBtn" aria-label="聽單字">🔊</button></div>
+    </div>
+    <div class="fb hidden" id="fbChase"></div>
+
+    <!-- 3. 結果 -->
+    <div class="card result hidden" id="win">
+      <div class="award" id="award">
+        <div class="mayor" id="mayorBox"></div>
+        <img class="medal" id="medal" alt="榮譽徽章">
+        <div class="me" id="meBox"></div>
+      </div>
+      <h2>🏅 你是快樂小鎮的小英雄！</h2>
+      <p>市長頒給你一枚「榮譽徽章」<br>還有獎金 🪙 <b id="prize">30</b></p>
+      <a class="btn go big" href="../town/" style="text-decoration:none">🗺️ 回到小鎮</a>
+    </div>
+    <div class="card result hidden" id="lose">
+      <h2>🦝💨 小偷跑掉了…</h2>
+      <p>沒關係！小偷明天還會再出現，<br>到時候再把他抓起來！</p>
+      <button class="btn go big" id="againBtn">🔁 再追一次</button>
+      <a class="btn no big" href="../town/" style="text-decoration:none;text-align:center">🗺️ 回到小鎮</a>
+    </div>
+  </main>
+
+  <script>
+/*WALLET*/
+    const IMG = /*IMAGES*/;
+    const AUDIO = /*AUDIO*/;
+    const $ = id => document.getElementById(id);
+    const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+    window.addEventListener('pageshow', e => { if (e.persisted) location.reload(); });
+    const GENDER = (Wallet.data().gender || 'girl') === 'boy' ? 'boy' : 'girl';
+
+    /* ---------- 聲音 ---------- */
+    let AC = null;
+    function beep(freqs, dur = 0.08, type = 'sine', vol = 0.06) {
+      try {
+        AC = AC || new (window.AudioContext || window.webkitAudioContext)();
+        freqs.forEach((f, i) => {
+          const o = AC.createOscillator(), g = AC.createGain();
+          o.type = type; o.frequency.value = f; g.gain.value = vol;
+          o.connect(g); g.connect(AC.destination);
+          const t = AC.currentTime + i * dur;
+          o.start(t); g.gain.exponentialRampToValueAtTime(0.0001, t + dur); o.stop(t + dur + 0.02);
+        });
+      } catch (e) {}
+    }
+    const sfx = { good: () => beep([660, 880], 0.07), bad: () => beep([220, 160], 0.09, 'square', 0.05), win: () => beep([523, 659, 784, 1047], 0.12), clank: () => beep([1200, 900, 1400], 0.04, 'triangle', 0.05) };
+    let curAudio = null;
+    function stopTalk() { try { speechSynthesis.cancel(); } catch (e) {} if (curAudio) { curAudio.pause(); curAudio = null; } }
+    // 念一句：有錄音就放錄音，沒有就用手機的聲音
+    function speak(text, lang = 'en-US', rate = 0.9, key) {
+      return new Promise(res => {
+        if (key && AUDIO[key]) {
+          const a = new Audio(AUDIO[key]); curAudio = a;
+          a.onended = a.onerror = () => res(); a.play().catch(() => res());
+          return;
+        }
+        try {
+          const u = new SpeechSynthesisUtterance(text); u.lang = lang; u.rate = rate;
+          let done = false; const fin = () => { if (!done) { done = true; res(); } };
+          u.onend = fin; u.onerror = fin; setTimeout(fin, 900 + text.length * 120);
+          speechSynthesis.speak(u);
+        } catch (e) { res(); }
+      });
+    }
+    const en = (t, rate) => speak(t, 'en-US', rate || 0.9);
+    const zh = t => speak(t, 'zh-TW', 1);
+    const letter = ch => speak(ch, 'en-US', 0.9, 'l_' + ch);
+
+    /* ---------- 角色 ---------- */
+    const art = (key, em) => IMG[key] ? `<img src="${IMG[key]}" alt="">` : `<span class="em">${em}</span>`;
+    $('kid').innerHTML = art('run_' + GENDER, GENDER === 'boy' ? '🏃‍♂️' : '🏃‍♀️');
+    $('thief').innerHTML = art('thief_run', '🦝');
+    $('victim').innerHTML = art('victim', '🐰');
+    if (IMG.street) { $('scene').classList.add('has-street'); $('scene').style.setProperty('--street', `url(${IMG.street})`); }
+    function bubble(text, x, y) {
+      const s = $('say');
+      s.textContent = text; s.style.left = x + '%'; s.style.top = y + '%';
+      s.classList.remove('hidden', 'pop'); void s.offsetWidth; s.classList.add('pop');
+    }
+    const hideBubble = () => $('say').classList.add('hidden');
+
+    /* =========================================================
+       1. 開場：兔子太太大叫，小偷跑走 → 學兩句英文
+       ========================================================= */
+    const PHRASES = [
+      { en: 'Stop, thief!', zh: '站住，小偷！', ok: t => /\bstop/.test(t) && /\b(thief|thieves|chief|teeth|keith|leaf|feet|the if|beef|thief's)\b/.test(t), part: t => /\bstop/.test(t) },
+      { en: "Don't run!", zh: '不要跑！', ok: t => /\b(don't|dont|do not|donut|doan|don)\b/.test(t) && /\b(run|ran|running|runs|fun|one|rum)\b/.test(t), part: t => /\b(run|ran|running)\b/.test(t) }
+    ];
+    const L = { i: 0, tries: 0, rec: null, busy: false };
+    function showPhrase() {
+      const p = PHRASES[L.i];
+      $('phEn').textContent = p.en; $('phZh').textContent = p.zh;
+      [...$('steps').children].forEach((el, i) => el.classList.toggle('ok', i < L.i));
+      $('fbLearn').textContent = '👂 先聽，再按 🎤 大聲說！';
+      $('skipBtn').classList.add('hidden');
+      L.tries = 0;
+    }
+    async function intro() {
+      $('learn').classList.add('hidden');
+      $('thief').style.left = '42%';
+      bubble('Help! Stop, thief! He took my bag!', 30, 12);
+      await en('Help! Stop, thief! He took my bag!');
+      $('thief').style.left = '78%';
+      await zh('有小偷！兔子太太的包包被偷走了！我們先學兩句英文，對小偷大聲喊！');
+      hideBubble();
+      $('learn').classList.remove('hidden');
+      showPhrase();
+      await en(PHRASES[0].en, 0.8);
+    }
+    $('lisBtn').onclick = () => { stopTalk(); en(PHRASES[L.i].en, 0.8); };
+    const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+    $('micBtn').onclick = () => {
+      if (L.busy) return;
+      stopTalk();
+      if (!SR) { $('fbLearn').textContent = '🎤 這台手機不能聽聲音，大聲說完再按「跳過」'; $('skipBtn').classList.remove('hidden'); $('skipBtn').textContent = '✔ 我說完了'; return; }
+      const r = new SR(); L.rec = r; L.busy = true;
+      r.lang = 'en-US'; r.interimResults = false; r.maxAlternatives = 5;
+      $('micBtn').classList.add('on'); $('fbLearn').textContent = '🎤 大聲說…';
+      let got = false;
+      r.onresult = e => { got = true; judge([...e.results[0]].map(a => a.transcript.toLowerCase())); };
+      r.onerror = () => {};
+      r.onend = () => { L.busy = false; $('micBtn').classList.remove('on'); if (!got) miss('🤔 沒聽到，再大聲一點說一次！'); };
+      try { r.start(); } catch (e) { L.busy = false; $('micBtn').classList.remove('on'); }
+    };
+    function judge(texts) {
+      const p = PHRASES[L.i];
+      if (texts.some(p.ok)) return passPhrase();
+      if (texts.some(p.part)) return miss(`👍 很接近了！要說完整喔：${p.en}`);
+      miss(`🙉 我聽到「${texts[0]}」，再說一次：${p.en}`);
+    }
+    function miss(msg) {
+      L.tries++;
+      sfx.bad();
+      $('fbLearn').textContent = msg;
+      if (L.tries >= 3) { $('skipBtn').classList.remove('hidden'); $('skipBtn').textContent = '說不出來？跳過 ➜'; }
+    }
+    async function passPhrase() {
+      sfx.good();
+      const p = PHRASES[L.i];
+      $('fbLearn').textContent = `🎉 說得好！${p.en}`;
+      bubble(p.en, 8, 30);
+      L.i++;
+      [...$('steps').children].forEach((el, i) => el.classList.toggle('ok', i < L.i));
+      await en(p.en);
+      hideBubble();
+      if (L.i < PHRASES.length) { showPhrase(); en(PHRASES[L.i].en, 0.8); }
+      else startChase();
+    }
+    $('skipBtn').onclick = () => passPhrase();
+    window.__pass = () => passPhrase();   // 給自動測試用
+
+    /* =========================================================
+       2. 追小偷：手銬一個一個飛過來，照順序點字母，拼出四個單字
+       ========================================================= */
+    const WORDS = ['STOP', 'RUN', 'BAG', 'THIEF'];
+    const ABC = 'ABCDEFGHIJKLMNOPRSTUVWY';
+    const C = { wi: 0, pos: 0, gap: 50, cuffs: [], spawnT: 0, running: false, busy: false, last: 0, needT: 0 };
+    window.__C = C;
+    const curWord = () => WORDS[C.wi];
+    const need = () => curWord()[C.pos];
+    const hint = () => C.wi < 2;
+    function renderWords() {
+      $('words').innerHTML = WORDS.map((w, i) => `<span class="${i < C.wi ? 'ok' : i === C.wi ? 'now' : ''}">${i < C.wi ? '✔ ' + w : i === C.wi ? '🔗 ' + (i + 1) : (i + 1)}</span>`).join('');
+      const w = curWord();
+      if (!w) return;   // 四個字都拼完了
+      $('slots').innerHTML = [...w].map((ch, i) => i < C.pos ? `<span class="slot got">${ch}</span>`
+        : i === C.pos ? `<span class="slot now${hint() ? ' peek' : ''}">${hint() ? ch : '?'}</span>`
+        : `<span class="slot">${hint() ? `<small style="opacity:.3">${ch}</small>` : ''}</span>`).join('');
+      $('gapbar').firstElementChild.style.width = C.gap + '%';
+      // 小偷和小主人公的距離
+      $('thief').style.left = (40 + C.gap * 0.45) + '%';
+      C.cuffs.forEach(c => c.el.classList.toggle('glow', hint() && c.ch === need()));
+    }
+    function startChase() {
+      $('learn').classList.add('hidden');
+      $('victim').classList.add('hidden');
+      $('spell').classList.remove('hidden'); $('fbChase').classList.remove('hidden');
+      $('gapbar').classList.remove('hidden'); $('gaplbl').classList.remove('hidden');
+      $('scene').classList.add('running');
+      Object.assign(C, { wi: 0, pos: 0, gap: 50, spawnT: 0.3, busy: false, needT: 0 });
+      C.cuffs.forEach(c => c.el.remove()); C.cuffs = [];
+      renderWords();
+      $('fbChase').textContent = '🔗 點手銬上的字母，照順序拼出單字！';
+      zh('追上去！點手銬上的字母，照順序拼出單字！').then(() => sayWord());
+      setTimeout(() => $('spell').scrollIntoView({ behavior: 'smooth', block: 'nearest' }), 200);
+      if (!C.running) { C.running = true; C.last = performance.now(); requestAnimationFrame(loop); }
+    }
+    const sayWord = () => en(curWord().toLowerCase() === 'thief' ? 'thief' : curWord().toLowerCase());
+    $('earBtn').onclick = () => { stopTalk(); sayWord(); };
+    function spawnCuff() {
+      if (C.cuffs.length >= 4) return;
+      // 畫面上沒有要找的字母，就讓下一個手銬是它；不然一半機會是它
+      const onScreen = C.cuffs.some(c => c.ch === need() && c.x > 15);
+      const w = curWord().slice(C.pos);
+      const ch = !onScreen && (C.needT > 1.2 || Math.random() < 0.6) ? need()
+        : Math.random() < 0.4 ? w[Math.floor(Math.random() * w.length)] : ABC[Math.floor(Math.random() * ABC.length)];
+      const el = document.createElement('button');
+      el.className = 'cuff';
+      el.innerHTML = (IMG.cuffs ? `<img class="ci" src="${IMG.cuffs}" alt="">` : `<span class="ci">⛓️</span>`) + `<b>${ch}</b>`;
+      const c = { ch, el, x: 112, y: 22 + Math.random() * 40, vx: -(15 + Math.random() * 6), ph: Math.random() * 6, done: false };
+      el.addEventListener('pointerdown', e => { e.preventDefault(); tapCuff(c); });
+      $('cuffs').appendChild(el);
+      C.cuffs.push(c);
+      place(c);
+      renderWords();
+    }
+    function place(c) { c.el.style.left = c.x + '%'; c.el.style.top = c.y + '%'; }
+    function tapCuff(c) {
+      if (C.busy || c.done) return;
+      if (c.ch === need()) {
+        c.done = true; C.pos++; C.needT = 0;
+        sfx.clank();
+        // 手銬飛去小偷那裡
+        c.el.classList.add('got'); c.el.style.left = $('thief').style.left; c.el.style.top = '72%';
+        setTimeout(() => removeCuff(c), 460);
+        C.gap = Math.max(0, C.gap - 4);
+        letter(c.ch);
+        if (C.pos >= curWord().length) return wordDone();
+        $('fbChase').textContent = `🔗 ${c.ch}！下一個字母～`;
+        renderWords();
+      } else {
+        sfx.bad();
+        c.el.classList.remove('bad'); void c.el.offsetWidth; c.el.classList.add('bad');
+        if (navigator.vibrate) navigator.vibrate(60);
+        C.gap = Math.min(100, C.gap + 12);
+        bubble('Hehe! Catch me!', Math.min(70, 40 + C.gap * 0.45), 40);
+        setTimeout(hideBubble, 900);
+        $('fbChase').textContent = hint() ? `🙈 ${c.ch} 不對，小偷跑遠了！ ➜ 找發光的 ${need()}` : `🙈 ${c.ch} 不對，小偷跑遠了！再想想下一個字母`;
+        renderWords();
+        if (C.gap >= 100) escape();
+      }
+    }
+    function removeCuff(c) { c.el.remove(); C.cuffs = C.cuffs.filter(x => x !== c); }
+    function wordDone() {
+      const w = curWord();
+      C.busy = true;
+      sfx.good();
+      C.gap = Math.max(0, C.gap - 12);
+      C.wi++; C.pos = 0;
+      $('fbChase').textContent = `🎉 ${w}！追得更近了！`;
+      C.cuffs.forEach(c => { c.done = true; c.el.style.transition = 'opacity 0.3s'; c.el.style.opacity = '0'; setTimeout(() => removeCuff(c), 320); });
+      bubble(w === 'STOP' ? 'Stop, thief!' : w === 'RUN' ? "Don't run!" : w === 'BAG' ? 'Give back the bag!' : 'Gotcha, thief!', 6, 30);
+      en(w.toLowerCase()).then(() => en(w === 'STOP' ? 'Stop, thief!' : w === 'RUN' ? "Don't run!" : w === 'BAG' ? 'Give back the bag!' : 'Gotcha!')).then(() => {
+        hideBubble();
+        if (C.wi >= WORDS.length) return caught();
+        C.busy = false;
+        renderWords();
+        $('fbChase').textContent = hint() ? '🔗 點發光的手銬！' : '🧠 自己想想下一個字母！';
+        sayWord();
+      });
+      renderWords();
+    }
+    function loop(now) {
+      if (!C.running) return;
+      const dt = Math.min(0.05, (now - C.last) / 1000); C.last = now;
+      if (!C.busy) {
+        C.spawnT -= dt; C.needT += dt;
+        if (C.spawnT <= 0) { spawnCuff(); C.spawnT = 1.15; }
+      }
+      C.cuffs.slice().forEach(c => {
+        if (c.done) return;
+        c.x += c.vx * dt; c.ph += dt * 3; c.y += Math.sin(c.ph) * 4 * dt;
+        if (c.x < -15) { removeCuff(c); return; }
+        place(c);
+      });
+      requestAnimationFrame(loop);
+    }
+    window.__tapCuff = ch => { const c = C.cuffs.find(x => !x.done && x.ch === ch); if (c) tapCuff(c); return !!c; };
+
+    /* =========================================================
+       3. 抓到了 / 跑掉了
+       ========================================================= */
+    function stopChase() {
+      C.running = false; C.busy = true;
+      $('scene').classList.remove('running');
+      C.cuffs.forEach(c => c.el.remove()); C.cuffs = [];
+    }
+    async function caught() {
+      stopChase();
+      $('spell').classList.add('hidden'); $('fbChase').classList.add('hidden');
+      $('gapbar').classList.add('hidden'); $('gaplbl').classList.add('hidden');
+      $('thief').innerHTML = art('thief_caught', '🦝🔗');
+      $('thief').style.left = '62%';
+      $('victim').classList.remove('hidden'); $('victim').style.left = '84%';
+      sfx.win();
+      bubble("I'm sorry! Here is the bag.", 34, 18);
+      await en("I'm sorry! Here is the bag.");
+      bubble('Thank you so much, little hero!', 40, 18);
+      await en('Thank you so much, little hero!');
+      hideBubble();
+      // 市長頒獎
+      const prize = 30;
+      const d = Wallet.data();
+      d.badges = (d.badges || 0) + 1;
+      Wallet.save();
+      Wallet.add(prize, '🏅 抓到小偷的獎金');
+      $('prize').textContent = prize;
+      if (IMG.stage) $('award').style.setProperty('--stage', `url(${IMG.stage})`);
+      $('mayorBox').innerHTML = art('mayor', '🎩');
+      const me = IMG[Wallet.avatar()] || IMG[GENDER];
+      $('meBox').innerHTML = me ? `<img src="${me}" alt="" style="height:100%">` : '<span class="em">🧒</span>';
+      if (IMG.badge) $('medal').src = IMG.badge; else $('medal').alt = '🏅';
+      $('scene').classList.add('hidden');
+      $('win').classList.remove('hidden');
+      $('win').scrollIntoView({ behavior: 'smooth', block: 'start' });
+      setTimeout(() => $('medal').classList.add('show'), 600);
+      await en('Thank you, little hero! Here is your hero badge!');
+      zh('市長頒給你一枚榮譽徽章，還有三十枚金幣！');
+    }
+    function escape() {
+      stopChase();
+      $('spell').classList.add('hidden'); $('fbChase').classList.add('hidden');
+      $('thief').style.left = '120%';
+      sfx.bad();
+      setTimeout(() => { $('lose').classList.remove('hidden'); $('lose').scrollIntoView({ behavior: 'smooth', block: 'center' }); }, 700);
+      zh('小偷跑掉了！沒關係，再追一次吧！');
+    }
+    $('againBtn').onclick = () => {
+      $('lose').classList.add('hidden');
+      $('thief').innerHTML = art('thief_run', '🦝');
+      startChase();
+    };
+
+    Wallet.render && Wallet.render();
+    Wallet.ensureProfile({ girl: IMG.girl, boy: IMG.boy }, () => location.reload());
+    // 開始：要點一下畫面才能出聲音（手機的規定）
+    (function start() {
+      const go = document.createElement('button');
+      go.className = 'btn go big';
+      go.textContent = '🦸 出發！去幫忙抓小偷';
+      $('learn').classList.add('hidden');
+      $('scene').after(go);
+      go.onclick = () => { go.remove(); intro(); };
+    })();
+  </script>
+</body>
+</html>

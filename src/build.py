@@ -101,6 +101,11 @@ GAMES = {
                   + ['toys/' + p.stem for p in sorted((root / 'images' / 'toys').glob('*.webp'))],
         'audio': [('hotel', ['h_no', 'h_thanks']), ('cafe', ['zh_retry', 'zh_clear', 'yes_please'] + LETTERS)],
     },
+    'thief': {
+        # 突發事件：抓小偷。images/thief/ 小偷 thief_run/thief_caught、兔子太太 victim、跑步 run_<girl|boy>、手銬 cuffs、市長 mayor、徽章 badge、街道 street、頒獎台 stage
+        'images': KIDS + ['thief/' + p.stem for p in sorted((root / 'images' / 'thief').glob('*.webp'))],
+        'audio': [('cafe', LETTERS)],
+    },
     'library': {
         # 圖書館：images/library/ 書 book_<主題>、書架 shelf、推車 cart、櫃台 counter、門口 front、館員裝 crew_<girl|boy>
         'images': ['penguin', 'frog', 'chick', 'koala', 'pig'] + KIDS
@@ -134,7 +139,8 @@ GAMES = {
                   + ['town/' + p.stem for p in sorted((root / 'images' / 'town').glob('*.webp'))]
                   + ['pets/' + p.stem for p in sorted((root / 'images' / 'pets').glob('*.webp'))]   # 寵物：跟在小店長後面
                   + ['acc/' + p.stem for p in sorted((root / 'images' / 'acc').glob('*.webp'))]   # 配件：小店長戴
-                  + ['food/' + p.stem for p in sorted((root / 'images' / 'food').glob('*.webp'))],   # 寵物零食
+                  + ['food/' + p.stem for p in sorted((root / 'images' / 'food').glob('*.webp'))]
+                  + ['thief/thief_run', 'thief/victim'],   # 突發事件：抓小偷
         'audio': [],
     },
     'bakery': {
