@@ -1625,7 +1625,7 @@
     const INTRO = {
       '1a': { k: 'zh_bn_intro1a', t: '歡迎來到快樂銀行！今天你是小行員，要幫客人存錢。十元、二十元、五十元、一百元，點點看，聽聽它們的英文怎麼說！' },
       '1b': { k: 'zh_bn_intro1b', t: '客人來存錢了！你問：How can I help you? 仔細聽客人要存多少錢，點對的鈔票！' },
-      2: { k: 'zh_bn_intro2', t: '第二關，換你說！小行員問：How can I help you? 看看泡泡，幫客人按嘴巴按鈕，用英文回答：I would like to save，再加上多少錢，最後說 dollars！' },
+      2: { k: 'zh_bn_intro2', t: '第二關，換你說！小行員問：How can I help you? 看看泡泡，幫客人按嘴巴按鈕，用英文回答：I would like to deposit，再加上多少錢，最後說 dollars（deposit 就是「存款」）！' },
       3: { k: 'zh_bn_intro3', t: '第三關，讀一讀存款單！有的會考你算數喔，讀懂客人要存多少錢，再點對的鈔票！' },
       4: { k: 'zh_bn_intro4', t: '最後一關，把金幣放進小豬撲滿！每個金幣上都有一個字母，照順序點對的金幣，拼出數字的英文！' }
     };
@@ -1798,7 +1798,7 @@
     const zh = (k, t) => ({ k, t, lang: 'zh' });
     const intro = key => zh(INTRO[key].k, INTRO[key].t);
     const wordClip = (m, talk) => en('bn_w_' + m.id, m.en + '.', 1, talk);
-    const requestClip = (m, rate) => en('bn_q_' + m.id, `I'd like to save ${m.the}.`, rate || 1, ['sayBub1']);
+    const requestClip = (m, rate) => en('bn_q_' + m.id, `I'd like to deposit ${m.the}.`, rate || 1, ['sayBub1']);
     const noClip = talk => en('h_no', 'Hmm, no, no.', 1, talk);
     const thanksClip = () => en('bn_yay', 'Thank you! Have a nice day!', 1);
 
@@ -1821,7 +1821,7 @@
     }
 
     // 「說」關卡可以說的字（說了這些以外奇怪的話會扣愛心）
-    const SPEAK_VOCAB = { 2: [...MOVIES.flatMap(m => [m.en, m.full, m.the]), 'i would like to save dollars id ten twenty fifty one hundred',
+    const SPEAK_VOCAB = { 2: [...MOVIES.flatMap(m => [m.en, m.full, m.the]), 'i would like to deposit dollars id ten twenty fifty one hundred',
       'career corea thai tie land thigh french frans usa u s a united states egyptian japon'] };
 
     function goStage(n) {
@@ -2175,7 +2175,7 @@
        客人頭上的泡泡畫著想看的電影（只有圖）。
        小朋友按嘴巴，用英文問：Do you want to watch a comedy?
        ========================================================= */
-    const askClip = (m, rate) => en('bn_ask_' + m.id, `I'd like to save ${m.the}.`, rate || 1, ['sayFrame2']);
+    const askClip = (m, rate) => en('bn_ask_' + m.id, `I'd like to deposit ${m.the}.`, rate || 1, ['sayFrame2']);
     const AK = { queue: [], idx: 0, act: null, busy: true };
 
     // 小朋友說的電影種類（也接受語音辨識常見的聽錯）
@@ -2185,7 +2185,7 @@
       fifty: /\bfifty\b|(^|[^\d])\$?50([^\d]|$)|\bfifties\b|\bfifth\b/,
       hundred: /\bhundred\b|(^|[^\d])\$?100([^\d]|$)|\bhundreds\b/
     };
-    const ASK_WORDS = /\bsave\b|\bsaved\b|\blike\b|\bi'd\b/;
+    const ASK_WORDS = /\bdeposit(s|ed)?\b|\bdepos\w*|\bthe posit\b|\bdepot\b|\blike\b|\bi'd\b/;
 
     // 回傳 'ok'、'short'（電影種類對了但沒說整句）、'wrong'（說成別種電影）、'unclear'
     function judgeAsk(texts, m) {
@@ -2213,8 +2213,8 @@
 
     function showAskFrame(m, done) {
       $('sayFrame2').innerHTML = done
-        ? `🗣️ I'd like to save ${m.the}.`
-        : `🗣️ I'd like to save <span class="mini-mv">${posterHTML(m, false)}</span> dollars.`;
+        ? `🗣️ I'd like to deposit ${m.the}.`
+        : `🗣️ I'd like to deposit <span class="mini-mv">${posterHTML(m, false)}</span> dollars.`;
     }
 
     function askRound(withIntro) {
@@ -2224,7 +2224,7 @@
       if (AK.idx >= ROUNDS) {
         AK.act = null;
         $('micBtn2').classList.remove('nudge');
-        $('sayFrame2').textContent = '🗣️ I\'d like to save … dollars.';
+        $('sayFrame2').textContent = '🗣️ I\'d like to deposit … dollars.';
         $('feedback-2').textContent = '🏆 ⭐ × 6';
         stageClear(2);
         return;
@@ -2263,7 +2263,7 @@
           say([noClip(['think2'])]);
         }
         const msg = {
-          short: `👍 ${m.en} 說對了！要說一整句喔：I'd like to save ${m.the}.`,
+          short: `👍 ${m.en} 說對了！要說一整句喔：I'd like to deposit ${m.the}.`,
           wrong: `🙅 我聽到「${texts[0]}」，客人要存的不是這個數字喔！看看泡泡 💭`,
           unclear: `🙂 聽不太清楚「${texts[0] || '…'}」，再說一次！ 💡`
         };
@@ -2285,7 +2285,7 @@
       sfx.good();
       $('micBtn2').classList.remove('nudge');
       showAskFrame(m, true);
-      $('feedback-2').textContent = `🎉 I'd like to save ${m.the}.`;
+      $('feedback-2').textContent = `🎉 I'd like to deposit ${m.the}.`;
       addStars(1);
       AK.idx++;
       renderProgress('progress-2', ROUNDS, AK.idx);
@@ -2303,12 +2303,12 @@
        客人遞上英文卡片（不唸出來），小朋友讀懂後點對的海報。
        前 3 題直接寫電影種類，後 3 題只給線索。
        ========================================================= */
-    const NOTE_DIRECT = m => `I'd like to save ${m.the}.`;
+    const NOTE_DIRECT = m => `I'd like to deposit ${m.the}.`;
     const NOTE_CLUE = {
-      ten: ['I have five dollars and five more dollars.', 'I want to save two five-dollar bills.', 'Count with me: one, two, three ... ten! I want to save that much.'],
-      twenty: ['I have ten dollars and ten more dollars.', 'I want to save two ten-dollar bills.', 'I want to save fifteen dollars and five more dollars.'],
-      fifty: ['I want to save five ten-dollar bills.', 'I have twenty-five dollars and twenty-five more.', 'I want to save half of one hundred dollars.'],
-      hundred: ['I want to save ten ten-dollar bills.', 'I have fifty dollars and fifty more dollars.', 'I want to save two fifty-dollar bills.']
+      ten: ['I have five dollars and five more dollars. I want to deposit all of it.', 'I want to deposit two five-dollar bills.', 'Count with me: one, two, three ... ten! I want to deposit that much.'],
+      twenty: ['I have ten dollars and ten more dollars. I want to deposit all of it.', 'I want to deposit two ten-dollar bills.', 'I want to deposit fifteen dollars and five more dollars.'],
+      fifty: ['I want to deposit five ten-dollar bills.', 'I have twenty-five dollars and twenty-five more. I want to deposit all of it.', 'I want to deposit half of one hundred dollars.'],
+      hundred: ['I want to deposit ten ten-dollar bills.', 'I have fifty dollars and fifty more dollars. I want to deposit all of it.', 'I want to deposit two fifty-dollar bills.']
     };
     const RD = { queue: [], idx: 0, act: null, busy: true, tries: 0 };
 
@@ -2504,7 +2504,7 @@
       G.fires.forEach(f => { f.out = true; setTimeout(() => f.el.classList.add('out'), 300); });
       $('patientImg4').parentElement.classList.add('healed');
       $('feedback-4').textContent = `🎉 💰 ${curWord()}！存好了 🐷 ⭐+1`;
-      say([letterClip(last), { pause: 250 }, wordClip(m), { pause: 300 }, en('bn_thanks', 'All saved! Thank you!', 1)]).then(next);
+      say([letterClip(last), { pause: 250 }, wordClip(m), { pause: 300 }, en('bn_thanks', 'All done! Thank you!', 1)]).then(next);
       let done = false;
       function next() {
         if (done || currentStage !== 4) return;
