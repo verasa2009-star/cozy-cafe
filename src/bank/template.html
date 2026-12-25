@@ -1389,7 +1389,7 @@
     };
 
     function normalize(s) {
-      return (s || '').toLowerCase().replace(/[^a-z\s]/g, ' ').replace(/\s+/g, ' ').trim();
+      return (s || '').toLowerCase().replace(/[^a-z0-9$\s]/g, ' ').replace(/\s+/g, ' ').trim();
     }
 
     function levenshtein(a, b) {
@@ -1601,6 +1601,7 @@
           wrong: `🙅 我聽到「${texts[0]}」，客人要存的不是這個數字喔！看看泡泡 💭`,
           unclear: `🙂 聽不太清楚「${texts[0] || '…'}」，再說一次！ 💡`
         };
+        if (result === 'unclear' && texts.some(x => ASK_WORDS.test(x))) msg.unclear = `👍 「${texts[0]}」說得很好！要一口氣說完金額喔：I'd like to deposit ${m.the}.`;
         $('feedback-2').textContent = msg[result];
         $('micBtn2').classList.add('nudge');
       });
