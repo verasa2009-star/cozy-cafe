@@ -1729,8 +1729,9 @@
     function needLetter() { return curWord()[G.pos]; }
     // 三層架子，每層 5 個位置（x, y 是金幣的中心，場景的 %）；左下角留給撲滿
     // SHELF_Y＝每層架子的高度（金幣站在架子上），Muse 的金庫圖來了要再量一次
-    const SHELF_Y = IMG.vault ? [28, 48.9, 69.8] : [25, 53, 81];
-    const SPOTS = [].concat(...SHELF_Y.map((y, r) => [21, 35.5, 50, 64.5, 79].map(x => [x, y]))).filter(([x, y], i) => !(y === SHELF_Y[2] && x < 30));
+    const SHELF_Y = IMG.vault ? [28.5, 42, 55.7, 68.7] : [25, 53, 81];
+    const SHELF_X = IMG.vault ? [46.2, 57.5, 68.8, 80.1] : [21, 35.5, 50, 64.5, 79];
+    const SPOTS = [].concat(...SHELF_Y.map((y, r) => SHELF_X.map(x => [x, y]))).filter(([x, y], i) => !(y === SHELF_Y[2] && x < 30));
     const BOOK_COLORS = ['#E57373', '#64B5F6', '#81C784', '#FFB74D', '#BA68C8', '#4DB6AC', '#F06292', '#7986CB', '#A1887F'];
 
     function renderSlots() {
