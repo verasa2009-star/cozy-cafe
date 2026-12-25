@@ -63,43 +63,43 @@ GAMES = {
         # 動物園：images/zoo/a_<動物>.webp（無尾熊、袋熊、台灣黑熊、小熊貓、樹懶、狐獴）
         'images': ['penguin', 'frog', 'chick', 'pig'] + KIDS
                   + ['zoo/' + p.stem for p in sorted((root / 'images' / 'zoo').glob('*.webp'))],
-        'audio': [('hotel', ['h_no', 'h_thanks']), ('cafe', ['zh_retry', 'zh_clear', 'yes_please'])],
+        'audio': [('zoo', None), ('hotel', ['h_no', 'h_thanks']), ('cafe', ['zh_retry', 'zh_clear', 'yes_please'])],
     },
     'icecream': {
         # 冰淇淋店：images/icecream/ 甜筒 ic_<口味>、冰淇淋球 sc_<口味>、空甜筒 ic_cone、店門口 front
         'images': ['penguin', 'frog', 'chick', 'koala', 'pig'] + KIDS
                   + ['icecream/' + p.stem for p in sorted((root / 'images' / 'icecream').glob('*.webp'))],
-        'audio': [('hotel', ['h_no', 'h_thanks']), ('cafe', ['zh_retry', 'zh_clear', 'yes_please'])],
+        'audio': [('icecream', None), ('hotel', ['h_no', 'h_thanks']), ('cafe', ['zh_retry', 'zh_clear', 'yes_please'])],
     },
     'hospital': {
         # 醫院：images/hospital/ 身體部位 p_<部位>、病人 sick_/well_<部位>、診療室 clinic、醫院門口 front
         'images': ['penguin', 'frog', 'chick', 'koala', 'pig'] + KIDS
                   + ['hospital/' + p.stem for p in sorted((root / 'images' / 'hospital').glob('*.webp'))],
-        'audio': [('hotel', ['h_no', 'h_thanks']), ('cafe', ['zh_retry', 'zh_clear', 'yes_please'] + LETTERS)],
+        'audio': [('hospital', None), ('hotel', ['h_no', 'h_thanks']), ('cafe', ['zh_retry', 'zh_clear', 'yes_please'] + LETTERS)],
     },
     'airport': {
         # 機場：images/airport/ 明信片 place_<國家>、國旗 flag_<國家>、行李 bag_<顏色>、飛機 plane、報到櫃台 counter、行李轉盤 carousel、制服 crew_<girl|boy>
         'images': ['penguin', 'frog', 'chick', 'koala', 'pig'] + KIDS
                   + ['airport/' + p.stem for p in sorted((root / 'images' / 'airport').glob('*.webp'))],
-        'audio': [('hotel', ['h_no', 'h_thanks']), ('cafe', ['zh_retry', 'zh_clear'] + LETTERS)],
+        'audio': [('airport', None), ('hotel', ['h_no', 'h_thanks']), ('cafe', ['zh_retry', 'zh_clear'] + LETTERS)],
     },
     'market': {
         # 市場：images/market/ 蔬果 it_<名稱>、菜籃 basket、收銀機 register、金幣 coins、攤位 stall、圍裙小主人公 seller_<girl|boy>
         'images': ['penguin', 'frog', 'chick', 'koala', 'pig'] + KIDS
                   + ['market/' + p.stem for p in sorted((root / 'images' / 'market').glob('*.webp'))],
-        'audio': [('hotel', ['h_no', 'h_thanks']), ('cafe', ['zh_retry', 'zh_clear', 'yes_please'] + LETTERS)],
+        'audio': [('market', None), ('hotel', ['h_no', 'h_thanks']), ('cafe', ['zh_retry', 'zh_clear', 'yes_please'] + LETTERS)],
     },
     'flower': {
         # 花店：images/flower/ 花 it_<名稱>、包花紙 wrap、小卡片 card、店內 stall、花店裝小主人公 seller_<girl|boy>；金幣借用市場的
         'images': ['penguin', 'frog', 'chick', 'koala', 'pig'] + KIDS + ['market/coins']
                   + ['flower/' + p.stem for p in sorted((root / 'images' / 'flower').glob('*.webp'))],
-        'audio': [('hotel', ['h_no', 'h_thanks']), ('cafe', ['zh_retry', 'zh_clear', 'yes_please'] + LETTERS)],
+        'audio': [('flower', None), ('hotel', ['h_no', 'h_thanks']), ('cafe', ['zh_retry', 'zh_clear', 'yes_please'] + LETTERS)],
     },
     'toys': {
         # 玩具店：images/toys/ 玩具 it_<名稱>、禮物盒 giftbox、包好的禮物 gift、店內 stall、玩具店裝小主人公 seller_<girl|boy>；金幣借用市場的
         'images': ['penguin', 'frog', 'chick', 'koala', 'pig'] + KIDS + ['market/coins']
                   + ['toys/' + p.stem for p in sorted((root / 'images' / 'toys').glob('*.webp'))],
-        'audio': [('hotel', ['h_no', 'h_thanks']), ('cafe', ['zh_retry', 'zh_clear', 'yes_please'] + LETTERS)],
+        'audio': [('toys', None), ('hotel', ['h_no', 'h_thanks']), ('cafe', ['zh_retry', 'zh_clear', 'yes_please'] + LETTERS)],
     },
     'thief': {
         # 突發事件：抓小偷。images/thief/ 小偷 thief_run/thief_caught、兔子太太 victim、跑步 run_<girl|boy>、手銬 cuffs、市長 mayor、徽章 badge、街道 street、頒獎台 stage
@@ -110,31 +110,31 @@ GAMES = {
         # 銀行：images/bank/ 鈔票 money_<ten|twenty|fifty|hundred>、金庫架子 vault、小豬撲滿 piggy、大廳 counter、門口 front、行員裝 crew_<girl|boy>
         'images': ['penguin', 'frog', 'chick', 'koala', 'pig'] + KIDS
                   + ['bank/' + p.stem for p in sorted((root / 'images' / 'bank').glob('*.webp'))],
-        'audio': [('hotel', ['h_no']), ('cafe', ['zh_retry', 'zh_clear'] + LETTERS)],
+        'audio': [('bank', None), ('hotel', ['h_no']), ('cafe', ['zh_retry', 'zh_clear'] + LETTERS)],
     },
     'school': {
         # 學校：images/school/ 文具 item_<pencil|eraser|ruler|crayon>、置物櫃 cubby、書包 bag、教室 counter、校門 front、制服 crew_<girl|boy>
         'images': ['penguin', 'frog', 'chick', 'koala', 'pig'] + KIDS
                   + ['school/' + p.stem for p in sorted((root / 'images' / 'school').glob('*.webp'))],
-        'audio': [('hotel', ['h_no']), ('cafe', ['zh_retry', 'zh_clear'] + LETTERS)],
+        'audio': [('school', None), ('hotel', ['h_no']), ('cafe', ['zh_retry', 'zh_clear'] + LETTERS)],
     },
     'library': {
         # 圖書館：images/library/ 書 book_<主題>、書架 shelf、推車 cart、櫃台 counter、門口 front、館員裝 crew_<girl|boy>
         'images': ['penguin', 'frog', 'chick', 'koala', 'pig'] + KIDS
                   + ['library/' + p.stem for p in sorted((root / 'images' / 'library').glob('*.webp'))],
-        'audio': [('hotel', ['h_no']), ('cafe', ['zh_retry', 'zh_clear'] + LETTERS)],
+        'audio': [('library', None), ('hotel', ['h_no']), ('cafe', ['zh_retry', 'zh_clear'] + LETTERS)],
     },
     'fire': {
         # 消防局：images/fire/ 地方 place_<名稱>、火焰 flame、消防車 truck、水花 water、車庫 counter、門口 front、消防員裝 crew_<girl|boy>
         'images': ['penguin', 'frog', 'chick', 'koala', 'pig'] + KIDS
                   + ['fire/' + p.stem for p in sorted((root / 'images' / 'fire').glob('*.webp'))],
-        'audio': [('hotel', ['h_no']), ('cafe', ['zh_retry', 'zh_clear'] + LETTERS)],
+        'audio': [('fire', None), ('hotel', ['h_no']), ('cafe', ['zh_retry', 'zh_clear'] + LETTERS)],
     },
     'police': {
         # 警察局（失物招領）：images/police/ 失物 it_<名稱>、箱子 box、桌子 table、失物單 form、局裡 stall、門口 front、警察裝小主人公 seller_<girl|boy>
         'images': ['penguin', 'frog', 'chick', 'koala', 'pig'] + KIDS + ['market/coins']
                   + ['police/' + p.stem for p in sorted((root / 'images' / 'police').glob('*.webp'))],
-        'audio': [('hotel', ['h_no', 'h_thanks']), ('cafe', ['zh_retry', 'zh_clear'] + LETTERS)],
+        'audio': [('police', None), ('hotel', ['h_no', 'h_thanks']), ('cafe', ['zh_retry', 'zh_clear'] + LETTERS)],
     },
     'home': {
         # 我的家：images/home/room_<裝潢>.webp（娃娃屋圖），小主人穿的衣服、配件、寵物
