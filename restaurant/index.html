@@ -1534,6 +1534,13 @@
         boy_back_right: [2, 30, 45, 50], boy_blueberry_back_right: [2, 30, 47, 48], boy_caramel_back_right: [2, 30, 40, 48], boy_matcha_back_right: [2, 30, 44, 52],
       };
       const REF = [3, 30, 43, 48];
+      // 眼鏡：每張圖兩眼中間的位置（寬 %、高 %），量過每一張，眼鏡直接對準這裡
+      const EYES = {
+        girl: [39.2, 30.5], girl_pink: [39.2, 30.5], girl_mint: [39.2, 30.5], girl_strawberry: [39.2, 33.5],
+        boy: [51.8, 33], boy_blueberry: [51.8, 35], boy_caramel: [43.7, 29.5], boy_matcha: [51.8, 31.5],
+        girl_front_right: [35.5, 30.5], girl_pink_front_right: [38.8, 30], girl_mint_front_right: [38, 30.5], girl_strawberry_front_right: [65.3, 33],
+        boy_front_right: [42.6, 33], boy_blueberry_front_right: [46, 34.3], boy_caramel_front_right: [57.5, 29.5], boy_matcha_front_right: [61.8, 29.4],
+      };
       // 回傳 { behind, front } 兩層 HTML：behind 放在小店長圖後面，front 放在前面
       // key = 現在顯示的是哪一張小店長圖（例如 boy_matcha_back），沒給就用自己的正面／背面
       function accLayers(IMG, back, over, key) {
@@ -1550,6 +1557,8 @@
           // 頭上的東西跟著頭頂、眼鏡跟著眼睛、圍巾跟著脖子移動
           const dy = L.slot === 'head' || L.slot === 'hand' ? A[0] - REF[0] : L.slot === 'eyes' ? A[1] - REF[1] : L.slot === 'neck' || L.slot === 'back' ? A[2] - REF[2] : 0;
           const dx = L.slot === 'head' || L.slot === 'eyes' || L.slot === 'neck' ? A[3] - REF[3] : 0;
+          const E = L.slot === 'eyes' && EYES[key];
+          if (E) { out.front += `<img class="acc-l" src="${IMG[id]}" alt="" style="position:absolute;left:${E[0]}%;top:${E[1]}%;width:${P.w}%;height:auto;max-width:none;transform:translate(-50%,-50%);pointer-events:none">`; return; }
           out[P.z ? 'front' : 'behind'] += `<img class="acc-l" src="${IMG[id]}" alt="" style="position:absolute;left:${P.x + dx}%;top:${P.y + dy}%;width:${P.w}%;height:auto;max-width:none;transform:translateX(-50%)${L.rot ? ` rotate(${L.rot}deg)` : ''};pointer-events:none">`;
         });
         return out;
