@@ -130,6 +130,17 @@ GAMES = {
                   + ['fire/' + p.stem for p in sorted((root / 'images' / 'fire').glob('*.webp'))],
         'audio': [('fire', None), ('hotel', ['h_no']), ('cafe', ['zh_retry', 'zh_clear'] + LETTERS)],
     },
+    'detective': {
+        # 警察局・偵訊室：images/detective/ 嫌疑人 suspect_<hat|glasses|scarf|beard|bag|boots>、證據板 board、偵訊室 counter、門口 front、偵探裝 crew_<girl|boy>
+        'images': ['penguin', 'frog', 'chick', 'koala', 'pig'] + KIDS
+                  + ['detective/' + p.stem for p in sorted((root / 'images' / 'detective').glob('*.webp'))],
+        'audio': [('detective', None), ('hotel', ['h_no']), ('cafe', ['zh_retry', 'zh_clear'] + LETTERS)],
+    },
+    'policehall': {
+        # 警察局大廳：images/policehall/ 大廳 lobby、門 door、局長 chief
+        'images': KIDS + ['policehall/' + p.stem for p in sorted((root / 'images' / 'policehall').glob('*.webp'))],
+        'audio': [],
+    },
     'police': {
         # 警察局（失物招領）：images/police/ 失物 it_<名稱>、箱子 box、桌子 table、失物單 form、局裡 stall、門口 front、警察裝小主人公 seller_<girl|boy>
         'images': ['penguin', 'frog', 'chick', 'koala', 'pig'] + KIDS + ['market/coins']

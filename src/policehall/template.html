@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>快樂警察局 Police Station</title>
+  <style>
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    :root { --navy: #26408B; --navy-dark: #172A5E; --gold: #F4B400; --text: #24324F; --muted: #6B7896; }
+    body { margin: 0; min-height: 100dvh; font-family: 'Segoe UI', 'PingFang TC', 'Microsoft JhengHei', sans-serif;
+      background: linear-gradient(180deg, #E3ECFA 0%, #F5F8FD 100%); color: var(--text); }
+    header { position: sticky; top: 0; z-index: 20; padding: 8px 12px 0; background: #E3ECFA; }
+    .stripe { height: 14px; border-radius: 12px 12px 0 0; background: repeating-linear-gradient(90deg, #26408B 0 22px, #FFF 22px 44px); }
+    .top-bar { display: flex; align-items: center; gap: 8px; background: var(--navy); color: #FFF; padding: 8px 12px; border-radius: 0 0 18px 18px; box-shadow: 0 4px 10px rgba(23,42,94,0.3); }
+    .home-btn { height: 36px; border-radius: 99px; flex-shrink: 0; display: flex; align-items: center; gap: 3px; padding: 0 12px 0 8px; background: #FFF; box-shadow: 0 3px 0 rgba(0,0,0,0.18); font-size: 1.15rem; text-decoration: none; }
+    .home-btn span { font-size: 0.95rem; font-weight: 900; color: #6D4C3D; }
+    .brand { font-weight: 900; font-size: 1.1rem; flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .coins-badge { background: rgba(255,255,255,0.22); padding: 4px 14px; border-radius: 99px; font-weight: 900; font-size: 1.15rem; white-space: nowrap; }
+    main { max-width: 620px; margin: 0 auto; padding: 12px 12px 30px; display: flex; flex-direction: column; gap: 14px; }
+    .lobby { position: relative; border-radius: 22px; overflow: hidden; aspect-ratio: 4 / 3; box-shadow: 0 6px 0 #C7D4EC;
+      background: linear-gradient(180deg, #CFE0F7 0 62%, #E9DCC6 62% 100%); }
+    .lobby > img.bg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+    .lobby .badge-em { position: absolute; left: 50%; top: 14%; transform: translateX(-50%); font-size: 4.5rem; }
+    .chief { position: absolute; left: 3%; bottom: 0; height: 74%; cursor: pointer; }
+    .chief img { height: 100%; display: block; }
+    .chief .em { font-size: 6.5rem; line-height: 1; display: block; padding-top: 30%; }
+    .bubble { position: absolute; right: 4%; top: 8%; width: 56%; background: #FFF; border: 3px solid var(--navy); border-radius: 18px; padding: 10px 12px;
+      font-weight: 800; font-size: 1rem; line-height: 1.45; box-shadow: 0 4px 0 rgba(23,42,94,0.18); }
+    .bubble small { display: block; color: var(--muted); font-weight: 700; font-size: 0.85rem; margin-top: 2px; }
+    .bubble::before { content: ''; position: absolute; left: -14px; bottom: 18px; border: 8px solid transparent; border-right: 10px solid var(--navy); }
+    h2 { margin: 2px 0 0; font-size: 1.1rem; font-weight: 900; color: var(--navy-dark); }
+    .doors { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+    .door { position: relative; border: none; background: none; padding: 0; cursor: pointer; font-family: inherit; color: inherit; text-align: center; text-decoration: none; display: block; }
+    .door .pic { position: relative; aspect-ratio: 0.62; border-radius: 14px 14px 6px 6px; overflow: hidden;
+      background: linear-gradient(180deg, #3554A8, #26408B); box-shadow: 0 5px 0 #172A5E; transition: transform 0.15s; }
+    .door .pic img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; object-position: center bottom; }
+    .door .pic.has-img { background: none; box-shadow: none; }
+    .door .knob { position: absolute; right: 14%; top: 55%; width: 12%; aspect-ratio: 1; border-radius: 50%; background: var(--gold); }
+    .door .pic.has-img .knob { display: none; }
+    .door .plate { position: absolute; left: 14%; right: 14%; top: 9%; background: #FFF8E1; border: 2px solid #C99A2E; border-radius: 8px; padding: 3px 2px;
+      font-size: 0.72rem; font-weight: 900; color: var(--navy-dark); line-height: 1.2; }
+    .door .ico { position: absolute; left: 50%; top: 40%; transform: translateX(-50%); font-size: 2.2rem; filter: drop-shadow(0 2px 0 rgba(0,0,0,0.25)); }
+    .door .name { margin-top: 8px; font-weight: 900; font-size: 0.95rem; }
+    .door .en { display: block; font-size: 0.72rem; color: var(--muted); font-weight: 700; }
+    .door .tag { position: absolute; left: 50%; bottom: 8%; transform: translateX(-50%); white-space: nowrap; font-size: 0.72rem; font-weight: 900;
+      background: #2D9F6F; color: #FFF; border-radius: 99px; padding: 2px 8px; }
+    .door.soon .pic { filter: grayscale(0.75) brightness(0.92); }
+    .door.soon .tag { background: #9AA6BF; }
+    .door:active .pic { transform: translateY(3px) scale(0.98); }
+    .door.shake .pic { animation: shake 0.45s ease; }
+    @keyframes shake { 25% { transform: rotate(-4deg); } 50% { transform: rotate(4deg); } 75% { transform: rotate(-2deg); } }
+    footer { text-align: center; font-size: 0.7rem; color: #9AA6BF; padding: 6px 0 20px; }
+    @media (max-width: 380px) { .bubble { font-size: 0.88rem; } }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="stripe"></div>
+    <div class="top-bar">
+      <a class="home-btn" href="../town/" aria-label="走出去，回到小鎮">🚪<span>出去</span></a>
+      <div class="brand">🚓 快樂警察局 Police Station</div>
+      <a class="coins-badge wallet-badge" href="../shop/" aria-label="我的金幣（去商店）">🪙 <span data-coins>0</span></a>
+    </div>
+  </header>
+  <main>
+    <div class="lobby" id="lobby">
+      <div class="chief" id="chief" role="button" aria-label="警察局長"></div>
+      <div class="bubble" id="bubble">歡迎來到快樂警察局！<small>今天想去哪個房間幫忙呢？點一扇門吧！</small></div>
+    </div>
+    <h2>🚪 選一個房間</h2>
+    <div class="doors" id="doors"></div>
+  </main>
+  <footer>點局長可以再聽一次說明</footer>
+  <script>
+/*WALLET*/
+    const IMG = /*IMAGES*/;
+    const AUDIO = /*AUDIO*/;
+    const $ = id => document.getElementById(id);
+    window.addEventListener('pageshow', e => { if (e.persisted) location.reload(); });
+    // 6 個房間：href 有值的才開放
+    const ROOMS = [
+      { id: 'desk', zh: '報案櫃台', en: 'Front Desk', ico: '🛎️', href: '../police/', say: '報案櫃台：幫民眾找回掉了的東西！' },
+      { id: 'detective', zh: '偵訊室', en: 'Detective Room', ico: '🔍', href: '../detective/', say: '偵訊室：聽目擊者描述，找出小偷是誰！' },
+      { id: 'dispatch', zh: '勤務指揮中心', en: 'Dispatch Center', ico: '📻', say: '勤務指揮中心：派警車去支援，還在準備中喔！' },
+      { id: 'gear', zh: '裝備室', en: 'Gear Room', ico: '🦺', say: '裝備室：拿對的裝備去支援，還在準備中喔！' },
+      { id: 'meeting', zh: '會議室', en: 'Meeting Room', ico: '📊', say: '會議室：看每個月的犯罪統計，還在準備中喔！' },
+      { id: 'holding', zh: '留置室', en: 'Holding Room', ico: '🕐', say: '留置室：照時間表照顧留置的人，還在準備中喔！' }
+    ];
+    function speak(text) {
+      try {
+        speechSynthesis.cancel();
+        const u = new SpeechSynthesisUtterance(text); u.lang = 'zh-TW'; u.rate = 1;
+        speechSynthesis.speak(u);
+      } catch (e) {}
+    }
+    function render() {
+      if (IMG.lobby) $('lobby').insertAdjacentHTML('afterbegin', `<img class="bg" src="${IMG.lobby}" alt="">`);
+      else $('lobby').insertAdjacentHTML('afterbegin', '<span class="badge-em">⭐</span>');
+      $('chief').innerHTML = IMG.chief ? `<img src="${IMG.chief}" alt="警察局長">` : '<span class="em">🐶</span>';
+      $('doors').innerHTML = ROOMS.map(r => {
+        const pic = `<div class="pic${IMG.door ? ' has-img' : ''}">${IMG.door ? `<img src="${IMG.door}" alt="">` : '<i class="knob"></i>'}
+            <div class="plate">${r.zh}</div><div class="ico">${r.ico}</div><div class="tag">${r.href ? '開放中' : '🚧 準備中'}</div></div>
+          <div class="name">${r.zh}<span class="en">${r.en}</span></div>`;
+        return r.href ? `<a class="door" href="${r.href}" data-id="${r.id}">${pic}</a>` : `<button class="door soon" data-id="${r.id}">${pic}</button>`;
+      }).join('');
+      document.querySelectorAll('.door').forEach(d => d.addEventListener('click', e => {
+        const r = ROOMS.find(x => x.id === d.dataset.id);
+        if (!r.href) {
+          e.preventDefault();
+          d.classList.remove('shake'); void d.offsetWidth; d.classList.add('shake');
+          $('bubble').innerHTML = `${r.ico} ${r.zh}<small>這個房間還在準備中，快好了喔！</small>`;
+          speak(`${r.zh}還在準備中，快好了喔！`);
+        }
+      }));
+      $('chief').onclick = () => { $('bubble').innerHTML = '歡迎來到快樂警察局！<small>今天想去哪個房間幫忙呢？點一扇門吧！</small>'; speak('歡迎來到快樂警察局！今天想去哪個房間幫忙呢？點一扇門吧！'); };
+    }
+    function start() { render(); }
+    if (!Wallet.ensureProfile({ girl: IMG.girl, boy: IMG.boy }, start)) start();
+    Wallet.howTo('這裡是快樂警察局的大廳！每扇門後面都是一個房間，每個房間都有聽、說、讀、寫四個關卡。點開放中的門進去幫忙，完成任務就能賺金幣！', 'tts', 'policehall');
+  </script>
+</body>
+</html>
