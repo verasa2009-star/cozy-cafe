@@ -1052,6 +1052,7 @@
           b.onclick = e => { e.preventDefault(); openBook(); };
         });
         render();
+        if (!setupBadges.done) { setupBadges.done = true; tiredBlock(); }
       }
       // 找一個看得到的皮夾；捲到下面看不到的話，右上角暫時浮出一個小皮夾
       function visibleBadge() {
@@ -1281,10 +1282,12 @@
         if (p > 0) {
           add(p, '薪水（聽說讀寫都完成）');
           const box = document.createElement('div'); box.className = 'job-done';
-          box.innerHTML = `<div class="sg-card"><div class="sg-big">🎉</div><div>聽、說、讀、寫<br>四關都完成了！<br>薪水 🪙 ${p} 存進皮夾囉</div><button type="button">👍 好棒</button></div>`;
-          box.querySelector('button').onclick = () => box.remove();
+          const z = tired();
+          box.innerHTML = `<div class="sg-card"><div class="sg-big">🎉</div><div>聽、說、讀、寫<br>四關都完成了！<br>薪水 🪙 ${p} 存進皮夾囉</div>` +
+            (z ? `<div style="margin-top:8px">😴 好累喔，該回家休息了！</div><button type="button" onclick="location.href='../home/'">🏠 回家休息</button>` : `<button type="button">👍 好棒</button>`) + `</div>`;
+          if (!z) box.querySelector('button').onclick = () => box.remove();
           document.body.appendChild(box);
-          ttsZhJob(`四關都完成了！薪水 ${p} 枚金幣存進皮夾囉！`);
+          ttsZhJob(`四關都完成了！薪水 ${p} 枚金幣存進皮夾囉！` + (z ? '好累喔，該回家休息了！' : ''));
         }
       }
       /* ---------- 突發事件：今天玩完幾個遊戲、抓小偷 ---------- */
@@ -1293,7 +1296,22 @@
         const d = data(), t = todayStr();
         if (d.playDay !== t) { d.playDay = t; d.gamesToday = 0; }
         d.gamesToday = (d.gamesToday || 0) + 1;
+        d.sinceRest = (d.sinceRest || 0) + 1;
         save();
+      }
+      /* ---------- 體力：打工 3 次（聽說讀寫都完成）就累了，要回家找家具休息 ---------- */
+      const REST_AFTER = 3;
+      function energy() { return Math.max(0, REST_AFTER - (data().sinceRest || 0)); }
+      function tired() { return energy() <= 0; }
+      function rest() { data().sinceRest = 0; save(); }
+      function tiredBlock() {
+        if (!inJob() || !tired() || here === 'thief') return;
+        const box = document.createElement('div'); box.className = 'job-done tired-block';
+        box.innerHTML = `<div class="sg-card"><div class="sg-big">😴</div><div>好累喔！<br>已經打工 ${REST_AFTER} 次了<br>先回家休息一下吧！</div>` +
+          `<div style="font-size:0.95rem;margin-top:6px;opacity:0.8">在家「🔎 找找看」找到 6 個家具<br>就休息好了，還有金幣喔</div>` +
+          `<button type="button" onclick="location.href='../home/'">🏠 回家休息</button></div>`;
+        document.body.appendChild(box);
+        ttsZhJob('好累喔！先回家休息一下吧！');
       }
       function gamesToday() { const d = data(); return d.playDay === todayStr() ? (d.gamesToday || 0) : 0; }
       // 抓小偷：今天玩完 2 個遊戲後回到小鎮就會發生，一天最多一次
@@ -1619,7 +1637,7 @@
           if (!spoke) document.addEventListener('pointerdown', go, true);
         }
       }
-      return { data, save, add, render, TEST, gamesToday, thiefDue, thiefSeen, setupBadges, openBook, avatar, kidKey, askProfile, ensureProfile, speakGuard, speakReset, oddWords, ACC, accLayers, howTo, get coins() { return data().coins; } };
+      return { data, save, add, render, TEST, gamesToday, thiefDue, energy, tired, rest, REST_AFTER, thiefSeen, setupBadges, openBook, avatar, kidKey, askProfile, ensureProfile, speakGuard, speakReset, oddWords, ACC, accLayers, howTo, get coins() { return data().coins; } };
     })();
 
     const IMG = {

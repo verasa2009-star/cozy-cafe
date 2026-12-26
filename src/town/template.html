@@ -173,6 +173,11 @@
     .alarm-card button { flex: 1; border: none; border-radius: 16px; padding: 12px 8px; font: inherit; font-weight: 900; font-size: 1.05rem; cursor: pointer; box-shadow: 0 4px 0 rgba(0,0,0,0.2); }
     .al-yes { background: #3E5BA9; color: #FFF; flex: 1.4 !important; }
     .al-no { background: #EEE; color: #666; }
+    .energy { letter-spacing: -2px; padding: 4px 10px; }
+    .energy i { font-style: normal; } .energy i.off { filter: grayscale(1); opacity: 0.3; }
+    .energy.zz { background: #FFE3E3; animation: zzz 1.2s ease-in-out infinite; }
+    @keyframes zzz { 50% { transform: scale(1.08); } }
+    .btn.tired { background: #CFC6BC; box-shadow: 0 4px 0 #A99F95; font-size: 0.9rem; line-height: 1.2; }
     .test-thief { position: fixed; left: 6px; bottom: 36px; z-index: 9999; font: 700 12px sans-serif; background: #283E7A; color: #FFF; border: 0; border-radius: 999px; padding: 5px 10px; opacity: 0.85; }
   </style>
 </head>
@@ -181,6 +186,7 @@
     <a class="home-btn" href="../" aria-label="回到選單">🏠</a>
     <div class="brand">🗺️ 快樂小鎮</div>
     <span class="coins-badge hidden" id="badgeChip" aria-label="榮譽徽章">🏅 <b>0</b></span>
+    <span class="coins-badge energy" id="energy" aria-label="體力"></span>
     <a class="coins-badge wallet-badge" href="../shop/" aria-label="我的金幣">🪙 <span data-coins>0</span></a>
   </header>
 
@@ -1130,7 +1136,8 @@
       p.classList.toggle('home', !!b.home);
       p.innerHTML = `<div class="p-ico">${b.ico}</div><div class="p-txt"><div class="p-name">${b.zh}</div><div class="p-en">${b.en}</div></div>` +
         (b.home ? `<button class="btn go" id="goHome">進去 ▶</button>` : '') +
-        (b.href ? `<button class="btn go" id="goIn">進去 ▶</button>` :
+        (b.href && tiredFor(b) ? `<button class="btn go tired" id="goRest">😴 好累喔<br>先回家休息</button>` :
+         b.href ? `<button class="btn go" id="goIn">進去 ▶</button>` :
          b.home ? (HOME_LV[homeLv + 1] ? `<button class="btn go up" id="homeUp">🔨 升級<br>🪙 ${HOME_LV[homeLv + 1].price}</button>` : `<button class="btn soon" disabled>⭐ 最高級<br>${HOME_LV[homeLv].name}</button>`) : `<button class="btn soon" disabled>🚧 即將開放</button>`) +
         (b.home && W.owned.some(id => /^cake_/.test(id)) ? `<button class="btn go" id="partyGo">🎂 生日派對</button>` : '') +
         `<button class="btn x" id="noIn">✕</button>`;
@@ -1146,6 +1153,11 @@
         bldEls[b.id].classList.add('pick');
         setTimeout(() => { location.href = '../home/'; }, 250);
       };
+      if ($('goRest')) {
+        ttsZh('好累喔！先回家休息一下吧！在家找到六個家具就休息好了。');
+        $('goRest').onclick = () => { closePanel(); const h = BUILDINGS.find(x => x.home); if (h) walkTo(h.door.x, h.door.y, h); };
+        return;
+      }
       if (!b.href) return;
       $('goIn').onclick = () => {
         chime();
@@ -1156,6 +1168,17 @@
       $('noIn').onclick = closePanel;
       if ($('partyGo')) $('partyGo').onclick = () => { try { localStorage.setItem('happyTown.townPos', JSON.stringify({ x: me.fx, y: me.fy })); } catch (e) {} location.href = '../bakery/#party'; };
     }
+    // 體力：打工 3 次就累了，商店還可以去，其他地方要先回家休息
+    const tiredFor = b => Wallet.tired() && !/\/shop\//.test(b.href);
+    function ttsZh(t) { try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(t); u.lang = 'zh-TW'; speechSynthesis.speak(u); } catch (e) {} }
+    function drawEnergy() {
+      const e = Wallet.energy(), el = $('energy');
+      el.innerHTML = Wallet.tired() ? '😴 好累' : Array.from({ length: Wallet.REST_AFTER }, (_, i) => `<i class="${i < e ? '' : 'off'}">⚡</i>`).join('');
+      el.classList.toggle('zz', Wallet.tired());
+      el.onclick = () => ttsZh(Wallet.tired() ? '好累喔！先回家休息一下吧！' : `還可以打工 ${e} 次，然後要回家休息喔！`);
+    }
+    drawEnergy();
+    if (Wallet.tired()) setTimeout(() => ttsZh('好累喔！先回家休息一下吧！'), 1200);
     // 升級房子：錢夠就扣錢、存起來，重新整理小鎮就會看到新房子
     function upgradeHome(nx) {
       const btn = $('homeUp'), D = Wallet.data();
@@ -1412,7 +1435,7 @@
     Wallet.ensureProfile({ girl: IMG.girl, boy: IMG.boy }, () => location.reload());
     // 剛從遊戲回來站在門口，不要馬上跳出面板
       // 第一次來的時候說明怎麼玩（之後左下角的 ❓ 可以再打開）
-    Wallet.howTo('點地面，小店長就會走過去；點房子，就能走進去打工學英文、買東西！打工賺到金幣，可以買衣服、配件、寵物和交通工具，還能把自己的家升級喔！', 'tts', 'town');
+    Wallet.howTo('點地面，小店長就會走過去；點房子，就能走進去打工學英文、買東西！打工賺到金幣，可以買衣服、配件、寵物和交通工具，還能把自己的家升級喔！右上角的 ⚡ 是體力：打工 3 次就會累，要回家找家具休息喔！', 'tts', 'town');
 
     /* ---------- 突發事件：抓小偷（今天玩完 2 個遊戲後，一天一次） ---------- */
     (function thiefEvent() {
@@ -1445,6 +1468,10 @@
         b.className = 'test-thief'; b.textContent = '🦝 叫出小偷';
         b.onclick = show;
         document.body.appendChild(b);
+        const z = document.createElement('button');
+        z.className = 'test-thief'; z.style.bottom = '66px'; z.textContent = '😴 變累';
+        z.onclick = () => { Wallet.data().sinceRest = Wallet.REST_AFTER; Wallet.save(); location.reload(); };
+        document.body.appendChild(z);
       }
     })();
   </script>

@@ -61,6 +61,7 @@
     .petme { position: absolute; transform: translate(-50%, -100%); width: 5.5%; z-index: 5; pointer-events: none; }
     .petme img { width: 100%; display: block; filter: drop-shadow(0 2px 2px rgba(0,0,0,0.2)); animation: bob 1.6s ease-in-out infinite; }
 
+    .rest-tip { background: #FFE3E3; color: #A0402F; border-radius: 14px; padding: 8px 10px; text-align: center; font-weight: 900; }
     .progress { display: flex; gap: 4px; justify-content: center; font-size: 1.3rem; }
     .progress i { font-style: normal; filter: grayscale(1); opacity: 0.35; }
     .progress i.on { filter: none; opacity: 1; }
@@ -112,6 +113,7 @@
       <div class="zoom"><button id="zIn" aria-label="放大">➕</button><button id="zOut" aria-label="縮小">➖</button></div>
       <div class="drag-tip" id="dragTip">👆 用手指左右拖，看看整個家</div>
     </div>
+    <div class="rest-tip hidden" id="restTip">😴 好累喔！找到 6 個家具就休息好了，還有 🪙 加分</div>
     <div class="progress hidden" id="progress"></div>
     <button class="deco-btn" onclick="openDeco()">🎨 換裝潢 Decorate</button>
     <footer>插圖：Muse AI · 金幣存在這台手機的瀏覽器裡</footer>
@@ -254,7 +256,7 @@
     }
 
     /* ---------- 找找看：聽英文，找到東西（6 題，找完拿金幣） ---------- */
-    const FIND_N = 6, FIND_PAY = 6;
+    const FIND_N = 6, FIND_PAY = 6, REST_PAY = 10;   // 累了回家找完 6 個：休息好了，加 10 枚
     let F = null;
     function setMode(m) {
       mode = m;
@@ -301,6 +303,19 @@
       }
     }
     function finishFind() {
+      if (Wallet.tired()) {   // 累了回家：找完就休息好了，體力補滿，還有加分
+        Wallet.rest(); Wallet.add(REST_PAY, '回家休息學單字'); $('restTip').classList.add('hidden');
+        show('😊', 'Great job! You had a good rest!', `休息好了！體力 ${'⚡'.repeat(Wallet.REST_AFTER)} 補滿，🪙 +${REST_PAY}`);
+        beep([523, 659, 784, 1047], 0.12);
+        try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(`休息好了！又可以出去打工了！`); u.lang = 'zh-TW'; speechSynthesis.speak(u); } catch (e) {}
+        F = null;
+        const box = document.createElement('div'); box.className = 'job-done';
+        box.innerHTML = `<div class="sg-card"><div class="sg-big">😊</div><div>休息好了！<br>體力 ${'⚡'.repeat(Wallet.REST_AFTER)} 補滿<br>學會家具單字 🪙 +${REST_PAY}</div>` +
+          `<button type="button" onclick="location.href='../town/'">🗺️ 回小鎮</button> <button type="button" class="stay">🏠 留在家</button></div>`;
+        box.querySelector('.stay').onclick = () => box.remove();
+        setTimeout(() => document.body.appendChild(box), 1800);
+        return;
+      }
       // 一天只能領一次獎金（不然一直在家找東西就能賺錢）
       const day = new Date().toDateString(); let paid = false;
       try { paid = localStorage.getItem('happyTown.homeFind') === day; if (!paid) localStorage.setItem('happyTown.homeFind', day); } catch (e) {}
@@ -367,9 +382,14 @@
       Wallet.setupBadges();
       const name = (W.name || '').replace(/[<>&"]/g, '');
       show('🏠', `Welcome home${name ? ', ' + name : ''}!`, '歡迎回家！點點家裡的東西，聽聽英文怎麼說', false);
+      if (Wallet.tired()) {   // 累了回家：直接開始找找看，找完就休息好了
+        try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance('好累喔！找到六個家具，就休息好了！'); u.lang = 'zh-TW'; u.onend = () => setMode('find'); speechSynthesis.speak(u); } catch (e) {}
+        $('restTip').classList.remove('hidden');
+        setTimeout(() => { if (mode !== 'find') setMode('find'); }, 3500);
+      }
     }
     if (!Wallet.ensureProfile({ girl: IMG.girl, boy: IMG.boy }, start)) start();
-    Wallet.howTo('這是你的家！「👆 點點看」：點家裡的東西，會聽到它的英文和在哪個房間。「🔎 找找看」：聽英文，找出那個東西，6 個都找到就有金幣（一天一次）。按「🎨 換裝潢」可以用金幣把家換成不同的風格喔！', 'tts', 'home');
+    Wallet.howTo('這是你的家！「👆 點點看」：點家裡的東西，會聽到它的英文和在哪個房間。「🔎 找找看」：聽英文，找出那個東西，6 個都找到就有金幣（一天一次）。在外面打工累了，回家找完 6 個就休息好了，還會加分！按「🎨 換裝潢」可以用金幣把家換成不同的風格喔！', 'tts', 'home');
   </script>
 </body>
 </html>
